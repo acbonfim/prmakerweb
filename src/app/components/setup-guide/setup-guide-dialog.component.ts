@@ -181,6 +181,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
                 <li>{{ os() === 'windows' ? 'No PowerShell:' : 'No terminal:' }}
                   <ng-container *ngTemplateOutlet="cmd; context: { c: claudeInstall() }"></ng-container></li>
                 <li>Abra um terminal novo, rode <code>claude</code> e faça o login com a sua conta (comando <code>/login</code>).</li>
+                <li>Atalho: o comando das skills (etapa 3) já instala o Claude Code se faltar — depois é só fazer o login.</li>
                 @if (os() === 'windows') {
                   <li>O Claude Code no Windows usa o <b>Git Bash</b>: se não tiver o Git for Windows, o instalador das skills (etapa 3) instala.</li>
                 }
@@ -208,7 +209,9 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
           @if (open() === 'skills') {
             <div class="st__body">
               <p>As skills (<code>analisar-bug</code>, <code>gerar-prmake</code>, <code>base-solvace</code>…) ensinam o Claude a trabalhar com o
-                PRMake. Um comando instala tudo — com a sua <b>API Key</b> pessoal — e registra o MCP do PRMake; depois elas se atualizam sozinhas.</p>
+                PRMake. Um comando instala tudo — com a sua <b>API Key</b> pessoal — e registra o MCP do PRMake; depois elas se atualizam sozinhas.
+                O mesmo comando instala o Claude Code e o GitHub CLI que faltarem, instala e liga o <b>executor</b> e, se o GitHub do PRMake
+                estiver vazio, oferece conectá-lo pelo GitHub desta máquina (com confirmação). Depois, tudo pela tela.</p>
               <ol class="gd__steps">
                 <li>Abra <b>Skills do Claude</b> e clique em <b>Gerar API Key e montar o comando</b>.</li>
                 <li>Escolha o sistema, copie o comando e rode {{ os() === 'windows' ? 'no PowerShell' : 'no terminal' }}.</li>
@@ -269,14 +272,15 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
               <p>O executor deixa a sua máquina pegar as análises pedidas pela tela (<b>Analisar com Claude</b>, respostas, <b>Continuar</b>)
                 sem abrir o terminal. Ele também roda o <b>diagnóstico</b> que confirma as etapas {{ setup.isManagement() ? '2 e 3' : '2 a 4' }} aqui.</p>
               <ol class="gd__steps">
-                <li>Com as skills instaladas, rode {{ os() === 'windows' ? 'no Git Bash' : 'no terminal' }}:
+                <li>Já vem no comando das skills (etapa 3). Instalou as skills antes? Rode {{ os() === 'windows' ? 'no Git Bash' : 'no terminal' }}:
                   <ng-container *ngTemplateOutlet="cmd; context: { c: agentCommand }"></ng-container></li>
                 @if (setup.isManagement()) {
                   <li>Deixe a máquina ligada, com o Claude Code logado. Os pedidos da Mesa rodam numa pasta neutra (<code>~/.prmake/desk</code>) —
                     sem repositórios nem git. O executor se atualiza sozinho: mantenha-o na versão mais nova.</li>
                 } @else {
-                  <li>Tenha os repositórios clonados (em qualquer pasta — o executor procura) e com permissão de <b>push</b> pelo seu git.
-                    Mais de um clone do mesmo repositório? Escolha em Meus executores → Repositórios.</li>
+                  <li>Não precisa clonar nada: o executor clona sozinho o repositório que faltar (clone parcial em <code>~/.prmake/repos</code>).
+                    Já tem os seus clones? Ele usa os seus — em qualquer pasta. Mais de um clone do mesmo repositório? Escolha em
+                    Meus executores → Repositórios.</li>
                   <li>Deixe a máquina ligada, com o Claude Code logado (e a VPN, para os bancos).</li>
                 }
               </ol>
