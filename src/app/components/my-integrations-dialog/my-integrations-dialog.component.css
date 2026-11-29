@@ -135,3 +135,15 @@
 /* Campo fixo (definido pelo administrador): somente leitura, visual atenuado */
 .field--fixed { opacity: 0.75; }
 .field--fixed mat-icon[matSuffix] { color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); margin-right: 8px; }
+
+/* 0108: aviso do "Conectar com GitHub" e título do caminho do token colado */
+.notice {
+  display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 6px 6px 12px; border-radius: 8px;
+  background: rgba(63, 185, 80, 0.15);
+}
+.notice--error { background: rgba(248, 81, 73, 0.15); }
+.paste-title {
+  display: flex; align-items: center; gap: 6px; padding: 10px 14px 0; font-size: 12px; font-weight: 600;
+  color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent);
+}
+.paste-title mat-icon { font-size: 16px; width: 16px; height: 16px; }

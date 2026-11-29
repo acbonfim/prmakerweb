@@ -35,6 +35,8 @@ import {ExecutorsDialogComponent} from '../executors-dialog/executors-dialog.com
 import {AiUsageDialogComponent} from '../ai-usage-dialog/ai-usage-dialog.component';
 import {BackNavigationService} from '../../services/back-navigation.service';
 import {SetupGuideService} from '../setup-guide/setup-guide.service';
+import {GitHubConnectService} from '../github-connect/github-connect.service';
+import {GITHUB_PLUGIN} from '../github-connect/github-connect.logic';
 
 interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -108,8 +110,23 @@ export class TopMenuComponent implements OnInit {
     this.integrations.loadStatus();
     // Pendências dos planos de execução (0037): sino, título da aba, selo nos recentes.
     this.pending.start();
+    // 0108: voltou do "Conectar com GitHub" — conclui aqui (com a api-key de quem está logado) e mostra o resultado.
+    void this.handleGitHubReturn();
     // 0083: primeiro acesso de quem ainda não está configurado abre o guia "Primeiros passos".
     void this.setup.maybeAutoOpen();
+  }
+
+  private async handleGitHubReturn() {
+    const result = await this.githubConnect.handleOAuthReturn();
+    if (!result) return;
+    void this.integrations.loadStatus();
+    this.dialog.open(MyIntegrationsDialogComponent, {
+      width: '640px',
+      maxWidth: '94vw',
+      maxHeight: '90vh',
+      panelClass: 'custom-dialog-container',
+      data: { focus: GITHUB_PLUGIN, notice: { ok: result.ok, text: result.text } }
+    });
   }
 
   // Relê o usuário do storage e recalcula firstName/lastName a partir do fullName.
@@ -173,6 +190,7 @@ export class TopMenuComponent implements OnInit {
 
   /** Guia de configuração inicial (0083): progresso no menu e reabrir. */
   readonly setup = inject(SetupGuideService);
+  private readonly githubConnect = inject(GitHubConnectService);
 
   /** Progresso do guia no item do menu: lido ao abrir o menu (não pesa no carregamento da tela). */
   refreshSetup() {

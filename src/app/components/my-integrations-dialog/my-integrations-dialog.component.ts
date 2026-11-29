@@ -13,10 +13,15 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { UserIntegration, UserIntegrationFieldOption, UserIntegrationService } from '../../services/user-integration.service';
 import { TEAMS_PLUGIN_NAME, TeamsService } from '../../services/teams.service';
 import { IntegrationGuide, guideFor } from '../setup-guide/integration-guides';
+import { GitHubConnectComponent } from '../github-connect/github-connect.component';
+import { GitHubConnectService } from '../github-connect/github-connect.service';
+import { GITHUB_PLUGIN } from '../github-connect/github-connect.logic';
 
 /** 0083: abrir já numa integração (pelo guia "Primeiros passos"). */
 export interface MyIntegrationsDialogData {
   focus?: string;
+  /** 0108: resultado de uma ação feita fora do diálogo (ex.: volta do "Conectar com GitHub"). */
+  notice?: { ok: boolean; text: string };
 }
 
 /** Placeholder de um campo não sensível editável (0011: opcionais com padrão ou sugestão). */
@@ -86,7 +91,7 @@ type IntegrationState = 'ok' | 'pending' | 'optional';
   selector: 'app-my-integrations-dialog',
   standalone: true,
   imports: [FormsModule, MatAutocompleteModule, MatSelectModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule,
-    MatInputModule, MatProgressSpinnerModule, MatTooltipModule],
+    MatInputModule, MatProgressSpinnerModule, MatTooltipModule, GitHubConnectComponent],
   templateUrl: './my-integrations-dialog.component.html',
   styleUrls: ['./my-integrations-dialog.component.css'],
 })
@@ -94,10 +99,12 @@ export class MyIntegrationsDialogComponent implements OnInit {
   private service = inject(UserIntegrationService);
   private snackBar = inject(MatSnackBar);
   private teams = inject(TeamsService);
+  private github = inject(GitHubConnectService);
   readonly dialogRef = inject(MatDialogRef<MyIntegrationsDialogComponent>);
   private readonly data = inject<MyIntegrationsDialogData | null>(MAT_DIALOG_DATA, { optional: true });
 
   readonly drafts = signal<PluginDraft[]>([]);
+  readonly notice = signal(this.data?.notice ?? null);
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
 
@@ -143,6 +150,25 @@ export class MyIntegrationsDialogComponent implements OnInit {
       this.loadError.set(e?.error?.error ?? 'Não foi possível carregar suas integrações.');
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** 0108: GitHub tem os três caminhos (web, gh desta máquina, token colado). */
+  isGitHub(draft: PluginDraft): boolean {
+    return draft.integration.description === GITHUB_PLUGIN;
+  }
+
+  /** 0108: a conexão do GitHub mudou fora do formulário — relê a integração e mantém o painel aberto. */
+  async reload(draft: PluginDraft): Promise<void> {
+    try {
+      const list = await this.service.loadIntegrations();
+      const fresh = list.find(i => i.pluginId === draft.integration.pluginId);
+      if (!fresh) return;
+      this.drafts.update(all => all.map(d => (d.integration.pluginId === fresh.pluginId
+        ? { ...this.toDraft(fresh, list), expanded: true, showFixed: d.showFixed, showGuide: d.showGuide && !fresh.configured }
+        : d)));
+    } catch {
+      // segue com o que está na tela
     }
   }
 
@@ -236,6 +262,10 @@ export class MyIntegrationsDialogComponent implements OnInit {
         { horizontalPosition: 'right', verticalPosition: 'top', duration: 4000 });
       // Habilita/desabilita o "Pedir aprovação" na hora (0007).
       if (saved.description === TEAMS_PLUGIN_NAME) void this.teams.loadStatus();
+      // 0108: token colado novo → confere a conta e o acesso à organização (mostra "Conectado como @login · via token").
+      if (saved.description === GITHUB_PLUGIN && saved.configured && Object.entries(values).some(([k, v]) => k.toLowerCase() === 'token' && !!v)) {
+        void this.github.check().then(() => this.reload(draft), () => undefined);
+      }
     } catch (e: any) {
       draft.saving = false;
       draft.error = e?.error?.error ?? 'Não foi possível salvar. Tente novamente.';

@@ -70,9 +70,12 @@ function githubGuide(i: UserIntegration): IntegrationGuide {
   const newToken = 'https://github.com/settings/tokens/new?scopes=repo&description=PRMake';
   return {
     plugin: i.description,
-    title: 'GitHub — token pessoal',
+    title: 'GitHub — conectar sua conta',
     icon: 'merge',
-    why: `Abrir, acompanhar e atualizar os PRs dos cards nos repositórios da organização ${ownerText}.`,
+    why: `Abrir, acompanhar e atualizar os PRs dos cards nos repositórios da organização ${ownerText}. ` +
+      'O jeito mais fácil é pelos botões acima: <b>Conectar com GitHub</b> (autoriza pela web, quando disponível) ou ' +
+      '<b>Usar o GitHub desta máquina</b> (o executor do PRMake usa o <code>gh</code> já logado aqui). ' +
+      'O passo a passo abaixo é para <b>colar um token</b>:',
     steps: [
       `Abra ${link(newToken, 'Novo token (classic)')} — o link já vem com o escopo <b>repo</b> e o nome PRMake. ` +
         '(Caminho: sua foto → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Tokens (classic)</b> → <b>Generate new token (classic)</b>.)',

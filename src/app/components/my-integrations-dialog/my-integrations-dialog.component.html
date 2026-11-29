@@ -32,6 +32,13 @@
 }
 
 <mat-dialog-content class="dialog-body">
+  @if (notice(); as n) {
+    <!-- 0108: resultado do "Conectar com GitHub" (volta do GitHub) -->
+    <div class="notice" [class.notice--error]="!n.ok" role="status">
+      <mat-icon>{{ n.ok ? 'check_circle' : 'error_outline' }}</mat-icon><span>{{ n.text }}</span>
+      <button mat-icon-button type="button" class="ms-auto" (click)="notice.set(null)" aria-label="Fechar aviso"><mat-icon>close</mat-icon></button>
+    </div>
+  }
   @if (loading()) {
     <div class="state"><mat-spinner diameter="28"></mat-spinner><span>Carregando suas integrações...</span></div>
   } @else if (loadError()) {
@@ -95,6 +102,12 @@
               <mat-icon>info</mat-icon>
               <div>Opcional: sem ela, só o recurso que depende desta integração fica indisponível.</div>
             </div>
+          }
+
+          @if (isGitHub(draft)) {
+            <!-- 0108: três caminhos — web (OAuth), gh desta máquina (executor) e, abaixo, colar um token -->
+            <app-github-connect [integration]="draft.integration" (changed)="reload(draft)"></app-github-connect>
+            <div class="paste-title"><mat-icon>content_paste</mat-icon>Ou cole um token</div>
           }
 
           <div class="integration__fields">
