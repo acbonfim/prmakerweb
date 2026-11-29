@@ -113,11 +113,17 @@ export interface ExecutionRepoMapItem {
   path: string;
   kind?: string | null;
   branch?: string | null;
-  /** scan = achado pela busca · manual = fixado com "repos set" · env = variável (EDV_SOLVACE_DIR, REVAMP_DIR). */
+  /** scan = achado pela busca · manual = fixado com "repos set" · env = variável (EDV_SOLVACE_DIR, REVAMP_DIR) · managed = clonado pelo executor (0110). */
   source?: string | null;
   confirmed?: boolean;
   /** A pasta do mapa não existe mais. */
   gone?: boolean;
+  /** 0110: clone gerenciado pelo executor (~/.prmake/repos) — source "managed". */
+  managed?: boolean;
+  /** 0110: último fetch (marca do gerenciado; FETCH_HEAD num clone da pessoa). */
+  fetchedAt?: string | null;
+  /** 0110: último erro de clone/fetch do gerenciado. */
+  error?: string | null;
 }
 
 /** Mapa dos repositórios da máquina (~/.prmake/repos.json), mandado pelo executor 1.0.7+. */
@@ -130,6 +136,9 @@ export interface ExecutionRepoMap {
   /** Padrões do BranchStrategy sem nenhum clone na máquina. */
   missing?: string[];
   updatedAt?: string | null;
+  /** 0110: pasta dos clones gerenciados e os que estão clonando agora. */
+  managedRoot?: string | null;
+  cloning?: string[];
 }
 
 export interface ExecutionCardQueue {

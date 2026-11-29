@@ -32,6 +32,9 @@ import {
   REQUEST_SOURCE_LABEL,
   REQUEST_STATUS_LABEL
 } from '../execution-plan/execution-queue.model';
+import { LocalExecutorService } from '../../services/local-executor.service';
+import { ReposLocalService } from './repos-local.service';
+import { LocalRepoItem, LocalReposList, REPOS_PURPOSE, cloneMessage, isThisMachine, originText, validRepoName } from './repos.logic';
 
 const POLL_MS = 30_000;
 
@@ -58,7 +61,8 @@ const POLL_MS = 30_000;
       <div class="ex__body">
         <section class="ex__section">
           <div class="ex__section-title">Instalar nesta máquina</div>
-          <p>Com as skills do PRMake já instaladas (menu <strong>Skills do Claude</strong>), rode no terminal — no Windows, no Git Bash:</p>
+          <p>O comando do menu <strong>Skills do Claude</strong> já instala e liga o executor (além do Claude Code e do GitHub CLI que
+            faltarem). Instalou as skills antes da versão nova? Rode no terminal — no Windows, no Git Bash:</p>
           <div class="ex__cmd">
             <code>{{ installCommand }}</code>
             <button mat-icon-button (click)="copy(installCommand)" matTooltip="Copiar"><mat-icon>content_copy</mat-icon></button>
@@ -140,27 +144,73 @@ const POLL_MS = 30_000;
                 </button>
                 @if (openRepos() === w.id) {
                   <div class="ex__repos">
-                    @for (a of ambiguousList(map); track a.name) {
-                      <p class="ex__repos-warn"><mat-icon>call_split</mat-icon>
-                        <span><strong>{{ a.name }}</strong> tem mais de um clone — escolha com
-                          <code>{{ reposCommand }} set {{ a.name }} &lt;pasta&gt;</code>: {{ a.paths.join(' · ') }}</span></p>
+                    @let lr = localFor(w);
+                    @for (a of ambiguousList(lr ? { items: [], ambiguous: lr.ambiguous } : map); track a.name) {
+                      <div class="ex__repos-warn"><mat-icon>call_split</mat-icon>
+                        @if (lr) {
+                          <span><strong>{{ a.name }}</strong> tem mais de um clone seu — qual é o de trabalho?
+                            @for (p of a.paths; track p) {
+                              <button type="button" class="ex__link" (click)="choose(a.name, p)" [disabled]="reposBusy()">usar {{ p }}</button>
+                            }</span>
+                        } @else {
+                          <span><strong>{{ a.name }}</strong> tem mais de um clone — escolha em Meus executores na própria máquina ou com
+                            <code>{{ reposCommand }} set {{ a.name }} &lt;pasta&gt;</code>: {{ a.paths.join(' · ') }}</span>
+                        }
+                      </div>
                     }
-                    @if (map.missing?.length) {
+                    @if (!lr && map.missing?.length) {
                       <p class="ex__repos-warn"><mat-icon>search_off</mat-icon>
-                        <span>Sem clone nesta máquina: <strong>{{ map.missing!.join(', ') }}</strong> — clonou em outra pasta?
-                          <code>{{ reposCommand }} set &lt;repo&gt; &lt;pasta&gt;</code></span></p>
+                        <span>Sem clone nesta máquina: <strong>{{ map.missing!.join(', ') }}</strong> — o executor 1.12+ clona sozinho
+                          quando um trabalho precisar (ou já clonou em outra pasta? <code>{{ reposCommand }} set &lt;repo&gt; &lt;pasta&gt;</code>)</span></p>
+                    }
+                    @if (lr) {
+                      <div class="ex__local">
+                        <p class="ex__local-title"><mat-icon>computer</mat-icon>
+                          <span>Nesta máquina — o que faltar o executor clona sozinho (clone parcial) em <code>{{ lr.root }}</code>.
+                            O seu clone sempre vence.</span></p>
+                        @if (lr.cloning.length) {
+                          <p class="ex__note"><mat-spinner diameter="12" class="ex__inline-spin"></mat-spinner> Clonando: {{ lr.cloning.join(', ') }}</p>
+                        }
+                        @for (f of lr.failed; track f.name) { <p class="ex__error">{{ f.name }}: {{ f.error }}</p> }
+                        @if (lr.canClone) {
+                          <div class="ex__local-row">
+                            @for (s of lr.suggestions; track s) {
+                              <button mat-stroked-button (click)="cloneNow(s)" [disabled]="reposBusy()"><mat-icon>download</mat-icon>Clonar {{ s }}</button>
+                            }
+                            <input class="ex__clone-input" [(ngModel)]="cloneName" placeholder="outro repositório (ex.: revamp-auditoria)"
+                                   (keydown.enter)="cloneNow(cloneName)" aria-label="Repositório para clonar" />
+                            <button mat-flat-button color="primary" (click)="cloneNow(cloneName)" [disabled]="reposBusy() || !validName(cloneName)">Clonar agora</button>
+                          </div>
+                        } @else {
+                          <p class="ex__note">Sem a organização do GitHub (<b>Owner</b>) na sua integração do GitHub — o executor não sabe de onde clonar.
+                            Preencha em Minhas integrações → GitHub.</p>
+                        }
+                        @if (localMsg()) { <p class="ex__note">{{ localMsg() }}</p> }
+                      </div>
+                    } @else if (localState() === 'loading') {
+                      <p class="ex__note"><mat-spinner diameter="12" class="ex__inline-spin"></mat-spinner> Procurando o executor desta máquina…</p>
+                    } @else if (localState() === 'old' && openRepos() === w.id) {
+                      <p class="ex__note">O executor desta máquina ainda não tem a tela de repositórios (chega no 1.12.0 — atualiza sozinho).</p>
+                    } @else if (localState() === 'denied') {
+                      <p class="ex__note">Para clonar e escolher pela tela, permita o acesso à rede local deste site no navegador (como na tela ao vivo).</p>
                     }
                     <div class="ex__repos-scroll">
                       <table class="ex__repos-table">
-                        <thead><tr><th>Repositório</th><th>Tipo</th><th>Branch</th><th>Pasta</th><th>Origem</th></tr></thead>
+                        <thead><tr><th>Repositório</th><th>Tipo</th><th>Branch</th><th>Pasta</th><th>Origem</th><th>Último fetch</th>@if (lr) { <th></th> }</tr></thead>
                         <tbody>
-                          @for (r of map.items; track r.name) {
+                          @for (r of rows(map, lr); track r.name) {
                             <tr [class.ex__repos-gone]="r.gone">
                               <td>{{ r.name }}</td>
                               <td>{{ r.kind || '—' }}</td>
                               <td>{{ r.gone ? 'pasta sumiu' : (r.branch || '—') }}</td>
                               <td class="ex__repos-path" [title]="r.path"><bdi>{{ r.path }}</bdi></td>
-                              <td>{{ sourceText(r.source, r.confirmed) }}</td>
+                              <td [class.ex__managed]="r.source === 'managed'">{{ sourceText(r.source, r.confirmed) }}</td>
+                              <td [title]="r.error || ''">{{ r.fetchedAt ? ago(r.fetchedAt) : '—' }}@if (r.error) { <mat-icon class="ex__err-icon">error</mat-icon> }</td>
+                              @if (lr) {
+                                <td>@if (r.source === 'managed' && !r.gone) {
+                                  <button mat-icon-button class="ex__mini" (click)="fetchNow(r.name)" [disabled]="reposBusy()" matTooltip="Atualizar agora (fetch)"><mat-icon>sync</mat-icon></button>
+                                }</td>
+                              }
                             </tr>
                           }
                         </tbody>
@@ -351,6 +401,18 @@ const POLL_MS = 30_000;
     .ex__repos-path { max-width: 360px; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
     .ex__repos-gone td { color: #f0716a; }
     .ex__cmd--small { margin: 6px 0; }
+    .ex__local { margin: 6px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); }
+    .ex__local-title { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 6px; }
+    .ex__local-title .mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--mat-sys-primary); flex: none; }
+    .ex__local-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ex__clone-input { padding: 5px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: var(--surface-input, #1f1f1f);
+      color: var(--mat-sys-on-surface); font-size: 12px; min-width: 220px; flex: 1; }
+    .ex__link { border: none; background: none; padding: 0 0 0 8px; color: var(--mat-sys-primary); font: inherit; font-size: 12px; cursor: pointer; }
+    .ex__inline-spin { display: inline-block; vertical-align: middle; }
+    .ex__managed { color: #58a6ff; }
+    .ex__err-icon { font-size: 13px; width: 13px; height: 13px; color: #f0716a; vertical-align: middle; }
+    .ex__mini { width: 28px; height: 28px; padding: 2px; }
+    .ex__mini .mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .ex__doctor { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12px; }
     .ex__doctor li { display: flex; gap: 6px; align-items: flex-start; padding: 2px 0; }
     .ex__doctor .mat-icon { font-size: 15px; width: 15px; height: 15px; color: #3fb950; flex: none; }
@@ -388,6 +450,8 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   private snackBar = inject(MatSnackBar);
   private ws = inject(WsService);
   private userId: string | null = inject(StorageService).getAccess()?.user?.externalId ?? null;
+  private localExecutor = inject(LocalExecutorService);
+  private reposLocal = inject(ReposLocalService);
 
   readonly installCommand = AGENT_INSTALL_COMMAND;
   readonly reposCommand = REPOS_COMMAND;
@@ -402,6 +466,14 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   readonly busy = signal<string | null>(null);
   readonly openDoctor = signal<string | null>(null);
   readonly openRepos = signal<string | null>(null);
+  /** 0110: tela Repositórios pelo executor desta máquina (canal local): estado, lista, mensagem e o nome a clonar. */
+  readonly localState = signal<'idle' | 'loading' | 'ok' | 'missing' | 'denied' | 'old' | 'other'>('idle');
+  readonly localRepos = signal<LocalReposList | null>(null);
+  private localWorkerId: string | null = null;
+  readonly localMsg = signal<string | null>(null);
+  readonly reposBusy = signal(false);
+  cloneName = '';
+  private localPoll?: ReturnType<typeof setTimeout>;
   readonly now = signal(Date.now());
   readonly usage = signal<ExecutionUsageReport | null>(null);
   readonly usageDays = signal(30);
@@ -458,6 +530,7 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     clearInterval(this.poll);
     clearTimeout(this.debounce);
+    clearTimeout(this.localPoll);
     this.ws.off(EXECUTION_WORKERS_EVENT, this.onChanged);
   }
 
@@ -629,6 +702,95 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
 
   toggleRepos(id: string): void {
     this.openRepos.set(this.openRepos() === id ? null : id);
+    const w = this.workers().find((x) => x.id === id);
+    if (this.openRepos() === id && w) void this.loadLocal(w);
+  }
+
+  /** 0110: o executor que responde em 127.0.0.1 é o desta linha? Então clonar/atualizar/escolher vão pela tela. */
+  private async loadLocal(w: ExecutionWorker): Promise<void> {
+    clearTimeout(this.localPoll);
+    this.localWorkerId = null;
+    this.localRepos.set(null);
+    this.localState.set('loading');
+    const { hello, reason } = await this.localExecutor.hello();
+    if (!hello) return void this.localState.set(reason === 'denied' ? 'denied' : 'missing');
+    if (!isThisMachine(w.name, hello.worker)) return void this.localState.set(hello.worker ? 'other' : 'old');
+    if (!hello.features.includes(REPOS_PURPOSE)) return void this.localState.set('old');
+    this.localWorkerId = w.id;
+    await this.refreshLocal();
+  }
+
+  private async refreshLocal(): Promise<void> {
+    clearTimeout(this.localPoll);
+    try {
+      const list = await this.reposLocal.list();
+      this.localRepos.set(list);
+      this.localState.set('ok');
+      // clonando: a lista se atualiza sozinha até terminar
+      if (list.cloning.length && this.openRepos() === this.localWorkerId) this.localPoll = setTimeout(() => void this.refreshLocal(), 5000);
+    } catch (err) {
+      this.localState.set('missing');
+      this.localMsg.set((err as Error)?.message ?? 'O executor desta máquina não respondeu.');
+    }
+  }
+
+  /** Lista local quando a linha é desta máquina (mais nova que o sinal de vida). */
+  localFor(w: ExecutionWorker): LocalReposList | null {
+    return this.localState() === 'ok' && this.localWorkerId === w.id ? this.localRepos() : null;
+  }
+
+  rows(map: ExecutionRepoMap, local: LocalReposList | null): (ExecutionRepoMap['items'][number])[] {
+    if (!local) return map.items;
+    return local.items.map((i: LocalRepoItem) => ({
+      name: i.name, path: i.path, kind: i.kind, branch: i.branch, source: i.source, confirmed: true, gone: !i.exists,
+      managed: i.managed, fetchedAt: i.fetchedAt, error: i.error,
+    }));
+  }
+
+  validName(name: string): boolean {
+    return validRepoName(name);
+  }
+
+  async cloneNow(name: string): Promise<void> {
+    const repo = (name ?? '').trim();
+    if (!validRepoName(repo)) return;
+    this.reposBusy.set(true);
+    try {
+      const r = await this.reposLocal.clone(repo);
+      this.localMsg.set(cloneMessage(r, repo));
+      if (r.state === 'cloning' || r.state === 'done') this.cloneName = '';
+    } catch (err) {
+      this.localMsg.set((err as Error)?.message ?? `Não deu para clonar ${repo}.`);
+    } finally {
+      this.reposBusy.set(false);
+      await this.refreshLocal();
+    }
+  }
+
+  async fetchNow(repo: string): Promise<void> {
+    this.reposBusy.set(true);
+    try {
+      const r = await this.reposLocal.fetch(repo);
+      this.localMsg.set(`${repo}: ${r.message}`);
+    } catch (err) {
+      this.localMsg.set(`${repo}: ${(err as Error)?.message ?? 'não atualizou'}`);
+    } finally {
+      this.reposBusy.set(false);
+      await this.refreshLocal();
+    }
+  }
+
+  async choose(repo: string, path: string): Promise<void> {
+    this.reposBusy.set(true);
+    try {
+      await this.reposLocal.choose(repo, path);
+      this.localMsg.set(`${repo}: clone de trabalho = ${path}.`);
+    } catch (err) {
+      this.localMsg.set((err as Error)?.message ?? 'Não deu para escolher.');
+    } finally {
+      this.reposBusy.set(false);
+      await this.refreshLocal();
+    }
   }
 
   /** Mapa com algo para resolver: clone repetido, padrão sem clone ou pasta que sumiu (0048). */
@@ -651,9 +813,7 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   }
 
   sourceText(source?: string | null, confirmed?: boolean): string {
-    if (source === 'manual') return 'fixado';
-    if (source === 'env') return 'variável';
-    return confirmed ? 'busca (confirmado)' : 'busca';
+    return originText(source, confirmed);
   }
 
   copy(text: string): void {

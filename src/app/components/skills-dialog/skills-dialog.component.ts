@@ -83,6 +83,12 @@ interface SkillInfo {
                 </button>
               </div>
             </div>
+            <p class="sk__note">
+              <strong>Um comando só:</strong> também instala o que faltar do <strong>Claude Code</strong> (instalador oficial) e do
+              <strong>GitHub CLI</strong> (<code>gh</code>), instala e liga o <strong>executor</strong> (o PRMake roda a análise pela tela;
+              para pular, acrescente <code>PRMAKE_AGENT=0</code>) e, se o GitHub do PRMake estiver vazio, pergunta se pode conectá-lo pelo
+              GitHub desta máquina. Quem já tem tudo configurado não tem nada refeito. Os repositórios o executor clona sozinho quando precisar.
+            </p>
             @if (os() === 'windows') {
               <p class="sk__note">
                 Instala pelo <code>winget</code> o que faltar: <strong>Git for Windows</strong> (o Git Bash é o terminal que o
@@ -92,7 +98,8 @@ interface SkillInfo {
                 Ao terminar, feche e abra o Claude Code.
               </p>
               <p class="sk__note">Prefere instalar antes? <code>winget install -e --id Git.Git</code> ·
-                <code>winget install -e --id jqlang.jq</code> · <code>winget install -e --id Python.Python.3.12</code>.
+                <code>winget install -e --id jqlang.jq</code> · <code>winget install -e --id Python.Python.3.12</code> ·
+                <code>winget install -e --id GitHub.cli</code>.
                 Já está no Git Bash? Use o comando de macOS/Linux. Claude Code dentro do WSL: use o de Linux.</p>
             } @else {
               <p class="sk__note">
