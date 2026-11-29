@@ -42,6 +42,21 @@ export interface UserIntegration {
   optional?: boolean;
   fields: UserIntegrationField[];
   updatedAt: string | null;
+  /** 0108: como o segredo foi obtido (GitHub pela web, pelo gh desta máquina ou token colado); null = sem registro. */
+  connection?: UserIntegrationConnection | null;
+}
+
+/** 0108: resumo não sensível da conexão (nada de token). */
+export interface UserIntegrationConnection {
+  method: 'oauth' | 'gh' | 'token' | string;
+  account: string | null;
+  status: 'ok' | 'reconnect' | string;
+  expiresAt: string | null;
+  renewable: boolean;
+  access: 'ok' | 'restricted' | 'sso' | 'none' | 'unknown' | string | null;
+  accessMessage: string | null;
+  organization: string | null;
+  checkedAt: string | null;
 }
 
 export interface UserIntegrationStatus {

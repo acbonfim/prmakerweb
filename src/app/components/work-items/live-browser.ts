@@ -95,7 +95,7 @@ export class LiveBrowserService {
 }
 
 /** Estado da permissão de rede local do Chrome (null quando o navegador não tem essa permissão — Safari, Firefox, Chrome antigo). */
-async function localNetworkPermission(): Promise<PermissionState | null> {
+export async function localNetworkPermission(): Promise<PermissionState | null> {
   try {
     const status = await navigator.permissions?.query({ name: 'local-network-access' as PermissionName });
     return status?.state ?? null;
