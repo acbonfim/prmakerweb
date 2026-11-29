@@ -5,7 +5,8 @@ import { environment } from '../../environments/environment';
 import { LIVE_BROWSER_BASE, localNetworkPermission } from '../components/work-items/live-browser';
 
 /**
- * 0108 — canal seguro tela ↔ executor desta máquina (base do "Usar o GitHub desta máquina" e do "Meus acessos" da 0109).
+ * 0108 — canal seguro tela ↔ executor desta máquina (base do "Usar o GitHub desta máquina" e do "Meus acessos" da 0109,
+ * propósito `credentials`).
  * O executor (prmake-agent) atende em 127.0.0.1 (a mesma porta da tela ao vivo) as rotas `/local/*`:
  * - `GET /local/hello` (sem token) diz se há executor aqui, de quem é (`worker`) e o que sabe fazer (`features`);
  * - `GET|POST /local/{propósito}/{ação}` exige o cabeçalho `X-PRMake-Local-Token`: token de 5 min que esta tela pede à API
@@ -64,8 +65,11 @@ export class LocalExecutorService {
     }
   }
 
-  /** Chama uma ação do executor desta máquina com o token do propósito (pede/renova na API; recusado → tenta uma vez com outro). */
-  async call<T>(purpose: string, method: 'GET' | 'POST', action: string, body?: unknown): Promise<T> {
+  /**
+   * Chama uma ação do executor desta máquina com o token do propósito (pede/renova na API; recusado → tenta uma vez com
+   * outro). `timeoutMs`: ações demoradas (0109: testar o login num ambiente) esperam mais que o padrão.
+   */
+  async call<T>(purpose: string, method: 'GET' | 'POST', action: string, body?: unknown, timeoutMs = CALL_TIMEOUT_MS): Promise<T> {
     for (let attempt = 0; ; attempt++) {
       const token = await this.token(purpose, attempt > 0);
       let res: Response;
@@ -75,7 +79,7 @@ export class LocalExecutorService {
           cache: 'no-store',
           headers: { [LOCAL_TOKEN_HEADER]: token, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
           body: body !== undefined ? JSON.stringify(body) : undefined,
-        }, CALL_TIMEOUT_MS);
+        }, timeoutMs);
       } catch {
         throw new LocalExecutorError(0, 'O executor desta máquina não respondeu.');
       }
