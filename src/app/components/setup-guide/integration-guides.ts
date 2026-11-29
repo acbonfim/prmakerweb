@@ -99,18 +99,20 @@ function aiConfigGuide(i: UserIntegration, list: UserIntegration[]): Integration
   const workItems = org && project ? `https://dev.azure.com/${enc(org)}/${enc(project)}/_workitems` : '';
   return {
     plugin: i.description,
-    title: 'Provedor de IA e estados do seu board',
+    title: 'IA da tela e estados do seu board',
     icon: 'tune',
-    why: 'Qual IA o PRMake usa nas ações de IA da tela (descrição do PR, Root Cause, resumos, Pergunte, assistente) e os estados/áreas do board do seu time.',
+    why: 'Como o PRMake roda as ações de IA da tela (descrição do PR, Root Cause, resumos, Pergunte, assistente) e os estados/áreas do board do seu time.',
     steps: [
-      'Em <b>Provedor de IA</b>, escolha <b>Claude</b> ou <b>Gemini</b> — e preencha a chave do provedor escolhido na integração dele (Claude Plugin ou Gemini Plugin).',
+      '<b>IA da tela</b>: em <b>Automático</b> (padrão), com a chave de um provedor a IA usa a chave; sem chave e com o executor ligado, roda pelo ' +
+        '<b>Claude Code da sua máquina</b> (assinatura, sem custo de API). Dá para fixar <b>Provedor</b> ou <b>Executor</b>.',
+      'Quer usar uma chave? Em <b>Provedor de IA</b>, escolha <b>Claude</b> ou <b>Gemini</b> e preencha a chave na integração dele (Claude Plugin ou Gemini Plugin).',
       'Estados, áreas e estimativas iniciais já vêm com o padrão. Só mude se o board do seu time usa outros nomes: ' +
         (workItems ? `abra um Bug do seu time em ${link(workItems, 'Work items')}` : 'abra um Bug do seu time no Azure DevOps') +
         ' e copie o valor exato dos campos <b>State</b> e <b>Area</b>.',
       '<b>Salvar</b>. Vazio = vale o padrão da configuração geral.'
     ],
     links: workItems ? [{ label: 'Work items do projeto', url: workItems }] : [],
-    note: 'As ações de IA da tela são cobradas na <b>sua</b> chave do provedor — acompanhe em <b>Meu consumo de IA</b>.'
+    note: 'Com uma chave, as ações de IA são cobradas na <b>sua</b> chave; pelo executor, na sua assinatura do Claude Code. Acompanhe em <b>Meu consumo de IA</b>.'
   };
 }
 
@@ -119,7 +121,8 @@ function claudeGuide(i: UserIntegration): IntegrationGuide {
     plugin: i.description,
     title: 'Claude (Anthropic) — chave da API',
     icon: 'auto_awesome',
-    why: 'Chave usada quando o provedor de IA é Claude. Não é a assinatura do Claude Code: é a API da Anthropic (cobrada por uso).',
+    why: 'Chave usada quando o provedor de IA é Claude. Não é a assinatura do Claude Code: é a API da Anthropic (cobrada por uso). ' +
+      '<b>Opcional</b>: sem chave, com o executor ligado, a IA da tela roda pelo Claude Code da sua máquina.',
     steps: [
       `Entre em ${link('https://platform.claude.com/settings/keys', 'platform.claude.com → API keys')} com a conta da Anthropic da empresa (sem acesso? peça um convite ao administrador).`,
       '<b>Create key</b>: escolha o <b>workspace</b>, nome <code>PRMake</code>, e copie a chave (<code>sk-ant-…</code>; aparece uma vez só).',
@@ -140,7 +143,7 @@ function geminiGuide(i: UserIntegration): IntegrationGuide {
     plugin: i.description,
     title: 'Gemini (Google) — chave da API',
     icon: 'auto_awesome',
-    why: 'Chave usada quando o provedor de IA é Gemini.',
+    why: 'Chave usada quando o provedor de IA é Gemini. <b>Opcional</b>: sem chave, com o executor ligado, a IA da tela roda pelo Claude Code da sua máquina.',
     steps: [
       `Abra ${link('https://aistudio.google.com/app/apikey', 'Google AI Studio → API keys')} com a sua conta Google da empresa.`,
       '<b>Create API key</b>: escolha (ou crie) um projeto do Google Cloud e copie a chave.',

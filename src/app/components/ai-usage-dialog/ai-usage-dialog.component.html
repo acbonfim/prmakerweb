@@ -111,7 +111,7 @@
                 <td class="nowrap">{{ r.createdAt | date:'dd/MM HH:mm' }}</td>
                 <td>{{ r.label }}@if (!r.success) { <span class="fail-text">· com erro</span> }</td>
                 @if (scope() === 'all') { <td>{{ r.userName }}</td> }
-                <td class="muted">{{ r.model || r.provider }}</td>
+                <td class="muted">{{ r.model || r.provider }}@if (isExecutor(r)) { <span class="au-exec" matTooltip="Pelo executor: o Claude Code da sua máquina, na assinatura — sem custo de API">executor</span> }</td>
                 <td class="num">{{ tokens(r.inputTokens) }}</td>
                 <td class="num">{{ tokens(r.outputTokens) }}</td>
                 <td class="num"><app-token-usage [usage]="recentUsage(r)" detail="tokens" [plain]="true" xPosition="before" /></td>

@@ -6,15 +6,21 @@ import { ExecutionQueueService } from '../../services/execution-queue.service';
 import { RoleService } from '../../services/role.service';
 import { StorageService } from '../../services/storage.service';
 import { UserIntegration, UserIntegrationService } from '../../services/user-integration.service';
-import { ExecutionDoctorCheck, ExecutionWorker } from '../execution-plan/execution-queue.model';
+import { ExecutionWorker } from '../execution-plan/execution-queue.model';
 import { GuidedTourService } from '../guided-tour/guided-tour.service';
 import { TourDefinition } from '../guided-tour/tour.model';
 import { SetupProfile, agentOutdated, effectiveProfile, integrationsForProfile, profileErrors } from './setup-profile.logic';
+import { LaterItem, essentialErrors, isRequiredToStart, laterItems } from './setup-steps.logic';
+import { AiRunnerService } from '../../services/ai-runner.service';
 
-/** Suba quando o guia mudar de um jeito que quem já viu deva ver de novo (abre sozinho outra vez se não estiver pronto). */
-export const SETUP_GUIDE_VERSION = 1;
+/**
+ * Suba quando o guia mudar de um jeito que quem já viu deva ver de novo (abre sozinho outra vez se não estiver pronto).
+ * 2 (0111): só o necessário para começar — quem já está pronto não vê nada.
+ */
+export const SETUP_GUIDE_VERSION = 2;
 
-export type SetupStepId = 'integrations' | 'claude' | 'skills' | 'databases' | 'executor';
+/** 0111: obrigatórias para começar — o token do Azure DevOps e o executor (Claude Code, skills e executor num comando). */
+export type SetupStepId = 'integrations' | 'executor';
 
 /** done = pronto · pending = falta (obrigatório) · recommended = falta, mas é opcional · manual = sem como verificar daqui. */
 export type SetupStepState = 'done' | 'pending' | 'recommended' | 'manual';
@@ -52,18 +58,12 @@ export const SETUP_MENU_TOUR: TourDefinition = {
   }]
 };
 
-const CHECK = {
-  claude: 'Claude Code',
-  login: 'Login do Claude Code',
-  skills: 'Skills do PRMake',
-  apiKey: 'api-key do usuário',
-  dbAccess: 'Acesso aos bancos (SQL Server)'
-};
-
 /**
- * 0083: "Primeiros passos no PRMake" — o que falta para a pessoa analisar cards (integrações pessoais, Claude Code,
- * skills, bancos, executor), com o status de verdade: integrações pelo `configured` de cada plugin e a máquina pelo
- * diagnóstico (doctor) do executor. Abre sozinho no primeiro acesso de quem ainda não está pronto.
+ * 0083: "Primeiros passos no PRMake" — o que falta para a pessoa analisar cards, com o status de verdade: integrações pelo
+ * `configured` de cada plugin e a máquina pelo diagnóstico (doctor) do executor. Abre sozinho no primeiro acesso de quem
+ * ainda não está pronto.
+ * 0111: obrigatório só o PAT do Azure DevOps e o executor; GitHub, IA, Teams e Meus acessos são "quando precisar" (a tela
+ * pede na hora do uso).
  */
 @Injectable({ providedIn: 'root' })
 export class SetupGuideService {
@@ -73,6 +73,7 @@ export class SetupGuideService {
   private readonly tours = inject(GuidedTourService);
   private readonly router = inject(Router);
   private readonly roles = inject(RoleService);
+  private readonly aiRunner = inject(AiRunnerService);
   private readonly userId = (inject(StorageService).getAccess()?.user?.externalId ?? 'anon').toLowerCase();
 
   readonly integrations = signal<UserIntegration[]>([]);
@@ -101,13 +102,11 @@ export class SetupGuideService {
   /** Integrações que o perfil precisa ver (management: Azure DevOps obrigatório e provedor de IA opcional). */
   readonly visibleIntegrations = computed(() => integrationsForProfile(this.integrations(), this.profile()));
 
-  readonly steps = computed<SetupStepStatus[]>(() => [
-    this.integrationsStep(),
-    this.machineStep('claude', [CHECK.claude, CHECK.login], 'Claude Code instalado e logado'),
-    this.machineStep('skills', [CHECK.skills, CHECK.apiKey], 'Skills instaladas e api-key válida'),
-    ...(this.isManagement() ? [] : [this.databasesStep()]),
-    this.executorStep()
-  ]);
+  readonly steps = computed<SetupStepStatus[]>(() => [this.integrationsStep(), this.executorStep()]);
+
+  /** 0111: "quando precisar" — GitHub, IA da tela, Teams e Meus acessos, com o motivo e o estado de hoje. */
+  readonly later = computed<LaterItem[]>(() =>
+    laterItems(this.visibleIntegrations(), this.isManagement(), this.aiRunner.info(), this.worker()?.doctor));
 
   readonly requiredTotal = computed(() => this.steps().filter((s) => s.required).length);
   readonly requiredDone = computed(() => this.steps().filter((s) => s.required && s.state === 'done').length);
@@ -123,7 +122,8 @@ export class SetupGuideService {
     this.loading.set(true);
     const [integrations, workers] = await Promise.allSettled([
       this.integrationService.loadIntegrations(),
-      firstValueFrom(this.queue.myWorkers())
+      firstValueFrom(this.queue.myWorkers()),
+      this.aiRunner.load()
     ]);
     if (integrations.status === 'fulfilled') this.integrations.set(integrations.value);
     this.integrationsError.set(integrations.status === 'rejected');
@@ -201,7 +201,7 @@ export class SetupGuideService {
 
   private integrationsStep(): SetupStepStatus {
     const list = this.visibleIntegrations();
-    const required = list.filter((i) => !i.optional);
+    const required = list.filter(isRequiredToStart);
     const missing = required.filter((i) => !i.configured);
     if (!this.loaded()) {
       return { id: 'integrations', state: 'pending', required: true, verified: false,
@@ -211,37 +211,8 @@ export class SetupGuideService {
       return { id: 'integrations', state: 'pending', required: true, verified: true,
         detail: `Falta${missing.length === 1 ? '' : 'm'}: ${missing.map((i) => i.description).join(', ')}` };
     }
-    const optional = list.filter((i) => i.optional);
-    const optionalDone = optional.filter((i) => i.configured).length;
     return { id: 'integrations', state: 'done', required: true, verified: true,
-      detail: `Obrigatórias prontas${optional.length ? ` · opcionais ${optionalDone}/${optional.length}` : ''}` };
-  }
-
-  /** Etapa da máquina: confirmada pelo doctor do executor; sem executor, só marcada à mão. */
-  private machineStep(id: SetupStepId, checks: string[], okText: string): SetupStepStatus {
-    const doctor = this.worker()?.doctor ?? [];
-    const found = checks.map((name) => doctor.find((c) => c.name === name)).filter((c): c is ExecutionDoctorCheck => !!c);
-    if (found.length === checks.length) {
-      const bad = found.filter((c) => !c.ok);
-      if (!bad.length) return { id, state: 'done', required: true, verified: true, detail: `${okText} (diagnóstico de ${this.worker()!.name})` };
-      return { id, state: 'pending', required: true, verified: true, detail: bad.map((c) => `${c.name}: ${c.message ?? 'falhou'}`).join(' · ') };
-    }
-    if (this.manual()[id]) return { id, state: 'done', required: true, verified: false, detail: 'Marcado por você — o executor confirma quando for instalado' };
-    return { id, state: 'manual', required: true, verified: false, detail: 'Depois de instalar, marque como feito (o executor confirma sozinho)' };
-  }
-
-  private databasesStep(): SetupStepStatus {
-    const doctor = this.worker()?.doctor ?? [];
-    const banks = doctor.filter((c) => c.name.startsWith('Banco '));
-    const access = doctor.find((c) => c.name === CHECK.dbAccess);
-    if (banks.some((c) => c.ok)) {
-      return { id: 'databases', state: 'done', required: false, verified: true,
-        detail: `Acessível: ${banks.filter((c) => c.ok).map((c) => c.name.replace('Banco ', '')).join(', ')}` };
-    }
-    if (access && !access.ok) return { id: 'databases', state: 'recommended', required: false, verified: true, detail: 'Sem credenciais dos bancos nesta máquina' };
-    if (banks.length) return { id: 'databases', state: 'recommended', required: false, verified: true, detail: 'Bancos sem acesso — VPN conectada?' };
-    if (this.manual().databases) return { id: 'databases', state: 'done', required: false, verified: false, detail: 'Marcado por você' };
-    return { id: 'databases', state: 'recommended', required: false, verified: false, detail: 'Recomendado: sem isso a análise para quando precisa de dados' };
+      detail: required.length ? `${required.map((i) => i.description === 'AzureDevOps Configurations' ? 'Azure DevOps' : i.description).join(', ')} pronto` : 'Nada obrigatório' };
   }
 
   private executorStep(): SetupStepStatus {
@@ -249,17 +220,19 @@ export class SetupGuideService {
     if (!w) return { id: 'executor', state: 'pending', required: true, verified: true, detail: 'Nenhuma máquina registrada' };
     if (w.status === 'paused') return { id: 'executor', state: 'pending', required: true, verified: true, detail: `${w.name} está pausada` };
     if (!w.online) return { id: 'executor', state: 'pending', required: true, verified: true, detail: `${w.name} está offline — a máquina está ligada?` };
-    // Só conta o que o perfil precisa (management: sem repositórios, bancos, git, AWS, NuGet).
-    const errors = profileErrors(w.doctor, this.profile(), w.doctorRequiredFor);
-    if (errors.length) {
+    // 0111: para começar basta o essencial (Claude Code logado, skills e api-key); o resto do diagnóstico é aviso.
+    const essential = essentialErrors(w.doctor);
+    if (essential.length) {
       return { id: 'executor', state: 'pending', required: true, verified: true,
-        detail: `${w.name} online, ${errors.length} problema${errors.length === 1 ? '' : 's'} no diagnóstico` };
+        detail: `${w.name} online — falta: ${essential.map((c) => c.name).join(', ')}` };
     }
+    const warnings = profileErrors(w.doctor, this.profile(), w.doctorRequiredFor).length;
     if (this.isManagement() && agentOutdated(w)) {
       return { id: 'executor', state: 'pending', required: true, verified: true,
         detail: `${w.name} online com o executor ${w.agentVersion} — a versão ${w.latestAgentVersion} já saiu (ele se atualiza sozinho; se não, reinicie o executor)` };
     }
-    return { id: 'executor', state: 'done', required: true, verified: true, detail: `${w.name} online${w.agentVersion ? ` · executor ${w.agentVersion}` : ''}` };
+    return { id: 'executor', state: 'done', required: true, verified: true,
+      detail: `${w.name} online${w.agentVersion ? ` · executor ${w.agentVersion}` : ''}${warnings ? ` · ${warnings} aviso${warnings === 1 ? '' : 's'} no diagnóstico (não impede começar)` : ''}` };
   }
 
   // ── Interno ───────────────────────────────────────────────────────────────────────────────────

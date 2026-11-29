@@ -30,7 +30,8 @@ import {
   ExecutionDoctorCheck,
   REPOS_COMMAND,
   REQUEST_SOURCE_LABEL,
-  REQUEST_STATUS_LABEL
+  REQUEST_STATUS_LABEL,
+  requestKindLabel
 } from '../execution-plan/execution-queue.model';
 import { LocalExecutorService } from '../../services/local-executor.service';
 import { ReposLocalService } from './repos-local.service';
@@ -334,7 +335,7 @@ const POLL_MS = 30_000;
             <div class="ex__req">
               <span class="ex__req-status ex__req-status--{{ r.status }}">{{ statusLabel[r.status] }}</span>
               <span class="ex__req-card">#{{ r.cardNumber }}</span>
-              <span class="ex__req-text">{{ r.kind === 'analyze' ? 'análise' : 'continuar' }} · {{ sourceLabel[r.source] || r.source }}
+              <span class="ex__req-text">{{ kindLabel(r.kind) }} · {{ sourceLabel[r.source] || r.source }}
                 @if (r.workerName) { · {{ r.workerName }} }
                 · {{ ago(r.createdAt) }}
                 @if (requestUsage(r); as u) { · <app-token-usage [usage]="u" xPosition="before" /> }
@@ -457,6 +458,7 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   readonly reposCommand = REPOS_COMMAND;
   readonly statusLabel = REQUEST_STATUS_LABEL;
   readonly sourceLabel = REQUEST_SOURCE_LABEL;
+  readonly kindLabel = requestKindLabel;
 
   readonly loading = signal(true);
   readonly workers = signal<ExecutionWorker[]>([]);
@@ -582,7 +584,7 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
       reportedCostUsd: r.costUsd,
       reportedBy: 'Claude Code',
       turns: r.turns,
-      title: `Pedido #${r.cardNumber} — ${r.kind === 'analyze' ? 'análise' : 'continuar'}`,
+      title: `Pedido #${r.cardNumber} — ${requestKindLabel(r.kind)}`,
       subtitle: r.finishedAt ? `terminou ${this.ago(r.finishedAt)}` : null,
       notes: [
         r.sessionCostUsd != null && r.costUsd != null && r.sessionCostUsd > r.costUsd + 0.005

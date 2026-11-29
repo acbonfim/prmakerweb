@@ -32,6 +32,19 @@
 }
 
 <mat-dialog-content class="dialog-body">
+  @if (data?.reason && !loading() && !loadError()) {
+    <!-- 0111: configurar agora — a ação que pediu continua sozinha depois de salvar -->
+    <div class="notice notice--now" role="status">
+      <mat-icon>bolt</mat-icon>
+      <span>Para <b>{{ data!.reason }}</b>, configure {{ focusNames() || 'esta integração' }} — o passo a passo está abaixo.
+        @if (data!.closeWhenConfigured) { Depois de salvar, a ação continua sozinha. }
+        @if (data!.executorAlternative) {
+          <br>Sem chave de API? Com o <b>executor</b> do PRMake ligado, a IA da tela roda pelo Claude Code da sua máquina.
+          <button mat-button type="button" class="notice__link" (click)="openExecutors()"><mat-icon>dns</mat-icon>Meus executores</button>
+        }
+      </span>
+    </div>
+  }
   @if (notice(); as n) {
     <!-- 0108: resultado do "Conectar com GitHub" (volta do GitHub) -->
     <div class="notice" [class.notice--error]="!n.ok" role="status">
@@ -101,6 +114,14 @@
             <div class="integration__help">
               <mat-icon>info</mat-icon>
               <div>Opcional: sem ela, só o recurso que depende desta integração fica indisponível.</div>
+            </div>
+          }
+
+          @if (isAi(draft) && aiSummary(); as ai) {
+            <!-- 0111: por onde a IA da tela roda hoje (provedor com a sua chave ou o executor) -->
+            <div class="integration__help" [class.integration__help--ok]="ai.ready">
+              <mat-icon>{{ ai.ready ? 'check_circle' : 'info' }}</mat-icon>
+              <div><b>IA da tela hoje:</b> {{ ai.text }}. Para trocar, escolha em <b>IA da tela</b> (AI Configurations).</div>
             </div>
           }
 
