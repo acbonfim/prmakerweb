@@ -9,7 +9,8 @@ import { TargetBranchOption, TargetBranchToggleComponent } from '../target-branc
 import { GithubPrStatusTarget, GithubPullRequest, PullRequestService } from '../../services/pull-request.service';
 import { CardPrStateService } from '../../services/card-pr-state.service';
 import { CliipboardService } from '../../services/cliipboard.service';
-import { TeamsService } from '../../services/teams.service';
+import { TEAMS_PLUGIN_NAME, TeamsService } from '../../services/teams.service';
+import { ConfigureNowService } from '../configure-now/configure-now.service';
 
 interface StatusOption {
   value: GithubPrStatusTarget;
@@ -149,6 +150,7 @@ export class PrQuickActionsComponent {
   private prService = inject(PullRequestService);
   private state = inject(CardPrStateService);
   private teams = inject(TeamsService);
+  private configureNow = inject(ConfigureNowService);
   private clipboard = inject(CliipboardService);
   private snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
@@ -312,7 +314,7 @@ export class PrQuickActionsComponent {
   approvalBlockReason(pr: GithubPullRequest): string | null {
     const status = this.teams.status();
     if (!status?.available) return 'Integração com o Teams indisponível';
-    if (!status.configured) return 'Configure o Teams em Minhas integrações para pedir aprovação';
+    // 0111: sem o Teams configurado o botão fica ativo — o clique abre o passo a passo e, salvo, pede a aprovação.
     if (pr.status === 'LEGACY') return 'Registro legado: abra o PR antes de pedir aprovação';
     if (pr.status !== 'OPEN') return `PR ${pr.status}: só é possível pedir aprovação de PR aberto`;
     if (pr.isDraft) return 'PR em DRAFT: marque como pronto (OPEN) antes de pedir aprovação';
@@ -323,9 +325,21 @@ export class PrQuickActionsComponent {
     return this.sendingApproval().has(pr.id);
   }
 
-  requestApproval(pr: GithubPullRequest): void {
+  /** 0111: o Teams ainda não foi configurado (o clique em "Pedir aprovação" oferece configurar agora). */
+  needsTeamsSetup(): boolean {
+    const status = this.teams.status();
+    return !!status?.available && !status.configured;
+  }
+
+  async requestApproval(pr: GithubPullRequest): Promise<void> {
     const card = this.state.cardNumber();
     if (!card || this.approvalBlockReason(pr) || this.isSendingApproval(pr)) return;
+    if (this.needsTeamsSetup()) {
+      // 0111: configurar agora — o passo a passo do Teams; salvo, segue com o pedido.
+      if (!(await this.configureNow.integration([TEAMS_PLUGIN_NAME], 'pedir a aprovação no Teams'))) return;
+      await this.teams.loadStatus();
+      if (this.needsTeamsSetup()) return;
+    }
 
     this.sendingApproval.update(set => new Set(set).add(pr.id));
     const done = () => this.sendingApproval.update(set => { const next = new Set(set); next.delete(pr.id); return next; });

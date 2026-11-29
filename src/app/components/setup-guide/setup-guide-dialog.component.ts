@@ -2,7 +2,6 @@ import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -14,19 +13,19 @@ import { ExecutorsDialogComponent } from '../executors-dialog/executors-dialog.c
 import { AccessesDialogComponent } from '../accesses-dialog/accesses-dialog.component';
 import { MyIntegrationsDialogComponent, MyIntegrationsDialogData } from '../my-integrations-dialog/my-integrations-dialog.component';
 import { SkillsDialogComponent } from '../skills-dialog/skills-dialog.component';
-import { IntegrationGuide, devOpsContext, devOpsProfileGuide, fieldValue, guideFor } from './integration-guides';
+import { IntegrationGuide, devOpsContext, devOpsProfileGuide, guideFor } from './integration-guides';
 import { SetupGuideService, SetupStepId, SetupStepStatus } from './setup-guide.service';
-import { NOT_NEEDED_TEXT, profileProblems } from './setup-profile.logic';
+import { NOT_NEEDED_TEXT, isAiIntegration, profileProblems } from './setup-profile.logic';
+import { AZURE_PLUGIN, essentialErrors, isRequiredToStart } from './setup-steps.logic';
+import { ConfigureNowService } from '../configure-now/configure-now.service';
 
 type Os = 'unix' | 'windows';
-type Section = SetupStepId | 'card';
+type Section = SetupStepId | 'later' | 'card';
 
 interface IntegrationRow {
   key: string;
   guide: IntegrationGuide;
   integration?: UserIntegration;
-  /** Por que não precisa (ex.: provedor de IA escolhido é outro). */
-  skipReason?: string;
 }
 
 const POLL_MS = 30_000;
@@ -37,11 +36,12 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
  * 0083: "Primeiros passos no PRMake" — o caminho completo para o Claude analisar os cards pela tela: integrações
  * pessoais (com o passo a passo de cada token/chave), Claude Code, skills, bancos e executor. Cada etapa mostra o status
  * real (integrações pelo plugin; máquina pelo diagnóstico do executor) e abre a tela de configuração no ponto certo.
+ * 0111: só o necessário para começar (PAT do Azure DevOps + executor); GitHub, IA, Teams e Meus acessos em "Quando precisar".
  */
 @Component({
   selector: 'app-setup-guide-dialog',
   standalone: true,
-  imports: [NgTemplateOutlet, MatButtonModule, MatButtonToggleModule, MatCheckboxModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [NgTemplateOutlet, MatButtonModule, MatButtonToggleModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   template: `
     <div class="sg">
       <header class="sg__head">
@@ -49,9 +49,9 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
         <div class="sg__titles">
           <span class="sg__title">Primeiros passos no PRMake</span>
           @if (setup.isManagement()) {
-            <span class="sg__sub">O que falta para usar a Mesa de gestão com o Claude — uns 10 minutos, uma vez só.</span>
+            <span class="sg__sub">O mínimo para usar a Mesa de gestão com o Claude — uns 5 minutos, uma vez só.</span>
           } @else {
-            <span class="sg__sub">O que falta para o Claude analisar os seus cards pela tela — uns 15 minutos, uma vez só.</span>
+            <span class="sg__sub">O mínimo para o Claude analisar os seus cards pela tela — uns 5 minutos, uma vez só; o resto a tela pede quando precisar.</span>
           }
         </div>
         <button mat-icon-button (click)="ref.close()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
@@ -74,22 +74,22 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
 
       <div class="sg__body">
         <div class="sg__need">
+          <!-- 0111: para começar, só o token do Azure DevOps e o executor; o resto a tela pede na hora do uso -->
+          <b>Para começar:</b> o token do Azure DevOps{{ org() ? ' (' + org() + ')' : '' }} e o executor na sua máquina — um comando instala
+          o Claude Code, as skills e o executor (deixe a máquina ligada, com o Claude Code logado).
           @if (setup.isManagement()) {
-            <!-- 0099 (ajustes 2): perfil Gestão — sem GitHub, repositórios, bancos nem VPN -->
-            <b>Tenha em mãos:</b> acesso ao Azure DevOps{{ org() ? ' (' + org() + ')' : '' }}, a conta do Claude Code e um computador que
-            possa ficar ligado. Chave de API de IA é opcional. Seu perfil (Gestão) não precisa de GitHub, repositórios, bancos nem VPN.
+            Chave de API de IA não é preciso: com o executor, a IA da tela roda pelo Claude Code da sua máquina.
           } @else {
-            <b>Tenha em mãos:</b> acesso ao Azure DevOps{{ org() ? ' (' + org() + ')' : '' }}, conta do GitHub{{ owner() ? ' na organização ' + owner() : '' }},
-            a conta do Claude Code, uma chave de API de IA (Anthropic ou Google), a VPN e um computador que possa ficar ligado.
+            GitHub, Teams, chave de IA e acessos de banco ficam para <b>quando precisar</b> — a tela pede na hora e volta para o que você estava fazendo.
           }
         </div>
 
-        <!-- 1. Integrações -->
+        <!-- 1. Azure DevOps -->
         <section class="st" [class.st--open]="open() === 'integrations'">
           <button type="button" class="st__head" (click)="toggle('integrations')" [attr.aria-expanded]="open() === 'integrations'">
             <ng-container *ngTemplateOutlet="num; context: { n: 1, s: status('integrations') }"></ng-container>
             <span class="st__titles">
-              <span class="st__title">Minhas integrações — tokens e chaves pessoais</span>
+              <span class="st__title">Azure DevOps — seu token (PAT)</span>
               <span class="st__detail">{{ status('integrations').detail }}</span>
             </span>
             <ng-container *ngTemplateOutlet="chip; context: { s: status('integrations') }"></ng-container>
@@ -97,171 +97,27 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
           </button>
           @if (open() === 'integrations') {
             <div class="st__body">
-              @if (setup.isManagement()) {
-                <p>Cada pessoa usa as próprias credenciais: o PRMake lê, cria e move os cards no DevOps <b>em seu nome</b>. Para o seu perfil
-                  basta o <b>Azure DevOps</b>; o provedor de IA é opcional. Gere o token pelo passo a passo e cole em <b>Minhas integrações</b>.</p>
-              } @else {
-                <p>Cada pessoa usa as próprias credenciais: o PRMake lê e move o card no DevOps e abre os PRs no GitHub <b>em seu nome</b>.
-                  Gere cada token pelo passo a passo e cole em <b>Minhas integrações</b>.</p>
-              }
+              <p>O PRMake lê, comenta e move os cards no Azure DevOps <b>em seu nome</b>. Gere o token pelo passo a passo e cole em
+                <b>Minhas integrações</b>.</p>
               @if (setup.integrationsError()) {
                 <p class="err"><mat-icon>error_outline</mat-icon> Não consegui ler as suas integrações. Tente "Verificar" ou abra Minhas integrações.</p>
               }
               @for (row of rows(); track row.key) {
-                <article class="it" [class.it--open]="guideOpen() === row.key">
-                  <div class="it__head">
-                    <mat-icon class="it__icon">{{ row.guide.icon }}</mat-icon>
-                    <span class="it__titles">
-                      <span class="it__title">{{ row.guide.title }}</span>
-                      @if (row.integration) { <span class="it__plugin">{{ row.integration.description }}</span> }
-                    </span>
-                    @if (row.integration; as i) {
-                      @if (i.configured) { <span class="chip chip--ok"><mat-icon>check_circle</mat-icon>Configurado</span> }
-                      @else if (row.skipReason) { <span class="chip chip--muted" [matTooltip]="row.skipReason">Não precisa</span> }
-                      @else if (i.optional) { <span class="chip chip--opt"><mat-icon>radio_button_unchecked</mat-icon>Opcional</span> }
-                      @else { <span class="chip chip--pending"><mat-icon>warning</mat-icon>Pendente</span> }
-                    } @else {
-                      <span class="chip chip--muted">Consulta</span>
-                    }
-                    <button mat-button class="it__how" (click)="toggleGuide(row.key)" [attr.aria-expanded]="guideOpen() === row.key">
-                      <mat-icon>{{ guideOpen() === row.key ? 'expand_less' : 'help_outline' }}</mat-icon>{{ row.integration ? 'Como obter' : 'Ver' }}
-                    </button>
-                    @if (row.integration) {
-                      <button mat-stroked-button class="it__fill" (click)="fill(row.integration)">
-                        <mat-icon>edit</mat-icon>{{ row.integration.configured ? 'Revisar' : 'Preencher' }}
-                      </button>
-                    }
-                  </div>
-                  @if (guideOpen() === row.key) {
-                    <div class="gd">
-                      <p class="gd__why" [innerHTML]="row.guide.why"></p>
-                      @if (row.skipReason) { <p class="gd__skip"><mat-icon>info</mat-icon>{{ row.skipReason }}</p> }
-                      <ol class="gd__steps">
-                        @for (s of row.guide.steps; track $index) { <li [innerHTML]="s"></li> }
-                      </ol>
-                      @if (row.guide.note) { <p class="gd__note"><mat-icon>shield</mat-icon><span [innerHTML]="row.guide.note"></span></p> }
-                      @if (row.guide.links.length) {
-                        <div class="gd__links">
-                          @for (l of row.guide.links; track l.url) {
-                            <a mat-stroked-button [href]="l.url" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon>{{ l.label }}</a>
-                          }
-                        </div>
-                      }
-                    </div>
-                  }
-                </article>
+                <ng-container *ngTemplateOutlet="integrationRow; context: { row: row }"></ng-container>
               }
               <div class="st__actions">
-                <button mat-flat-button color="primary" (click)="fill()"><mat-icon>hub</mat-icon>Abrir Minhas integrações</button>
+                <button mat-flat-button color="primary" (click)="fill(azure())"><mat-icon>hub</mat-icon>Abrir Minhas integrações</button>
               </div>
             </div>
           }
         </section>
 
-        <!-- 2. Claude Code -->
-        <section class="st" [class.st--open]="open() === 'claude'">
-          <button type="button" class="st__head" (click)="toggle('claude')" [attr.aria-expanded]="open() === 'claude'">
-            <ng-container *ngTemplateOutlet="num; context: { n: 2, s: status('claude') }"></ng-container>
-            <span class="st__titles">
-              <span class="st__title">Claude Code na sua máquina</span>
-              <span class="st__detail">{{ status('claude').detail }}</span>
-            </span>
-            <ng-container *ngTemplateOutlet="chip; context: { s: status('claude') }"></ng-container>
-            <mat-icon class="st__chevron">expand_more</mat-icon>
-          </button>
-          @if (open() === 'claude') {
-            <div class="st__body">
-              <p>Quem analisa os cards é o Claude Code rodando no <b>seu computador</b>, com a sua conta do Claude (a assinatura do
-                Claude Code — não é a chave de API da etapa 1).</p>
-              <mat-button-toggle-group class="os" [value]="os()" (change)="os.set($event.value)" hideSingleSelectionIndicator>
-                <mat-button-toggle value="unix"><mat-icon>laptop_mac</mat-icon> macOS / Linux</mat-button-toggle>
-                <mat-button-toggle value="windows"><mat-icon>desktop_windows</mat-icon> Windows</mat-button-toggle>
-              </mat-button-toggle-group>
-              <ol class="gd__steps">
-                <li>{{ os() === 'windows' ? 'No PowerShell:' : 'No terminal:' }}
-                  <ng-container *ngTemplateOutlet="cmd; context: { c: claudeInstall() }"></ng-container></li>
-                <li>Abra um terminal novo, rode <code>claude</code> e faça o login com a sua conta (comando <code>/login</code>).</li>
-                <li>Atalho: o comando das skills (etapa 3) já instala o Claude Code se faltar — depois é só fazer o login.</li>
-                @if (os() === 'windows') {
-                  <li>O Claude Code no Windows usa o <b>Git Bash</b>: se não tiver o Git for Windows, o instalador das skills (etapa 3) instala.</li>
-                }
-              </ol>
-              <div class="gd__links">
-                <a mat-stroked-button href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon>Instalação (docs)</a>
-                <a mat-stroked-button href="https://claude.com/product/claude-code" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon>Claude Code</a>
-              </div>
-              <ng-container *ngTemplateOutlet="manualBox; context: { id: 'claude', text: 'Já instalei e fiz login' }"></ng-container>
-            </div>
-          }
-        </section>
-
-        <!-- 3. Skills -->
-        <section class="st" [class.st--open]="open() === 'skills'">
-          <button type="button" class="st__head" (click)="toggle('skills')" [attr.aria-expanded]="open() === 'skills'">
-            <ng-container *ngTemplateOutlet="num; context: { n: 3, s: status('skills') }"></ng-container>
-            <span class="st__titles">
-              <span class="st__title">Skills do PRMake no Claude Code</span>
-              <span class="st__detail">{{ status('skills').detail }}</span>
-            </span>
-            <ng-container *ngTemplateOutlet="chip; context: { s: status('skills') }"></ng-container>
-            <mat-icon class="st__chevron">expand_more</mat-icon>
-          </button>
-          @if (open() === 'skills') {
-            <div class="st__body">
-              <p>As skills (<code>analisar-bug</code>, <code>gerar-prmake</code>, <code>base-solvace</code>…) ensinam o Claude a trabalhar com o
-                PRMake. Um comando instala tudo — com a sua <b>API Key</b> pessoal — e registra o MCP do PRMake; depois elas se atualizam sozinhas.
-                O mesmo comando instala o Claude Code e o GitHub CLI que faltarem, instala e liga o <b>executor</b> e, se o GitHub do PRMake
-                estiver vazio, oferece conectá-lo pelo GitHub desta máquina (com confirmação). Depois, tudo pela tela.</p>
-              <ol class="gd__steps">
-                <li>Abra <b>Skills do Claude</b> e clique em <b>Gerar API Key e montar o comando</b>.</li>
-                <li>Escolha o sistema, copie o comando e rode {{ os() === 'windows' ? 'no PowerShell' : 'no terminal' }}.</li>
-                <li>Feche e abra o Claude Code. Para conferir: <ng-container *ngTemplateOutlet="cmd; context: { c: doctorCommand }"></ng-container></li>
-              </ol>
-              <div class="st__actions">
-                <button mat-flat-button color="primary" (click)="openSkills()"><mat-icon>smart_toy</mat-icon>Abrir Skills do Claude</button>
-              </div>
-              <ng-container *ngTemplateOutlet="manualBox; context: { id: 'skills', text: 'Já instalei as skills' }"></ng-container>
-            </div>
-          }
-        </section>
-
-        <!-- 4. Bancos (o perfil Gestão não precisa) -->
-        @if (!setup.isManagement()) {
-        <section class="st" [class.st--open]="open() === 'databases'">
-          <button type="button" class="st__head" (click)="toggle('databases')" [attr.aria-expanded]="open() === 'databases'">
-            <ng-container *ngTemplateOutlet="num; context: { n: 4, s: status('databases') }"></ng-container>
-            <span class="st__titles">
-              <span class="st__title">Acesso de leitura aos bancos dos clientes</span>
-              <span class="st__detail">{{ status('databases').detail }}</span>
-            </span>
-            <ng-container *ngTemplateOutlet="chip; context: { s: status('databases') }"></ng-container>
-            <mat-icon class="st__chevron">expand_more</mat-icon>
-          </button>
-          @if (open() === 'databases') {
-            <div class="st__body">
-              <p>Muitos bugs dependem de dados do cliente. Sem acesso, a análise para em <b>"Aguardando você"</b> até você liberar.</p>
-              <ol class="gd__steps">
-                <li>Conecte a <b>VPN</b> (os servidores só respondem com ela).</li>
-                <li>Peça ao gestor/infra, pelo canal oficial, um usuário <b>somente leitura</b>.</li>
-                <li>Cadastre em <b>Meus acessos → Bancos</b> (com o executor ligado nesta máquina): servidor, usuário e senha — a senha vai
-                  direto para o executor e fica só na sua máquina — e clique em <b>Testar</b>.
-                  <div><button mat-stroked-button (click)="openAccesses()"><mat-icon>key</mat-icon>Abrir Meus acessos</button></div></li>
-                <li>Ou, <b>no seu terminal</b> (não no chat do Claude), rode o comando abaixo: ele pergunta servidor, usuário e senha, grava no mesmo arquivo e testa.
-                  <ng-container *ngTemplateOutlet="cmd; context: { c: dbCommand }"></ng-container></li>
-              </ol>
-              <p class="gd__note"><mat-icon>block</mat-icon><span><b>Nunca</b> cole senha no chat do Claude, em comentário do PRMake ou no Teams. Se colou, troque a senha.</span></p>
-              <ng-container *ngTemplateOutlet="manualBox; context: { id: 'databases', text: 'Já configurei' }"></ng-container>
-            </div>
-          }
-        </section>
-        }
-
-        <!-- 5. Executor -->
+        <!-- 2. Executor (Claude Code + skills + executor num comando — 0110) -->
         <section class="st" [class.st--open]="open() === 'executor'">
           <button type="button" class="st__head" (click)="toggle('executor')" [attr.aria-expanded]="open() === 'executor'">
-            <ng-container *ngTemplateOutlet="num; context: { n: executorNumber(), s: status('executor') }"></ng-container>
+            <ng-container *ngTemplateOutlet="num; context: { n: 2, s: status('executor') }"></ng-container>
             <span class="st__titles">
-              <span class="st__title">Executor — o Claude rodando pela tela</span>
+              <span class="st__title">Executor — o Claude Code da sua máquina pela tela</span>
               <span class="st__detail">{{ status('executor').detail }}</span>
             </span>
             <ng-container *ngTemplateOutlet="chip; context: { s: status('executor') }"></ng-container>
@@ -269,19 +125,22 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
           </button>
           @if (open() === 'executor') {
             <div class="st__body">
-              <p>O executor deixa a sua máquina pegar as análises pedidas pela tela (<b>Analisar com Claude</b>, respostas, <b>Continuar</b>)
-                sem abrir o terminal. Ele também roda o <b>diagnóstico</b> que confirma as etapas {{ setup.isManagement() ? '2 e 3' : '2 a 4' }} aqui.</p>
+              <p>Quem analisa os cards — e roda as ações de IA da tela, sem chave de API — é o <b>Claude Code no seu computador</b>, com a sua conta
+                do Claude. O executor deixa a máquina pegar o que você pede pela tela (<b>Analisar com Claude</b>, respostas, <b>Continuar</b>).</p>
+              <mat-button-toggle-group class="os" [value]="os()" (change)="os.set($event.value)" hideSingleSelectionIndicator>
+                <mat-button-toggle value="unix"><mat-icon>laptop_mac</mat-icon> macOS / Linux</mat-button-toggle>
+                <mat-button-toggle value="windows"><mat-icon>desktop_windows</mat-icon> Windows</mat-button-toggle>
+              </mat-button-toggle-group>
               <ol class="gd__steps">
-                <li>Já vem no comando das skills (etapa 3). Instalou as skills antes? Rode {{ os() === 'windows' ? 'no Git Bash' : 'no terminal' }}:
-                  <ng-container *ngTemplateOutlet="cmd; context: { c: agentCommand }"></ng-container></li>
+                <li>Abra <b>Skills do Claude</b> e clique em <b>Gerar API Key e montar o comando</b>.
+                  <div><button mat-stroked-button (click)="openSkills()"><mat-icon>smart_toy</mat-icon>Abrir Skills do Claude</button></div></li>
+                <li>Copie o comando e rode {{ os() === 'windows' ? 'no PowerShell' : 'no terminal' }}: ele instala o que faltar (Claude Code, GitHub CLI),
+                  as skills e o <b>executor</b>, e já o deixa ligado.</li>
+                <li>Faça o login do Claude Code uma vez: rode <code>claude</code> num terminal novo e use <code>/login</code> com a sua conta.</li>
                 @if (setup.isManagement()) {
-                  <li>Deixe a máquina ligada, com o Claude Code logado. Os pedidos da Mesa rodam numa pasta neutra (<code>~/.prmake/desk</code>) —
-                    sem repositórios nem git. O executor se atualiza sozinho: mantenha-o na versão mais nova.</li>
+                  <li>Deixe a máquina ligada. Os pedidos da Mesa rodam numa pasta neutra (<code>~/.prmake/desk</code>) — sem repositórios nem git.</li>
                 } @else {
-                  <li>Não precisa clonar nada: o executor clona sozinho o repositório que faltar (clone parcial em <code>~/.prmake/repos</code>).
-                    Já tem os seus clones? Ele usa os seus — em qualquer pasta. Mais de um clone do mesmo repositório? Escolha em
-                    Meus executores → Repositórios.</li>
-                  <li>Deixe a máquina ligada, com o Claude Code logado (e a VPN, para os bancos).</li>
+                  <li>Deixe a máquina ligada. Não precisa clonar nada: o executor clona sozinho o repositório que faltar (ou usa os seus clones).</li>
                 }
               </ol>
               @if (setup.worker(); as w) {
@@ -297,15 +156,16 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
                       @if (c.notNeeded) {
                         <li class="dr--skip"><mat-icon>remove_circle_outline</mat-icon><span><b>{{ c.name }}</b>: {{ notNeededText }}</span></li>
                       } @else {
-                        <li [class.dr--warn]="c.severity === 'warning'">
-                          <mat-icon>{{ c.severity === 'warning' ? 'warning' : 'error' }}</mat-icon>
-                          <span><b>{{ c.name }}</b>{{ c.message ? ': ' + c.message : '' }}</span>
+                        <li [class.dr--warn]="!c.essential">
+                          <mat-icon>{{ c.essential ? 'error' : 'warning' }}</mat-icon>
+                          <span><b>{{ c.name }}</b>{{ c.message ? ': ' + c.message : '' }}{{ c.essential ? '' : ' (não impede começar)' }}</span>
                         </li>
                       }
                     }
                   </ul>
                 }
               }
+              <p class="gd__hint">Já instalou as skills antes? Só o executor: <ng-container *ngTemplateOutlet="cmd; context: { c: agentCommand }"></ng-container></p>
               <div class="st__actions">
                 <button mat-flat-button color="primary" (click)="openExecutors()"><mat-icon>dns</mat-icon>Abrir Meus executores</button>
               </div>
@@ -313,10 +173,59 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
           }
         </section>
 
+        <!-- 3. Quando precisar (0111): não bloqueia começar — a tela pede na hora do uso -->
+        <section class="st" [class.st--open]="open() === 'later'">
+          <button type="button" class="st__head" (click)="toggle('later')" [attr.aria-expanded]="open() === 'later'">
+            <span class="num num--opt">@if (laterDone() === setup.later().length) { <mat-icon>check</mat-icon> } @else { <mat-icon>schedule</mat-icon> }</span>
+            <span class="st__titles">
+              <span class="st__title">Quando precisar — {{ laterTitles() }}</span>
+              <span class="st__detail">{{ laterDone() }} de {{ setup.later().length }} prontos · não impede começar: a tela pede na hora</span>
+            </span>
+            <mat-icon class="st__chevron">expand_more</mat-icon>
+          </button>
+          @if (open() === 'later') {
+            <div class="st__body">
+              @for (item of setup.later(); track item.key) {
+                <article class="it" [class.it--open]="guideOpen() === item.key">
+                  <div class="it__head">
+                    <mat-icon class="it__icon">{{ item.icon }}</mat-icon>
+                    <span class="it__titles">
+                      <span class="it__title">{{ item.title }}</span>
+                      <span class="it__plugin">{{ item.detail }}</span>
+                    </span>
+                    @if (item.done) { <span class="chip chip--ok"><mat-icon>check_circle</mat-icon>Pronto</span> }
+                    @else { <span class="chip chip--opt"><mat-icon>schedule</mat-icon>Quando precisar</span> }
+                    <button mat-button class="it__how" (click)="toggleGuide(item.key)" [attr.aria-expanded]="guideOpen() === item.key">
+                      <mat-icon>{{ guideOpen() === item.key ? 'expand_less' : 'help_outline' }}</mat-icon>Por quê
+                    </button>
+                    @if (item.key === 'accesses') {
+                      <button mat-stroked-button class="it__fill" (click)="openAccesses()"><mat-icon>key</mat-icon>Abrir Meus acessos</button>
+                    } @else if (item.plugin) {
+                      <button mat-stroked-button class="it__fill" (click)="configureLater(item.key, item.plugin)">
+                        <mat-icon>{{ item.done ? 'edit' : 'bolt' }}</mat-icon>{{ item.done ? 'Revisar' : 'Configurar agora' }}
+                      </button>
+                    }
+                  </div>
+                  @if (guideOpen() === item.key) {
+                    <div class="gd">
+                      <p class="gd__why" [innerHTML]="item.why"></p>
+                      @if (item.key === 'ai' && !item.done) {
+                        <div class="gd__links">
+                          <button mat-stroked-button (click)="openExecutors()"><mat-icon>dns</mat-icon>Ligar o executor (sem chave)</button>
+                        </div>
+                      }
+                    </div>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+
         <!-- 6. Primeiro card -->
         <section class="st" [class.st--open]="open() === 'card'">
           <button type="button" class="st__head" (click)="toggle('card')" [attr.aria-expanded]="open() === 'card'">
-            <span class="num" [class.num--done]="setup.complete()">@if (setup.complete()) { <mat-icon>flag</mat-icon> } @else { {{ executorNumber() + 1 }} }</span>
+            <span class="num" [class.num--done]="setup.complete()">@if (setup.complete()) { <mat-icon>flag</mat-icon> } @else { 3 }</span>
             <span class="st__titles">
               <span class="st__title">{{ setup.isManagement() ? 'Abra a Mesa de gestão' : 'Analise o primeiro card' }}</span>
               <span class="st__detail">{{ setup.complete() ? 'Tudo pronto — pode começar' : 'Depois das etapas obrigatórias' }}</span>
@@ -356,6 +265,48 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
       </footer>
     </div>
 
+    <ng-template #integrationRow let-row="row">
+      <article class="it" [class.it--open]="guideOpen() === row.key">
+        <div class="it__head">
+          <mat-icon class="it__icon">{{ row.guide.icon }}</mat-icon>
+          <span class="it__titles">
+            <span class="it__title">{{ row.guide.title }}</span>
+            @if (row.integration) { <span class="it__plugin">{{ row.integration.description }}</span> }
+          </span>
+          @if (row.integration; as i) {
+            @if (i.configured) { <span class="chip chip--ok"><mat-icon>check_circle</mat-icon>Configurado</span> }
+            @else { <span class="chip chip--pending"><mat-icon>warning</mat-icon>Pendente</span> }
+          } @else {
+            <span class="chip chip--muted">Consulta</span>
+          }
+          <button mat-button class="it__how" (click)="toggleGuide(row.key)" [attr.aria-expanded]="guideOpen() === row.key">
+            <mat-icon>{{ guideOpen() === row.key ? 'expand_less' : 'help_outline' }}</mat-icon>{{ row.integration ? 'Como obter' : 'Ver' }}
+          </button>
+          @if (row.integration) {
+            <button mat-stroked-button class="it__fill" (click)="fill(row.integration)">
+              <mat-icon>edit</mat-icon>{{ row.integration.configured ? 'Revisar' : 'Preencher' }}
+            </button>
+          }
+        </div>
+        @if (guideOpen() === row.key) {
+          <div class="gd">
+            <p class="gd__why" [innerHTML]="row.guide.why"></p>
+            <ol class="gd__steps">
+              @for (s of row.guide.steps; track $index) { <li [innerHTML]="s"></li> }
+            </ol>
+            @if (row.guide.note) { <p class="gd__note"><mat-icon>shield</mat-icon><span [innerHTML]="row.guide.note"></span></p> }
+            @if (row.guide.links.length) {
+              <div class="gd__links">
+                @for (l of row.guide.links; track l.url) {
+                  <a mat-stroked-button [href]="l.url" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon>{{ l.label }}</a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </article>
+    </ng-template>
+
     <ng-template #num let-n="n" let-s="s">
       <span class="num" [class.num--done]="s.state === 'done'" [class.num--opt]="!s.required && s.state !== 'done'">
         @if (s.state === 'done') { <mat-icon>check</mat-icon> } @else { {{ n }} }
@@ -378,11 +329,6 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
       </div>
     </ng-template>
 
-    <ng-template #manualBox let-id="id" let-text="text">
-      @if (!status(id).verified) {
-        <mat-checkbox class="manual" [checked]="isManual(id)" (change)="setup.setManual(id, $event.checked)">{{ text }}</mat-checkbox>
-      }
-    </ng-template>
   `,
   styles: [`
     .sg { display: flex; flex-direction: column; max-height: 90vh; color: var(--mat-sys-on-surface); background: var(--surface-1, #2a2a2a); }
@@ -454,7 +400,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     .cmd code { flex: 1; min-width: 0; background: none; padding: 0; word-break: break-all; white-space: pre-wrap; color: #c9d1d9; font-size: 12px; }
     .os { margin: 0 0 8px; font-size: 12.5px; }
     .os .mat-icon { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }
-    .manual { display: block; margin-top: 6px; font-size: 12.5px; }
+    .gd__hint { margin: 10px 0 0; font-size: 12px; opacity: .75; }
     .err { display: flex; gap: 6px; align-items: center; color: var(--mat-sys-error, #f2b8b5); }
 
     .wk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; }
@@ -480,6 +426,7 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
   readonly ref = inject(MatDialogRef<SetupGuideDialogComponent, 'card' | undefined>);
   private readonly dialog = inject(MatDialog);
   private readonly global = inject(GlobalService);
+  private readonly configureNow = inject(ConfigureNowService);
 
   readonly open = signal<Section | null>(null);
   readonly guideOpen = signal<string | null>(null);
@@ -487,33 +434,18 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
 
   readonly agentCommand = AGENT_INSTALL_COMMAND;
   readonly notNeededText = NOT_NEEDED_TEXT;
-  /** Número da etapa do executor (sem a de bancos no perfil Gestão). */
-  readonly executorNumber = computed(() => (this.setup.isManagement() ? 4 : 5));
-  readonly doctorCommand = 'bash ~/.claude/skills/.prmake/prmake-skills.sh doctor';
-  readonly dbCommand = 'bash ~/.claude/skills/.prmake/prmake-skills.sh db-credentials';
-  readonly claudeInstall = computed(() => this.os() === 'windows'
-    ? 'irm https://claude.ai/install.ps1 | iex'
-    : 'curl -fsSL https://claude.ai/install.sh | bash');
 
   readonly org = computed(() => devOpsContext(this.setup.integrations()).org);
-  readonly owner = computed(() => fieldValue(this.setup.integrations().find((i) => i.description === 'Github Configurations'), 'Owner'));
   readonly percent = computed(() => {
     const total = this.setup.requiredTotal();
     return total ? Math.round((this.setup.requiredDone() / total) * 100) : 0;
   });
 
-  /** Integrações na ordem do passo a passo, com "Seus dados no Azure DevOps" logo depois do PAT. */
+  /** 0111: só as integrações obrigatórias para começar (o Azure DevOps), com "Seus dados no Azure DevOps" logo depois do PAT. */
   readonly rows = computed<IntegrationRow[]>(() => {
-    // 0099 (ajustes 2): só as integrações do perfil (Gestão: Azure DevOps + provedor de IA opcional).
     const list = this.setup.visibleIntegrations();
-    const provider = fieldValue(list.find((i) => i.description === 'AI Configurations'), 'Provider').toLowerCase();
-    const rows: IntegrationRow[] = list.map((i) => ({
-      key: i.description,
-      integration: i,
-      guide: guideFor(i, list),
-      skipReason: this.skipReason(i, provider)
-    }));
-    if (list.some((i) => i.description === 'AzureDevOps Configurations')) {
+    const rows: IntegrationRow[] = list.filter(isRequiredToStart).map((i) => ({ key: i.description, integration: i, guide: guideFor(i, list) }));
+    if (list.some((i) => i.description === AZURE_PLUGIN)) {
       rows.push({ key: 'devops-profile', guide: devOpsProfileGuide(list) });
     }
     const rank = (key: string) => {
@@ -523,8 +455,18 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
     return rows.sort((a, b) => rank(a.key) - rank(b.key));
   });
 
-  /** Problemas do diagnóstico da máquina (erros primeiro). */
-  readonly problems = computed(() => profileProblems(this.setup.worker()?.doctor, this.setup.profile(), this.setup.worker()?.doctorRequiredFor));
+  readonly azure = computed(() => this.setup.visibleIntegrations().find((i) => i.description === AZURE_PLUGIN));
+  readonly laterDone = computed(() => this.setup.later().filter((i) => i.done).length);
+  readonly laterTitles = computed(() => this.setup.later().map((i) => i.key === 'accesses' ? 'Meus acessos' : i.title).join(', '));
+
+  /** Problemas do diagnóstico da máquina: o essencial (bloqueia) primeiro; o resto é aviso. */
+  readonly problems = computed(() => {
+    const w = this.setup.worker();
+    const essential = new Set(essentialErrors(w?.doctor).map((c) => c.name));
+    return profileProblems(w?.doctor, this.setup.profile(), w?.doctorRequiredFor)
+      .map((c) => ({ ...c, essential: essential.has(c.name) }))
+      .sort((a, b) => Number(b.essential) - Number(a.essential));
+  });
 
   private timer?: ReturnType<typeof setInterval>;
 
@@ -540,10 +482,6 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
 
   status(id: SetupStepId): SetupStepStatus {
     return this.setup.step(id);
-  }
-
-  isManual(id: SetupStepId): boolean {
-    return !!this.setup.manual()[id];
   }
 
   toggle(section: Section): void {
@@ -570,6 +508,18 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
     }).afterClosed().subscribe(() => void this.setup.refresh());
   }
 
+  /** 0111: "Configurar agora" de um item "quando precisar" — o mesmo passo a passo que a tela abre na hora do uso. */
+  async configureLater(key: string, plugin: string): Promise<void> {
+    const reasons: Record<string, string> = {
+      github: 'abrir e acompanhar os PRs no GitHub', teams: 'pedir a aprovação no Teams', ai: 'usar a IA da tela com uma chave sua'
+    };
+    const plugins = key === 'ai'
+      ? this.setup.visibleIntegrations().filter((i) => isAiIntegration(i.description)).map((i) => i.description)
+      : [plugin];
+    await this.configureNow.integration(plugins.length ? plugins : [plugin], reasons[key] ?? 'continuar');
+    void this.setup.refresh();
+  }
+
   openSkills(): void {
     this.dialog.open(SkillsDialogComponent, {
       width: '680px', maxWidth: '94vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false
@@ -578,7 +528,8 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
 
   /** 0109: bancos e ambientes desta máquina pela tela (senha só na máquina, pelo executor). */
   openAccesses(): void {
-    this.dialog.open(AccessesDialogComponent, { width: '760px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false });
+    this.dialog.open(AccessesDialogComponent, { width: '760px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false })
+      .afterClosed().subscribe(() => void this.setup.refresh());
   }
 
   openExecutors(): void {
@@ -592,17 +543,8 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
     this.open.set(first?.id ?? 'card');
     // Nas integrações, já abre o passo a passo da primeira pendente.
     if (first?.id === 'integrations') {
-      const pending = this.rows().find((r) => r.integration && !r.integration.configured && !r.integration.optional);
+      const pending = this.rows().find((r) => r.integration && !r.integration.configured);
       if (pending) this.guideOpen.set(pending.key);
     }
-  }
-
-  /** O provedor de IA escolhido é outro: a chave deste não é usada. */
-  private skipReason(i: UserIntegration, provider: string): string | undefined {
-    if (i.configured || !provider) return undefined;
-    const name = i.description.toLowerCase();
-    const isProvider = name.startsWith('claude ') || name.startsWith('gemini ') || name.startsWith('openai') || name.startsWith('copilot');
-    if (!isProvider || name.startsWith(provider)) return undefined;
-    return `O seu provedor de IA é ${provider[0].toUpperCase()}${provider.slice(1)} — esta chave só é usada se trocar.`;
   }
 }

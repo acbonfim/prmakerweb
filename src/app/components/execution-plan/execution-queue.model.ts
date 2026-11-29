@@ -215,8 +215,25 @@ export const REQUEST_SOURCE_LABEL: Record<string, string> = {
   note: 'comentário',
   pr: 'PR mesclado',
   rule: 'regra automática',
-  api: 'API'
+  api: 'API',
+  case: 'conversa do caso',
+  base: 'Pergunte da Base Solvace',
+  ai: 'ação de IA da tela'
 };
+
+/** 0111: rótulo do tipo do pedido (análise, continuar, especialista, item, pergunta da Base, IA da tela). */
+export function requestKindLabel(kind: string | null | undefined): string {
+  switch (kind) {
+    case 'analyze': return 'análise';
+    case 'resume': return 'continuar';
+    case 'specialist': return 'especialista';
+    case 'work-item': return 'item de trabalho';
+    case 'work-item-undo': return 'desfazer item';
+    case 'base-ask': return 'pergunta da Base';
+    case 'ai-generate': return 'IA da tela';
+    default: return kind || 'pedido';
+  }
+}
 
 export const isRequestActive = (status: ExecutionRequestStatus | undefined | null) =>
   status === 'queued' || status === 'claimed' || status === 'running';

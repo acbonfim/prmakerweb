@@ -16,6 +16,7 @@ import { AiUsageService, AiUsageSummary, AiUsageTotals, formatTokens, formatUsd 
 /**
  * "Meu consumo de IA" (0042): tokens e custo estimado de cada ação de IA do PRMake. A IA roda com a chave de API do
  * perfil de quem usa, então o custo é dele. Admin alterna para "Todos" (total por usuário).
+ * 0111: ações pelo executor aparecem com a origem "executor" (assinatura do Claude Code: tokens, sem custo de API).
  */
 @Component({
   selector: 'app-ai-usage-dialog',
@@ -112,7 +113,13 @@ export class AiUsageDialogComponent implements OnInit {
       reportedBy: 'PRMake (tabela de preços)',
       title: r.label,
       subtitle: `${r.provider}${r.durationMs ? ` · ${(r.durationMs / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s` : ''}${r.success ? '' : ' · com erro'}`,
+      notes: [this.isExecutor(r) ? 'Pelo executor (o Claude Code da sua máquina): na assinatura, sem custo de API — só os tokens.' : null],
     };
+  }
+
+  /** 0111: ação de IA da tela que rodou pelo executor (origem no consumo). */
+  isExecutor(r: { provider?: string | null }): boolean {
+    return (r.provider ?? '').toLowerCase().startsWith('executor');
   }
 
   totalTokens(t: AiUsageTotals): string {

@@ -117,7 +117,7 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
             <div class="pr-item__side">
             <div class="pr-item__tools">
               <!-- Pedir aprovação no Teams (0007): desabilitado até configurar / para PR não aberto -->
-              <span [matTooltip]="actions.approvalBlockReason(pr) ?? 'Pedir aprovação no Teams'" matTooltipPosition="above">
+              <span [matTooltip]="actions.approvalBlockReason(pr) ?? (actions.needsTeamsSetup() ? 'Pedir aprovação no Teams (configure o Teams no primeiro uso)' : 'Pedir aprovação no Teams')" matTooltipPosition="above">
                 <button mat-icon-button class="pr-tool"
                         [disabled]="!!actions.approvalBlockReason(pr) || actions.isSendingApproval(pr)"
                         (mousedown)="$event.stopPropagation()"

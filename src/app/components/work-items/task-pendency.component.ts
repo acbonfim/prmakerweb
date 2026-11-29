@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -28,6 +28,12 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
         <mat-icon class="tp-c__ico">{{ p.divergence ? 'difference' : 'report' }}</mat-icon>
         <span class="tp-c__text"><b>{{ p.divergence ? 'A base real difere da análise:' : 'O que falta:' }}</b> {{ p.summary }}</span>
       </div>
+      @if (needsAccesses() && !readOnly()) {
+        <!-- 0111: a skill pediu a senha de um banco/ambiente — configurar agora em Meus acessos -->
+        <div class="tp-acts tp-acts--compact">
+          <button mat-stroked-button type="button" (click)="openAccesses()"><mat-icon>key</mat-icon>Abrir Meus acessos</button>
+        </div>
+      }
       @if (p.divergence && !readOnly()) {
         <div class="tp-acts tp-acts--compact">
           <button mat-button type="button" (click)="talk()"><mat-icon>psychology</mat-icon>Revisar com o especialista</button>
@@ -60,6 +66,9 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
           <div>
             <b>Como resolver</b>
             <div class="tp__md" [innerHTML]="p.how | planMarkdown:'card'"></div>
+            @if (needsAccesses() && !readOnly()) {
+              <button mat-stroked-button type="button" class="tp__talk" (click)="openAccesses()"><mat-icon>key</mat-icon>Abrir Meus acessos</button>
+            }
             @if (!p.divergence && !readOnly()) {
               <button mat-button type="button" class="tp__talk" (click)="talk()"><mat-icon>psychology</mat-icon>Conversar com o especialista</button>
             }
@@ -109,6 +118,18 @@ export class TaskPendencyComponent {
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   readonly busy = signal(false);
+
+  /** 0111: a pendência é a senha de um banco/ambiente (as skills indicam "PRMake → Meus acessos" — 0109). */
+  readonly needsAccesses = computed(() => {
+    const p = this.pendency();
+    return /meus acessos/i.test(`${p.reason ?? ''} ${p.how ?? ''} ${p.summary ?? ''}`);
+  });
+
+  /** 0111: configurar agora — Meus acessos desta máquina (a senha vai só para o executor). Depois, "Já resolvi" retoma. */
+  async openAccesses(): Promise<void> {
+    const { AccessesDialogComponent } = await import('../accesses-dialog/accesses-dialog.component');
+    this.dialog.open(AccessesDialogComponent, { width: '760px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false });
+  }
 
   talk(): void {
     const card = `${this.card() ?? ''}`.trim();

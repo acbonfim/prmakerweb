@@ -16,12 +16,23 @@ import { IntegrationGuide, guideFor } from '../setup-guide/integration-guides';
 import { GitHubConnectComponent } from '../github-connect/github-connect.component';
 import { GitHubConnectService } from '../github-connect/github-connect.service';
 import { GITHUB_PLUGIN } from '../github-connect/github-connect.logic';
+import { isAiPlugin } from '../configure-now/configure-now.logic';
+import { AiRunnerService, aiRunnerSummary } from '../../services/ai-runner.service';
+import { MatDialog } from '@angular/material/dialog';
 
 /** 0083: abrir já numa integração (pelo guia "Primeiros passos"). */
 export interface MyIntegrationsDialogData {
   focus?: string;
   /** 0108: resultado de uma ação feita fora do diálogo (ex.: volta do "Conectar com GitHub"). */
   notice?: { ok: boolean; text: string };
+  /** 0111 ("configurar agora"): mostra só estas integrações (a da ação que pediu). */
+  only?: string[];
+  /** 0111: o que a pessoa estava fazendo ("abrir e acompanhar os PRs no GitHub") — vai no aviso do topo. */
+  reason?: string;
+  /** 0111: fecha com 'configured' assim que a integração da ação ficar configurada (a ação continua sozinha). */
+  closeWhenConfigured?: boolean;
+  /** 0111: falta de IA — mostra a alternativa sem chave (o executor). */
+  executorAlternative?: boolean;
 }
 
 /** Placeholder de um campo não sensível editável (0011: opcionais com padrão ou sugestão). */
@@ -101,7 +112,11 @@ export class MyIntegrationsDialogComponent implements OnInit {
   private teams = inject(TeamsService);
   private github = inject(GitHubConnectService);
   readonly dialogRef = inject(MatDialogRef<MyIntegrationsDialogComponent>);
-  private readonly data = inject<MyIntegrationsDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+  readonly data = inject<MyIntegrationsDialogData | null>(MAT_DIALOG_DATA, { optional: true });
+  private readonly dialog = inject(MatDialog);
+  private readonly aiRunner = inject(AiRunnerService);
+  /** 0111: para onde vão as ações de IA da tela hoje (linha no painel da IA). */
+  readonly aiSummary = computed(() => aiRunnerSummary(this.aiRunner.info()));
 
   readonly drafts = signal<PluginDraft[]>([]);
   readonly notice = signal(this.data?.notice ?? null);
@@ -128,9 +143,15 @@ export class MyIntegrationsDialogComponent implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
+    void this.aiRunner.load();
     try {
       const list = await this.service.loadIntegrations();
-      const drafts = list.map(i => this.toDraft(i, list));
+      // 0111: "configurar agora" mostra só a integração da ação (as que existem); sem nenhuma delas, mostra todas.
+      const only = (this.data?.only ?? []).map(o => o.toLowerCase());
+      const scoped = only.length && list.some(i => only.includes(i.description.toLowerCase()))
+        ? list.filter(i => only.includes(i.description.toLowerCase()))
+        : list;
+      const drafts = scoped.map(i => this.toDraft(i, list));
       // Pendentes (obrigatórias) primeiro, depois opcionais sem configurar, depois as prontas.
       const rank = (d: PluginDraft) => ({ pending: 0, optional: 1, ok: 2 }[this.state(d)]);
       drafts.sort((a, b) => rank(a) - rank(b));
@@ -138,7 +159,8 @@ export class MyIntegrationsDialogComponent implements OnInit {
       drafts.forEach(d => (d.expanded = drafts.length === 1 || this.state(d) === 'pending'));
       if (!drafts.some(d => d.expanded) && drafts.length) drafts[0].expanded = true;
       // 0083: veio do guia "Primeiros passos" para uma integração: ela primeiro, aberta e com o passo a passo.
-      const focus = drafts.find(d => d.integration.description === this.data?.focus);
+      const focus = drafts.find(d => d.integration.description === this.data?.focus)
+        ?? (only.length ? drafts.find(d => !d.integration.configured) ?? drafts[0] : undefined);
       if (focus) {
         drafts.forEach(d => (d.expanded = d === focus));
         focus.showGuide = !focus.integration.configured;
@@ -167,6 +189,7 @@ export class MyIntegrationsDialogComponent implements OnInit {
       this.drafts.update(all => all.map(d => (d.integration.pluginId === fresh.pluginId
         ? { ...this.toDraft(fresh, list), expanded: true, showFixed: d.showFixed, showGuide: d.showGuide && !fresh.configured }
         : d)));
+      this.closeIfReady(fresh);
     } catch {
       // segue com o que está na tela
     }
@@ -260,11 +283,20 @@ export class MyIntegrationsDialogComponent implements OnInit {
         : d)));
       this.snackBar.open(`${saved.description}: integração salva`, 'Ok',
         { horizontalPosition: 'right', verticalPosition: 'top', duration: 4000 });
+      if (isAiPlugin(saved.description)) {
+        // 0111: na falta de IA, a ação continua quando a IA da tela fica pronta (uma chave, ou o executor escolhido e online).
+        void this.aiRunner.load().then(info => {
+          if (this.data?.closeWhenConfigured && this.data.executorAlternative && aiRunnerSummary(info)?.ready && saved.configured)
+            setTimeout(() => this.dialogRef.close('configured'), 300);
+        });
+      }
       // Habilita/desabilita o "Pedir aprovação" na hora (0007).
       if (saved.description === TEAMS_PLUGIN_NAME) void this.teams.loadStatus();
       // 0108: token colado novo → confere a conta e o acesso à organização (mostra "Conectado como @login · via token").
       if (saved.description === GITHUB_PLUGIN && saved.configured && Object.entries(values).some(([k, v]) => k.toLowerCase() === 'token' && !!v)) {
         void this.github.check().then(() => this.reload(draft), () => undefined);
+      } else {
+        this.closeIfReady(saved);
       }
     } catch (e: any) {
       draft.saving = false;
@@ -287,6 +319,33 @@ export class MyIntegrationsDialogComponent implements OnInit {
 
   close(): void {
     this.dialogRef.close();
+  }
+
+  /** 0111: integração de IA (mostra o caminho de hoje: provedor ou executor). */
+  isAi(draft: PluginDraft): boolean {
+    return isAiPlugin(draft.integration.description);
+  }
+
+  /** 0111: alternativa sem chave — o executor do PRMake (Meus executores). */
+  async openExecutors(): Promise<void> {
+    const { ExecutorsDialogComponent } = await import('../executors-dialog/executors-dialog.component');
+    this.dialog.open(ExecutorsDialogComponent, { width: '760px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false })
+      .afterClosed().subscribe(() => void this.aiRunner.load());
+  }
+
+  /** Nomes das integrações do aviso "configurar agora". */
+  readonly focusNames = computed(() => this.drafts().map(d => d.integration.description).join(', '));
+
+  /**
+   * 0111: "configurar agora" — a integração da ação ficou configurada: fecha e a ação continua. Na IA, só a chave de um provedor
+   * conta (escolher o provedor ou o modo sozinho não resolve a falta da chave).
+   */
+  private closeIfReady(saved: UserIntegration): void {
+    if (!this.data?.closeWhenConfigured || !saved.configured) return;
+    const only = (this.data.only ?? (this.data.focus ? [this.data.focus] : [])).map(o => o.toLowerCase());
+    if (only.length && !only.includes(saved.description.toLowerCase())) return;
+    if (this.data.executorAlternative && isAiPlugin(saved.description)) return; // decide pela IA pronta (acima)
+    setTimeout(() => this.dialogRef.close('configured'), 300);
   }
 
   private toDraft(integration: UserIntegration, list: UserIntegration[]): PluginDraft {
