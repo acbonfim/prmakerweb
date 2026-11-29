@@ -11,6 +11,7 @@ import { GlobalService } from '../../services/global.service';
 import { UserIntegration } from '../../services/user-integration.service';
 import { AGENT_INSTALL_COMMAND } from '../execution-plan/execution-queue.model';
 import { ExecutorsDialogComponent } from '../executors-dialog/executors-dialog.component';
+import { AccessesDialogComponent } from '../accesses-dialog/accesses-dialog.component';
 import { MyIntegrationsDialogComponent, MyIntegrationsDialogData } from '../my-integrations-dialog/my-integrations-dialog.component';
 import { SkillsDialogComponent } from '../skills-dialog/skills-dialog.component';
 import { IntegrationGuide, devOpsContext, devOpsProfileGuide, fieldValue, guideFor } from './integration-guides';
@@ -239,7 +240,10 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
               <ol class="gd__steps">
                 <li>Conecte a <b>VPN</b> (os servidores só respondem com ela).</li>
                 <li>Peça ao gestor/infra, pelo canal oficial, um usuário <b>somente leitura</b>.</li>
-                <li><b>No seu terminal</b> (não no chat do Claude) rode o comando abaixo: ele pergunta servidor, usuário e senha, grava só na sua máquina e testa.
+                <li>Cadastre em <b>Meus acessos → Bancos</b> (com o executor ligado nesta máquina): servidor, usuário e senha — a senha vai
+                  direto para o executor e fica só na sua máquina — e clique em <b>Testar</b>.
+                  <div><button mat-stroked-button (click)="openAccesses()"><mat-icon>key</mat-icon>Abrir Meus acessos</button></div></li>
+                <li>Ou, <b>no seu terminal</b> (não no chat do Claude), rode o comando abaixo: ele pergunta servidor, usuário e senha, grava no mesmo arquivo e testa.
                   <ng-container *ngTemplateOutlet="cmd; context: { c: dbCommand }"></ng-container></li>
               </ol>
               <p class="gd__note"><mat-icon>block</mat-icon><span><b>Nunca</b> cole senha no chat do Claude, em comentário do PRMake ou no Teams. Se colou, troque a senha.</span></p>
@@ -566,6 +570,11 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
     this.dialog.open(SkillsDialogComponent, {
       width: '680px', maxWidth: '94vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false
     }).afterClosed().subscribe(() => void this.setup.refresh());
+  }
+
+  /** 0109: bancos e ambientes desta máquina pela tela (senha só na máquina, pelo executor). */
+  openAccesses(): void {
+    this.dialog.open(AccessesDialogComponent, { width: '760px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false });
   }
 
   openExecutors(): void {

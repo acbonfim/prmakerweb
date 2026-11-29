@@ -145,7 +145,8 @@ interface SkillInfo {
             </div>
             <p class="sk__note">Autorizar a leitura numa pergunta do PRMake <strong>não</strong> libera o comando no Claude Code — quem libera é essa regra.</p>
 
-            <p><strong>b) Credenciais dos bancos</strong> — rode <strong>no seu terminal</strong> (não no chat do Claude). O comando pergunta o
+            <p><strong>b) Credenciais dos bancos</strong> — pela tela, no menu do perfil → <strong>Meus acessos</strong> (com o executor ligado nesta
+              máquina: a senha vai direto para ele, fica só na sua máquina e dá para testar), ou rode <strong>no seu terminal</strong> (não no chat do Claude). O comando pergunta o
               servidor, o usuário e a senha (a senha não aparece na tela), grava só na sua máquina em
               <code>~/.claude/sqlserver-credentials.json</code> com acesso só seu e testa a conexão:</p>
             <div class="sk__cmd sk__cmd--small">

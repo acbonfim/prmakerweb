@@ -32,6 +32,7 @@ import {MyIntegrationsDialogComponent} from '../my-integrations-dialog/my-integr
 import {MyApiKeyDialogComponent} from '../my-api-key-dialog/my-api-key-dialog.component';
 import {SkillsDialogComponent} from '../skills-dialog/skills-dialog.component';
 import {ExecutorsDialogComponent} from '../executors-dialog/executors-dialog.component';
+import {AccessesDialogComponent} from '../accesses-dialog/accesses-dialog.component';
 import {AiUsageDialogComponent} from '../ai-usage-dialog/ai-usage-dialog.component';
 import {BackNavigationService} from '../../services/back-navigation.service';
 import {SetupGuideService} from '../setup-guide/setup-guide.service';
@@ -208,6 +209,17 @@ export class TopMenuComponent implements OnInit {
       maxWidth: '94vw',
       maxHeight: '90vh',
       panelClass: 'custom-dialog-container'
+    });
+  }
+
+  /** 0109: senhas de banco e de ambiente desta máquina (só na máquina, pelo executor local). */
+  openAccesses() {
+    this.dialog.open(AccessesDialogComponent, {
+      width: '760px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false
     });
   }
 
