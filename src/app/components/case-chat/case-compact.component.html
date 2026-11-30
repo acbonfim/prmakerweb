@@ -9,8 +9,8 @@
         <b>{{ prmake() ? 'Especialista do PRMake' : epic() ? 'Especialista de gestão' : 'Especialista do caso' }}</b>
         <small>
           @if (runLabel(); as label) { <span class="ck__live"><span class="ck__dot"></span>{{ label }}</span> }
+          @else if (prmake()) { {{ people().length > 1 ? people().length + ' admins na conversa · ' : '' }}ajusta skills e ações sem deploy, confirmando antes }
           @else if (people().length) { {{ people().length }} {{ people().length === 1 ? 'pessoa' : 'pessoas' }} na conversa · não altera o plano sem você }
-          @else if (prmake()) { conhece as skills, regras e ações do PRMake · ajusta sem deploy, confirmando antes }
           @else if (epic()) { conhece o épico, os cards e o board · cria, edita e move cards por você }
           @else { conhece o caso inteiro · não altera o plano sem você }
         </small>

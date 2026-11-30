@@ -56,7 +56,7 @@
             <p class="muted" style="margin: 4px 0 0">{{ d.description }}</p>
           </div>
           @if (loading()) { <mat-spinner diameter="18"></mat-spinner> }
-          <button mat-stroked-button type="button" (click)="newOrientation()" matTooltip="Seção nova no fim do arquivo (pode valer para várias skills)">
+          <button mat-stroked-button type="button" style="flex: 0 0 auto; white-space: nowrap" (click)="newOrientation()" matTooltip="Seção nova no fim do arquivo (pode valer para várias skills)">
             <mat-icon>add</mat-icon>Nova orientação
           </button>
         </div>

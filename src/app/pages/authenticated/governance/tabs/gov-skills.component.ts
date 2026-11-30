@@ -9,7 +9,7 @@ import { SkillsGovernanceService } from '../../../../services/governance/skills-
 import { SkillDetail, SkillOverride, SkillOverrideMode } from '../../../../services/governance/skills-governance.model';
 import {
   MODE_LABEL, MODE_SHORT, ORIGIN_LABEL, OutlineRow, OverrideDraft, PreviewRow, buildOutline, cleanHeading, filterSkills, govApiError, isConflict,
-  orientationDraft, overridesOfSection, previewRows, sameHeading, sectionBody, sectionDraft, sectionMarkdown, sectionOverride, validateDraft,
+  orientationDraft, overridesOfSection, previewRows, sameHeading, sectionBody, sectionDraft, sectionOverride, validateDraft,
 } from '../../../../services/governance/skills-governance.logic';
 import { formatDateTime } from '../../../../services/usage/usage.model';
 import { GovernanceStore } from '../governance.store';
@@ -62,7 +62,7 @@ export class GovSkillsComponent {
   });
   readonly sectionText = computed(() => {
     const d = this.detail();
-    return d ? sectionMarkdown(d.effective, d.sections, this.section()) : '';
+    return d ? sectionBody(d.effective, d.sections, this.section()) : '';
   });
   readonly activeOverrides = computed(() => (this.detail()?.overrides ?? []).filter((o) => o.status === 'active'));
   readonly sectionOverrides = computed(() => overridesOfSection(this.activeOverrides(), this.section()?.heading));
