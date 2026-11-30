@@ -1,0 +1,201 @@
+@if (error()) { <div class="notice">{{ error() }}</div> }
+
+<div class="two">
+  <!-- Catálogo por grupo -->
+  <section class="panel two__list" aria-label="Ações inteligentes">
+    <div class="panel__head">
+      <h2>Ações</h2>
+      @if (loadingList()) { <mat-spinner diameter="16"></mat-spinner> }
+    </div>
+    <input class="f-search" type="search" placeholder="Buscar ação" [ngModel]="search()" (ngModelChange)="search.set($event)"
+           aria-label="Buscar ação" data-usage-ignore style="width: 100%; box-sizing: border-box; margin-bottom: 8px">
+    @for (g of groups(); track g.key) {
+      <div class="outline__title">{{ g.title }}</div>
+      @for (a of g.actions; track a.key) {
+        <button type="button" class="li" [class.on]="store.selectedAction() === a.key" (click)="open(a)">
+          <span class="li__row">
+            <span class="li__name">{{ a.name }}</span>
+            @if (a.customized) { <span class="badge badge--custom">{{ a.customized }} {{ a.customized === 1 ? 'personalizado' : 'personalizados' }}</span> }
+          </span>
+          <span class="li__desc">{{ a.description }}</span>
+          <span class="li__row">@for (r of a.runsOn; track r) { <span class="pill">{{ r }}</span> }</span>
+        </button>
+      }
+    } @empty {
+      <p class="muted">{{ loadingList() ? 'Carregando…' : 'Nenhuma ação.' }}</p>
+    }
+  </section>
+
+  <!-- Ação aberta -->
+  <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+    @if (action(); as a) {
+      <section class="panel">
+        <div class="detail__head">
+          <div style="flex: 1 1 auto; min-width: 0">
+            <h2 class="detail__title">{{ a.name }}</h2>
+            <p class="muted" style="margin: 4px 0 6px">{{ a.description }}</p>
+            <div class="chips"><span class="muted">Onde roda:</span>@for (r of a.runsOn; track r) { <span class="pill">{{ r }}</span> }</div>
+          </div>
+          @if (loading()) { <mat-spinner diameter="18"></mat-spinner> }
+          <button mat-icon-button type="button" (click)="store.select('acao', null)" aria-label="Fechar a ação"><mat-icon>close</mat-icon></button>
+        </div>
+      </section>
+
+      @for (p of a.points; track p.id) {
+        @let d = draft(p);
+        @let msg = messages()[p.id];
+        <section class="panel" [attr.aria-label]="p.label">
+          <div class="panel__head">
+            <h3>{{ p.label }}</h3>
+            <span class="badge">{{ kindLabel[p.kind] || p.kind }}</span>
+            @if (p.kind === 'setting' || p.kind === 'section' || p.kind === 'orientation') {
+              @if (p.customized) { <span class="badge badge--custom">personalizado</span> } @else { <span class="badge">padrão</span> }
+            }
+            @if (busy() === p.id) { <mat-spinner diameter="16"></mat-spinner> }
+          </div>
+          @if (p.help) { <p class="f-hint" style="margin: -4px 0 8px">{{ p.help }}</p> }
+
+          @switch (p.kind) {
+            @case ('setting') {
+              <div class="chips" style="margin-bottom: 6px">
+                <span class="muted mono">{{ p.plugin }} › {{ p.key }}</span>
+                @if (p.readBy) { <span class="pill" matTooltip="Quem lê esta chave">lido por: {{ p.readBy }}</span> }
+              </div>
+              @if (p.missing) {
+                <div class="notice notice--warn">O plugin {{ p.plugin }} não existe neste ambiente — a chave não pode ser gravada aqui.</div>
+              } @else {
+                @if (p.settingHelp) { <p class="f-hint" style="margin: 0 0 6px">{{ p.settingHelp }}</p> }
+                @if (p.variables?.length) {
+                  <div class="chips" style="margin-bottom: 6px">
+                    <span class="muted">Variáveis:</span>
+                    @for (v of p.variables!; track v.name) {
+                      <button type="button" class="chip-btn mono" (click)="insertVariable(p, v.name)"
+                              [matTooltip]="v.description + (v.example ? ' (ex.: ' + v.example + ')' : '') + ' — clique para inserir'">{{ '{' + v.name + '}' }}</button>
+                    }
+                  </div>
+                }
+                <label class="f-field"><span>{{ p.settingLabel ?? 'Texto' }} — vazio = usa o padrão</span>
+                  <textarea rows="8" [ngModel]="d.value" (ngModelChange)="patch(p, { value: $event })" [placeholder]="p.default ?? ''"></textarea></label>
+                @if (p.default) {
+                  <details style="margin-top: 6px"><summary>Padrão</summary><div class="pre">{{ p.default }}</div></details>
+                }
+                <label class="f-field" style="margin-top: 8px"><span>Motivo (fica no histórico)</span>
+                  <input [ngModel]="d.reason" (ngModelChange)="patch(p, { reason: $event })"></label>
+                @if (dirty(p) && problem(p); as err) { <p class="f-error">{{ err }}</p> }
+                <div class="actions-row">
+                  <button mat-flat-button type="button" (click)="save(p)" [disabled]="!!busy() || !dirty(p) || !!problem(p)">Gravar</button>
+                  @if (p.customized || p.exists) {
+                    <button mat-button type="button" (click)="reset(p)" [disabled]="!!busy()" matTooltip="Tira a chave das configurações: vale o padrão">Voltar ao padrão</button>
+                  }
+                </div>
+              }
+            }
+
+            @case ('section') {
+              <div class="chips" style="margin-bottom: 6px">
+                <span class="mono">{{ p.skill }} › {{ p.file }} › {{ heading(p.heading ?? '') }}</span>
+                <button type="button" class="linklike" (click)="openInSkills(p)">Abrir na aba Skills</button>
+                @if (p.override; as o) {
+                  <span class="muted">ajuste A{{ o.id }} · revisão {{ o.revision }} · {{ o.status === 'active' ? modeLabel[o.mode] : 'desligado' }} · {{ o.updatedBy }} · {{ when(o.updatedAt) }}</span>
+                }
+              </div>
+              @if (p.missing) {
+                <div class="notice notice--warn">A seção não existe no deploy atual desta skill — o ajuste vira orientação no fim do arquivo.</div>
+              }
+              <div class="seg" role="radiogroup" aria-label="Texto mostrado" style="margin-bottom: 6px">
+                <button type="button" class="seg__item" [class.on]="!showBase().has(p.id)" (click)="showBase().has(p.id) && toggleBase(p)">Texto vigente</button>
+                <button type="button" class="seg__item" [class.on]="showBase().has(p.id)" (click)="!showBase().has(p.id) && toggleBase(p)">Texto da skill (deploy)</button>
+              </div>
+              <div class="md md--box plan-md" style="max-height: 280px" [innerHTML]="(showBase().has(p.id) ? p.base : p.value) ?? '' | planMarkdown"></div>
+              <div class="editor__row" style="margin-top: 10px">
+                <div class="seg" role="radiogroup" aria-label="Como ajustar">
+                  @for (m of sectionModes; track m) {
+                    <button type="button" class="seg__item" role="radio" [class.on]="d.mode === m" [attr.aria-checked]="d.mode === m" (click)="patch(p, { mode: m })">{{ modeLabel[m] }}</button>
+                  }
+                </div>
+              </div>
+              <label class="f-field"><span>{{ d.mode === 'replace' ? 'Texto novo da seção' : 'Orientação a acrescentar no fim da seção' }} (markdown)</span>
+                <textarea rows="7" [ngModel]="d.value" (ngModelChange)="patch(p, { value: $event })"></textarea></label>
+              <label class="f-field" style="margin-top: 8px"><span>Motivo (fica no histórico)</span>
+                <input [ngModel]="d.reason" (ngModelChange)="patch(p, { reason: $event })"></label>
+              @if (dirty(p) && problem(p); as err) { <p class="f-error">{{ err }}</p> }
+              <div class="actions-row">
+                <button mat-flat-button type="button" (click)="save(p)" [disabled]="!!busy() || !dirty(p) || !!problem(p)">Gravar</button>
+                @if (p.override?.status === 'active') {
+                  <button mat-button type="button" (click)="reset(p)" [disabled]="!!busy()" matTooltip="Desliga o ajuste: vale o texto do deploy">Voltar ao texto da skill</button>
+                }
+              </div>
+            }
+
+            @case ('orientation') {
+              <div class="chips" style="margin-bottom: 6px">
+                <span class="mono">## {{ p.heading }}</span><span class="muted">no fim do arquivo das skills escolhidas</span>
+                @if (p.override; as o) {
+                  <span class="muted">ajuste A{{ o.id }} · revisão {{ o.revision }} · {{ o.status === 'active' ? 'ativa' : 'desligada' }} · {{ o.updatedBy }} · {{ when(o.updatedAt) }}</span>
+                }
+              </div>
+              <div class="f-field" style="margin-bottom: 8px"><span>Vale para as skills</span>
+                <div class="chips">
+                  @for (s of store.skillList() ?? []; track s.name) {
+                    <button type="button" class="chip-btn" [class.on]="d.skills.includes(s.name)" (click)="toggleSkill(p, s.name)" [attr.aria-pressed]="d.skills.includes(s.name)"
+                            [matTooltip]="p.defaultSkills?.includes(s.name) ? 'No padrão do catálogo' : ''">{{ s.name }}</button>
+                  }
+                </div>
+              </div>
+              <label class="f-field"><span>Texto da orientação (markdown) {{ p.value ? '' : '— ainda não existe' }}</span>
+                <textarea rows="7" [ngModel]="d.value" (ngModelChange)="patch(p, { value: $event })"></textarea></label>
+              <label class="f-field" style="margin-top: 8px"><span>Motivo (fica no histórico)</span>
+                <input [ngModel]="d.reason" (ngModelChange)="patch(p, { reason: $event })"></label>
+              @if (dirty(p) && problem(p); as err) { <p class="f-error">{{ err }}</p> }
+              <div class="actions-row">
+                <button mat-flat-button type="button" (click)="save(p)" [disabled]="!!busy() || !dirty(p) || !!problem(p)">Gravar</button>
+                @if (p.override?.status === 'active') {
+                  <button mat-button type="button" (click)="reset(p)" [disabled]="!!busy()">Remover orientação</button>
+                }
+              </div>
+            }
+
+            @case ('tool') {
+              <div class="chips">
+                <span class="mono">{{ p.tool }}</span>
+                @if (p.title) { <b>{{ p.title }}</b> }
+                @if (p.missing) { <span class="badge badge--warn">não existe nas configurações</span> }
+                @if (p.disabled) { <span class="badge badge--off">desligada</span> }
+                <button mat-stroked-button type="button" class="ms-auto" (click)="editTool(p)" [disabled]="p.missing"><mat-icon>construction</mat-icon>Editar ferramenta</button>
+              </div>
+            }
+            @case ('kind') {
+              <div class="chips">
+                <span class="mono">{{ p.taskKind }}</span>
+                @if (p.title) { <b>{{ p.title }}</b> }
+                @if (p.missing) { <span class="badge badge--warn">não existe nas configurações</span> }
+                <button mat-stroked-button type="button" class="ms-auto" (click)="editTool(p)" [disabled]="p.missing"><mat-icon>construction</mat-icon>Editar tipo de sub-tarefa</button>
+              </div>
+            }
+
+            @default {
+              <div class="chips" style="margin-bottom: 6px">
+                <span class="muted">Onde a skill trata disso hoje:</span>
+                <span class="mono">{{ p.skill }} › {{ p.file }} › {{ heading(p.heading ?? '') }}</span>
+                <button type="button" class="linklike" (click)="openInSkills(p)">Abrir na aba Skills</button>
+              </div>
+              @if (p.missing) { <div class="notice notice--warn">A seção não existe no deploy atual desta skill.</div> }
+              @else if (p.value) {
+                <details><summary>Ler a seção</summary><div class="md md--box plan-md" style="max-height: 280px" [innerHTML]="p.value | planMarkdown"></div></details>
+              }
+            }
+          }
+
+          @if (msg) { <p [class.f-error]="!msg.ok" [class.f-hint]="msg.ok" role="status">{{ msg.text }}</p> }
+        </section>
+      }
+    } @else if (loading()) {
+      <section class="panel"><p class="muted">Carregando a ação…</p></section>
+    } @else {
+      <section class="panel">
+        <p class="muted" style="margin: 0">Escolha uma ação para ver e ajustar os pontos de configuração dela: o prompt (com as variáveis e o padrão),
+          as seções das skills que a executam, as orientações compartilhadas e as ferramentas do especialista.</p>
+      </section>
+    }
+  </div>
+</div>

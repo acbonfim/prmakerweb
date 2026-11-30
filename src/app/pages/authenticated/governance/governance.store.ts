@@ -7,8 +7,11 @@ import { GovernanceEvent, GovernanceRule, GovernanceSettings, GovernanceUserRow,
 import { standardLookup } from '../../../services/governance/standards.logic';
 import { GovEventDialogComponent, GovEventDialogResult } from './tabs/gov-event-dialog.component';
 import { GovPeriod, dayKey, periodRange } from '../../../services/governance/governance.logic';
+import { SkillsGovernanceService } from '../../../services/governance/skills-governance.service';
+import { SkillSummary } from '../../../services/governance/skills-governance.model';
 
-export type GovTab = 'visao-geral' | 'usuarios' | 'cards' | 'tarefas' | 'auditoria' | 'regras' | 'padroes' | 'licoes' | 'hooks' | 'configuracoes';
+export type GovTab = 'visao-geral' | 'usuarios' | 'cards' | 'tarefas' | 'auditoria' | 'regras' | 'padroes' | 'licoes' | 'skills' | 'acoes' | 'hooks'
+  | 'configuracoes';
 
 /** 0101: vistas da aba Padrões (na query `?vista=`). */
 export type StandardsView = 'catalogo' | 'importar' | 'aderencia';
@@ -17,6 +20,17 @@ export const STANDARDS_VIEWS: { key: StandardsView; label: string; icon: string 
   { key: 'importar', label: 'Importar', icon: 'cloud_download' },
   { key: 'aderencia', label: 'Aderência', icon: 'fact_check' },
 ];
+
+/** 0112: vistas da aba Ações inteligentes (na query `?vista=`). */
+export type SmartView = 'acoes' | 'ferramentas' | 'historico';
+export const SMART_VIEWS: { key: SmartView; label: string; icon: string }[] = [
+  { key: 'acoes', label: 'Ações', icon: 'auto_awesome' },
+  { key: 'ferramentas', label: 'Ferramentas do especialista', icon: 'construction' },
+  { key: 'historico', label: 'Histórico', icon: 'history' },
+];
+
+/** 0112: abas que mostram a conversa do Especialista do PRMake ao lado. */
+export const PRMAKE_CHAT_TABS: GovTab[] = ['skills', 'acoes'];
 
 export const GOV_TABS: { key: GovTab; label: string; icon: string; usesPeriod: boolean }[] = [
   { key: 'visao-geral', label: 'Visão geral', icon: 'dashboard', usesPeriod: true },
@@ -28,6 +42,9 @@ export const GOV_TABS: { key: GovTab; label: string; icon: string; usesPeriod: b
   { key: 'padroes', label: 'Padrões', icon: 'rule', usesPeriod: false },
   // 0106: lições aprendidas com os erros dos agentes (e os sinais de erro em aberto).
   { key: 'licoes', label: 'Lições', icon: 'school', usesPeriod: false },
+  // 0112: skills na versão vigente (com os ajustes sem deploy) e as ações inteligentes configuráveis.
+  { key: 'skills', label: 'Skills', icon: 'extension', usesPeriod: false },
+  { key: 'acoes', label: 'Ações inteligentes', icon: 'auto_awesome', usesPeriod: false },
   { key: 'hooks', label: 'Hooks', icon: 'webhook', usesPeriod: false },
   { key: 'configuracoes', label: 'Configurações', icon: 'settings', usesPeriod: false },
 ];
@@ -84,6 +101,13 @@ export class GovernanceStore {
   /** 0101: vista da aba Padrões e o padrão aberto (`?vista=` e `?padrao=`). */
   readonly standardsView = signal<StandardsView>('catalogo');
   readonly selectedStandard = signal<string | null>(null);
+  /** 0112: skill e arquivo abertos na aba Skills (`?skill=` e `?arquivo=`). */
+  readonly selectedSkill = signal<string | null>(null);
+  readonly selectedSkillFile = signal<string | null>(null);
+  /** 0112: vista da aba Ações inteligentes, a ação e a ferramenta abertas (`?vista=`, `?acao=`, `?ferramenta=`). */
+  readonly smartView = signal<SmartView>('acoes');
+  readonly selectedAction = signal<string | null>(null);
+  readonly selectedTool = signal<string | null>(null);
 
   loadSettings(): void {
     this.api.settings().subscribe({
@@ -112,7 +136,7 @@ export class GovernanceStore {
   go(tab: GovTab, extra: Record<string, string | number | null> = {}): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { aba: tab, card: null, usuario: null, vista: null, padrao: null, ...extra },
+      queryParams: { aba: tab, card: null, usuario: null, vista: null, padrao: null, skill: null, arquivo: null, acao: null, ferramenta: null, ...extra },
       queryParamsHandling: 'merge',
       replaceUrl: false,
     });
@@ -136,11 +160,26 @@ export class GovernanceStore {
     this.go('padroes', { vista: view === 'catalogo' ? null : view, padrao: standardKey });
   }
 
+  /** 0112: aba Skills com uma skill (e um arquivo dela) aberta. */
+  openSkill(skill: string, file: string | null = null): void {
+    this.go('skills', { skill, arquivo: file && file !== 'SKILL.md' ? file : null });
+  }
+
+  /** 0112: aba Ações inteligentes numa vista, opcionalmente com a ação ou a ferramenta aberta. */
+  openSmart(view: SmartView = 'acoes', extra: { acao?: string | null; ferramenta?: string | null } = {}): void {
+    this.go('acoes', { vista: view === 'acoes' ? null : view, ...extra });
+  }
+
   /** Seleção dentro da aba atual (sem empilhar histórico). */
-  select(param: 'card' | 'usuario' | 'vista' | 'padrao', value: string | number | null): void {
+  select(param: 'card' | 'usuario' | 'vista' | 'padrao' | 'skill' | 'arquivo' | 'acao' | 'ferramenta', value: string | number | null): void {
+    this.selectMany({ [param]: value });
+  }
+
+  /** 0112: várias seleções de uma vez (ex.: skill + arquivo; vista + ferramenta). */
+  selectMany(params: Record<string, string | number | null>): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { [param]: value },
+      queryParams: params,
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -172,6 +211,19 @@ export class GovernanceStore {
 
   findStandard(ref: string): Standard | null {
     return this.standardFinder()(ref);
+  }
+
+  /** 0112: lista das skills (aba Skills e o seletor de skills das orientações nas Ações inteligentes). */
+  private readonly skillsApi = inject(SkillsGovernanceService);
+  readonly skillList = signal<SkillSummary[] | null>(null);
+  readonly skillListError = signal<string | null>(null);
+
+  ensureSkillList(force = false): void {
+    if (this.skillList() && !force) return;
+    this.skillsApi.skills().subscribe({
+      next: (l) => { this.skillList.set(l ?? []); this.skillListError.set(null); },
+      error: () => { this.skillListError.set('Não foi possível ler as skills.'); if (!this.skillList()) this.skillList.set([]); },
+    });
   }
 
   /** Detalhe do evento; "Ver card"/"Ver pessoa" navegam para a aba certa. */

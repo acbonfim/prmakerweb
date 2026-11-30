@@ -11,7 +11,7 @@ import { CardSituation, CardSituationService } from '../card-situation/card-situ
 import { CodeRefService } from '../code-ref/code-ref.service';
 import { ExecutionArtifact, ExecutionPlan } from '../execution-plan/execution-plan.model';
 import { TextCenterDialogComponent, TextCenterDialogData } from './text-center-dialog.component';
-import { buildRegeneratePrompt, buildTextItems, firstLine, sendStateLabel, textHash } from './text-center.model';
+import { TEXT_REGENERATE_RULES, buildRegeneratePrompt, buildTextItems, firstLine, sendStateLabel, textHash } from './text-center.model';
 
 const NOW = Date.now();
 const ago = (ms: number) => new Date(NOW - ms).toISOString();
@@ -95,6 +95,14 @@ describe('text-center.model (0078)', () => {
     expect(p).toContain('### Texto atual\nATUAL');
     expect(p).not.toContain('Discussion do DevOps');
     expect(p).toContain('não invente');
+  });
+
+  it('0112: regras do "gerar de novo" vindas da Governança substituem as do código; vazio = padrão', () => {
+    const item = { label: 'Resumo da situação', where: 'discussion do DevOps', group: 'client' as const };
+    const custom = buildRegeneratePrompt('75999', item, 'curto', [], '- Sempre em tópicos.');
+    expect(custom).toContain('## Regras\n- Sempre em tópicos.');
+    expect(custom).not.toContain('não invente');
+    expect(buildRegeneratePrompt('75999', item, 'curto', [], '  ')).toContain(TEXT_REGENERATE_RULES);
   });
 });
 

@@ -1,10 +1,10 @@
-import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { GOV_TABS, GovTab, GovernanceStore, STANDARDS_VIEWS, StandardsView } from './governance.store';
+import { GOV_TABS, GovTab, GovernanceStore, PRMAKE_CHAT_TABS, SMART_VIEWS, STANDARDS_VIEWS, SmartView, StandardsView } from './governance.store';
 import { MODE_HINT, MODE_LABEL } from '../../../services/governance/governance.model';
 import { GovPeriod, PERIODS } from '../../../services/governance/governance.logic';
 import { GovOverviewComponent } from './tabs/gov-overview.component';
@@ -17,6 +17,22 @@ import { GovHooksComponent } from './tabs/gov-hooks.component';
 import { GovSettingsComponent } from './tabs/gov-settings.component';
 import { GovStandardsComponent } from './tabs/gov-standards.component';
 import { GovLessonsComponent } from './tabs/gov-lessons.component';
+import { GovSkillsComponent } from './tabs/gov-skills.component';
+import { GovSmartComponent } from './tabs/gov-smart.component';
+import { CaseCompactComponent } from '../../../components/case-chat/case-compact.component';
+import { PRMAKE_CHAT_KEY } from '../../../components/case-chat/case-chat.model';
+import { CaseChatStore } from '../../../services/case-chat-store.service';
+
+/** 0112: a conversa do Especialista do PRMake ao lado das abas Skills e Ações inteligentes (recolhida fica guardada). */
+const PRMAKE_CHAT_HIDDEN_KEY = 'gov.prmake-chat.hidden';
+
+function readFlag(key: string): boolean {
+  try { return localStorage.getItem(key) === '1'; } catch { return false; }
+}
+
+function writeFlag(key: string, on: boolean): void {
+  try { localStorage.setItem(key, on ? '1' : '0'); } catch { /* sem storage */ }
+}
 
 /**
  * Governança do PRMake (0098, admin): casca com as abas internas (aba na query `?aba=`), o filtro de período
@@ -26,7 +42,8 @@ import { GovLessonsComponent } from './tabs/gov-lessons.component';
   selector: 'app-governance-page',
   standalone: true,
   imports: [FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, GovOverviewComponent, GovUsersComponent, GovCardsComponent, GovTasksComponent,
-    GovAuditComponent, GovRulesComponent, GovStandardsComponent, GovLessonsComponent, GovHooksComponent, GovSettingsComponent],
+    GovAuditComponent, GovRulesComponent, GovStandardsComponent, GovLessonsComponent, GovSkillsComponent, GovSmartComponent, GovHooksComponent,
+    GovSettingsComponent, CaseCompactComponent],
   providers: [GovernanceStore],
   templateUrl: './governance-page.component.html',
   styleUrls: ['./governance-shared.css', './governance-page.component.css'],
@@ -34,6 +51,7 @@ import { GovLessonsComponent } from './tabs/gov-lessons.component';
 export class GovernancePageComponent {
   readonly store = inject(GovernanceStore);
   private readonly route = inject(ActivatedRoute);
+  private readonly caseStore = inject(CaseChatStore);
 
   readonly tabs = GOV_TABS;
   readonly periods = PERIODS;
@@ -49,6 +67,19 @@ export class GovernancePageComponent {
     return m ? `Modo global: ${MODE_LABEL[m]}. ${MODE_HINT[m]} Clique para mudar.` : 'Lendo o modo global…';
   });
 
+  // ── 0112: Especialista do PRMake ──────────────────────────────────────────────────────────────
+  readonly prmakeKey = PRMAKE_CHAT_KEY;
+  /** A aba atual mostra a conversa (Skills e Ações inteligentes). */
+  readonly chatTab = computed(() => PRMAKE_CHAT_TABS.includes(this.store.tab()));
+  readonly chatHidden = signal(readFlag(PRMAKE_CHAT_HIDDEN_KEY));
+  readonly chatShown = computed(() => this.chatTab() && !this.chatHidden());
+  readonly chatUnread = computed(() => (this.chatTab() ? this.caseStore.status(PRMAKE_CHAT_KEY)().unread : 0));
+
+  setChatHidden(on: boolean): void {
+    this.chatHidden.set(on);
+    writeFlag(PRMAKE_CHAT_HIDDEN_KEY, on);
+  }
+
   constructor() {
     const sub = this.route.queryParamMap.subscribe((q) => {
       const aba = q.get('aba') as GovTab | null;
@@ -59,6 +90,13 @@ export class GovernancePageComponent {
       const vista = q.get('vista') as StandardsView | null;
       this.store.standardsView.set(STANDARDS_VIEWS.some((v) => v.key === vista) ? vista! : 'catalogo');
       this.store.selectedStandard.set(q.get('padrao') || null);
+      // 0112: Skills (skill/arquivo) e Ações inteligentes (vista/ação/ferramenta).
+      this.store.selectedSkill.set(q.get('skill') || null);
+      this.store.selectedSkillFile.set(q.get('arquivo') || null);
+      const smart = q.get('vista') as SmartView | null;
+      this.store.smartView.set(SMART_VIEWS.some((v) => v.key === smart) ? smart! : 'acoes');
+      this.store.selectedAction.set(q.get('acao') || null);
+      this.store.selectedTool.set(q.get('ferramenta') || null);
     });
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     this.store.loadSettings();

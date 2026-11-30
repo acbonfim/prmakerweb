@@ -9,6 +9,13 @@
     <span class="pill pill--demo" matTooltip="?exemplo=1: dados de demonstração gerados no navegador; gravar só muda esta tela.">dados de exemplo</span>
   }
   <div class="ms-auto header-actions">
+    @if (chatTab()) {
+      <button mat-stroked-button type="button" class="prmake-toggle" [class.prmake-toggle--on]="chatShown()" (click)="setChatHidden(chatShown())"
+              [attr.aria-pressed]="chatShown()" matTooltip="Conversa com o Especialista do PRMake: lê e ajusta skills, prompts e ferramentas">
+        <mat-icon>psychology</mat-icon>Especialista do PRMake
+        @if (!chatShown() && chatUnread(); as u) { <span class="prmake-count">{{ u }}</span> }
+      </button>
+    }
     <button mat-icon-button matTooltip="Atualizar" (click)="store.refresh()"><mat-icon>refresh</mat-icon></button>
   </div>
 </div>
@@ -45,6 +52,7 @@
   </div>
 }
 
+<div class="gov-main" [class.gov-main--chat]="chatShown()">
 <div class="gov-body">
   @switch (store.tab()) {
     @case ('visao-geral') { <app-gov-overview></app-gov-overview> }
@@ -55,7 +63,18 @@
     @case ('regras') { <app-gov-rules></app-gov-rules> }
     @case ('padroes') { <app-gov-standards></app-gov-standards> }
     @case ('licoes') { <app-gov-lessons></app-gov-lessons> }
+    @case ('skills') { <app-gov-skills></app-gov-skills> }
+    @case ('acoes') { <app-gov-smart></app-gov-smart> }
     @case ('hooks') { <app-gov-hooks></app-gov-hooks> }
     @case ('configuracoes') { <app-gov-settings></app-gov-settings> }
+  }
+</div>
+
+  <!-- 0112: Especialista do PRMake (conversa PRMAKE, só administradores) ao lado de Skills e Ações inteligentes -->
+  @if (chatShown()) {
+    <aside class="gov-chat" aria-label="Especialista do PRMake">
+      <app-case-compact class="gov-chat__box" [card]="prmakeKey" [cardType]="'prmake'" [collapsible]="true"
+                        (collapse)="setChatHidden(true)"></app-case-compact>
+    </aside>
   }
 </div>

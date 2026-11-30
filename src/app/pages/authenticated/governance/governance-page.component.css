@@ -65,6 +65,39 @@
 
 .gov-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
+/* 0112: Especialista do PRMake ao lado das abas Skills e Ações inteligentes */
+.gov-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
+.gov-main--chat { grid-template-columns: minmax(0, 1fr) minmax(320px, 380px); }
+.gov-chat {
+  position: sticky;
+  top: 8px;
+  height: calc(100dvh - var(--cime-topbar-total, 70px) - var(--cime-tabs-h, 30px) - 150px);
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gov-chat__box { flex: 1 1 auto; min-height: 0; }
+.prmake-toggle mat-icon { margin-right: 4px; }
+.prmake-toggle--on { background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent); }
+.prmake-count {
+  margin-left: 6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 18px;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+@media (max-width: 1280px) {
+  .gov-main--chat { grid-template-columns: minmax(0, 1fr); }
+  .gov-chat { position: static; height: 70dvh; }
+}
+
 @media (max-width: 576px) {
   .page-header { row-gap: 8px; padding: 10px 12px; }
   .header-title { font-size: 17px; }

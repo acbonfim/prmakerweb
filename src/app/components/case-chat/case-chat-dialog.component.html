@@ -7,7 +7,10 @@
   <header class="cc__head">
     <span class="sp-av sp-av--lg" aria-hidden="true"><mat-icon>psychology</mat-icon></span>
     <div class="cc__titles">
-      @if (data.cardType === 'epic') {
+      @if (prmake) {
+        <span class="cc__title">Especialista do PRMake</span>
+        <span class="cc__sub">Conhece as skills, as regras, as ações inteligentes e as ferramentas do PRMake · lança ajustes sem deploy · mostra antes o que muda e pede a confirmação</span>
+      } @else if (data.cardType === 'epic') {
         <span class="cc__title">Especialista de gestão · {{ data.card }}</span>
         <span class="cc__sub">Conhece o épico, os cards, os itens e o board do time · cria, edita e move cards com a sua integração · confirma antes de mexer em lote</span>
       } @else {
@@ -30,13 +33,15 @@
       @for (p of people().slice(0, 5); track p.name) {
         <app-user-avatar [name]="p.name" [imageUrl]="photos.photo(p.userId)" [size]="28" [matTooltip]="p.name + ' · ' + p.messages + ' mensagens'"></app-user-avatar>
       }
-      <span class="sp-av sp-av--sm" matTooltip="Especialista do caso"><mat-icon>psychology</mat-icon></span>
+      <span class="sp-av sp-av--sm" [matTooltip]="specialistName"><mat-icon>psychology</mat-icon></span>
     </span>
-    <button mat-icon-button class="cc__tools-btn" [class.cc__tools-btn--on]="toolsOpen()" (click)="toolsOpen.set(!toolsOpen())" [attr.aria-pressed]="toolsOpen()"
-            [matTooltip]="'Ferramentas do especialista' + (toolCount() ? ' (' + toolCount() + ' para este card)' : '') + ': atalhos que criam o item já montado'"
-            aria-label="Ferramentas do especialista" data-tour="case-tools">
-      <mat-icon [matBadge]="toolCount() || null" matBadgeSize="small" matBadgeColor="accent" aria-hidden="false">construction</mat-icon>
-    </button>
+    @if (!prmake) {
+      <button mat-icon-button class="cc__tools-btn" [class.cc__tools-btn--on]="toolsOpen()" (click)="toolsOpen.set(!toolsOpen())" [attr.aria-pressed]="toolsOpen()"
+              [matTooltip]="'Ferramentas do especialista' + (toolCount() ? ' (' + toolCount() + ' para este card)' : '') + ': atalhos que criam o item já montado'"
+              aria-label="Ferramentas do especialista" data-tour="case-tools">
+        <mat-icon [matBadge]="toolCount() || null" matBadgeSize="small" matBadgeColor="accent" aria-hidden="false">construction</mat-icon>
+      </button>
+    }
     <button mat-icon-button (click)="showAside.set(!showAside())" [matTooltip]="showAside() ? 'Esconder o contexto' : 'O que o especialista sabe, pontos combinados e arquivos'"
             aria-label="Contexto do caso"><mat-icon>{{ showAside() ? 'right_panel_close' : 'right_panel_open' }}</mat-icon></button>
     <button mat-icon-button (click)="close()" matTooltip="Fechar (Esc)" aria-label="Fechar"><mat-icon>close</mat-icon></button>
@@ -68,7 +73,19 @@
             }
           }
 
-          @if (!messages().length && data.cardType === 'epic') {
+          @if (!messages().length && prmake) {
+            <div class="cc__empty">
+              <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+              <b>Converse com o Especialista do PRMake</b>
+              <span>Ele conhece todas as skills, as regras, as ações inteligentes e as ferramentas do especialista do caso. Pergunte como algo funciona
+                ou peça um ajuste: ele mostra antes o que muda e só grava depois da sua confirmação. Só administradores gravam.</span>
+              <div class="cc__suggest">
+                @for (q of starters; track q.label) {
+                  <button type="button" (click)="send(q.text)"><mat-icon>{{ q.icon }}</mat-icon>{{ q.label }}</button>
+                }
+              </div>
+            </div>
+          } @else if (!messages().length && data.cardType === 'epic') {
             <div class="cc__empty">
               <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
               <b>Converse com o Especialista de gestão</b>
@@ -367,16 +384,22 @@
         </div>
       </div>
       <!-- Ferramentas (rodada 6): cobrem a conversa; montadas desde o início para a contagem do ícone já aparecer -->
-      <div class="cc__tools" [class.cc__tools--hidden]="!toolsOpen()" data-tour="case-tools-panel">
-        <app-specialist-tools [card]="data.card" [cardType]="data.cardType ?? 'bug'" [open]="toolsOpen()"
-                              (countChange)="toolCount.set($event)" (closed)="toolsOpen.set(false)"
-                              (created)="onToolCreated($event)" (asked)="onToolAsked()"></app-specialist-tools>
-      </div>
+      @if (!prmake) {
+        <div class="cc__tools" [class.cc__tools--hidden]="!toolsOpen()" data-tour="case-tools-panel">
+          <app-specialist-tools [card]="data.card" [cardType]="data.cardType ?? 'bug'" [open]="toolsOpen()"
+                                (countChange)="toolCount.set($event)" (closed)="toolsOpen.set(false)"
+                                (created)="onToolCreated($event)" (asked)="onToolAsked()"></app-specialist-tools>
+        </div>
+      }
     </section>
 
     @if (showAside()) {
       <aside class="cc__aside">
-        <div class="guard"><mat-icon>verified_user</mat-icon><span>O especialista <b>só mexe no plano quando você pede</b>: ajustes (texto de etapa, espera, situação na discussion, concluir sua etapa) ele faz na hora, com o cartão da ação; versão nova do plano só com proposta aceita.</span></div>
+        @if (prmake) {
+          <div class="guard"><mat-icon>verified_user</mat-icon><span>O especialista <b>só grava ajuste quando você confirma</b>: mostra antes o que muda em cada skill ou configuração, e tudo fica no histórico da Governança (dá para voltar).</span></div>
+        } @else {
+          <div class="guard"><mat-icon>verified_user</mat-icon><span>O especialista <b>só mexe no plano quando você pede</b>: ajustes (texto de etapa, espera, situação na discussion, concluir sua etapa) ele faz na hora, com o cartão da ação; versão nova do plano só com proposta aceita.</span></div>
+        }
         @if (chat(); as c) {
           <div class="aside__sec">
             <h6><mat-icon>school</mat-icon>O que o especialista sabe</h6>

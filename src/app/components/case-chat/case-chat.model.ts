@@ -225,6 +225,9 @@ export interface CaseChatRealtimePayload {
 
 export const CASE_CHAT_EVENT = 'caseChatUpdated';
 export const SPECIALIST_NAME = 'Especialista do caso';
+/** 0112: conversa do Especialista do PRMake (Governança) — chave fixa, não é card. */
+export const PRMAKE_CHAT_KEY = 'PRMAKE';
+export const PRMAKE_SPECIALIST_NAME = 'Especialista do PRMake';
 
 /** O especialista está trabalhando (na fila, pego ou rodando). */
 export const isRunActive = (r?: ExecutionRequest | null) => !!r && (r.status === 'queued' || r.status === 'claimed' || r.status === 'running');
@@ -277,3 +280,42 @@ export const EPIC_QUICK: CaseSuggestion[] = [
   { icon: 'content_copy', label: 'Achar duplicados', short: 'Duplicados', text: 'Procure cards duplicados entre os bugs abertos do board deste épico.' },
   { icon: 'picture_as_pdf', label: 'Relatório em PDF', short: 'Relatório', text: 'Monte um relatório dos bugs abertos (por estado, área e responsável) e gere o PDF.' }
 ];
+
+/** 0112: conversa vazia do Especialista do PRMake (skills, regras, ações inteligentes, ferramentas). */
+export const PRMAKE_STARTERS: CaseSuggestion[] = [
+  { icon: 'star', label: 'Quais são as principais regras da analisar-bug?', short: 'Regras da analisar-bug', text: 'Quais são as principais regras da analisar-bug?' },
+  { icon: 'history', label: 'O que mudou nas skills esta semana?', short: 'O que mudou?', text: 'O que mudou nas skills e nas ações inteligentes esta semana?' },
+  { icon: 'event', label: 'Situação atual com a data do próximo passo', short: 'Data do próximo passo',
+    text: 'Quero que a Situação atual sempre traga a data do próximo passo. O que precisa mudar? Mostre antes o que muda.' },
+  { icon: 'construction', label: 'Desligar uma ferramenta do especialista', short: 'Desligar ferramenta', text: 'Desliga a ferramenta X do especialista do caso.' },
+  { icon: 'auto_awesome', label: 'Como o RCA é escrito hoje?', short: 'Texto do RCA', text: 'Como o texto de RCA é montado hoje e onde eu ajusto a orientação?' }
+];
+
+/** 0112: atalhos da conversa do Especialista do PRMake. */
+export const PRMAKE_QUICK: CaseSuggestion[] = [
+  { icon: 'summarize', label: 'Resumir a conversa', short: 'Resumir', text: 'Resuma a conversa até aqui: o que já combinamos e o que falta decidir.' },
+  { icon: 'visibility', label: 'Mostrar antes o que muda', short: 'Prévia', text: 'Antes de gravar, mostre o que muda (antes × depois) em cada skill ou configuração.' },
+  { icon: 'undo', label: 'Desfazer o último ajuste', short: 'Desfazer', text: 'Desfaça o último ajuste que você gravou (volte à revisão anterior ou ao padrão).' },
+  { icon: 'history', label: 'O que mudou esta semana', short: 'Mudanças', text: 'O que mudou nas skills e nas ações inteligentes esta semana?' },
+  { icon: 'star', label: 'Principais regras de cada skill', short: 'Regras', text: 'Quais são as principais regras de cada skill? Uma linha por skill, com o que mudou pela governança.' }
+];
+
+/** 0112: nome do especialista na conversa (o do PRMake tem nome próprio; caso e épico mantêm o de sempre). */
+export function specialistNameOf(cardType: string | null | undefined): string {
+  return cardType === 'prmake' ? PRMAKE_SPECIALIST_NAME : SPECIALIST_NAME;
+}
+
+/** 0112: sugestões da conversa vazia por tipo de conversa. */
+export function startersOf(cardType: string | null | undefined): CaseSuggestion[] {
+  return cardType === 'prmake' ? PRMAKE_STARTERS : cardType === 'epic' ? EPIC_STARTERS : CASE_STARTERS;
+}
+
+/** 0112: atalhos sobre o compositor por tipo de conversa. */
+export function quickOf(cardType: string | null | undefined): CaseSuggestion[] {
+  return cardType === 'prmake' ? PRMAKE_QUICK : cardType === 'epic' ? EPIC_QUICK : CASE_QUICK;
+}
+
+/** 0112: o Especialista do PRMake responde toda mensagem (não precisa de ? nem @especialista com várias pessoas). */
+export function answersEveryMessage(cardType: string | null | undefined): boolean {
+  return cardType === 'prmake';
+}
