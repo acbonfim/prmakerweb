@@ -303,8 +303,20 @@ const AUDIENCE: Partial<Record<TextGroup, string>> = {
  * Prompt de "Gerar de novo com IA" (0078): instruções da pessoa + o contexto que ela marcou. Claro e em
  * português; pede só o texto novo, em markdown, sem inventar nada fora do contexto.
  */
+/**
+ * 0112: regras padrão do "Gerar de novo com IA" — a Governança (Ações inteligentes) troca pela chave `TextRegenerateRules`
+ * das AI Configurations. Mesma cópia do `SmartActionDefaults.TextRegenerateRules` no backend: mudou lá, mude aqui.
+ */
+export const TEXT_REGENERATE_RULES = [
+  '- Use SOMENTE as informações do contexto abaixo; não invente fatos, números, datas, nomes nem soluções.',
+  '- Se o contexto não mostra que o problema foi corrigido, não diga que foi corrigido.',
+  '- Responda em português do Brasil, a menos que a pessoa peça outro idioma.',
+  '- Responda APENAS com o novo texto, em markdown, sem comentários antes ou depois e sem cercar com ```.',
+].join('\n');
+
+/** `rules` (0112): as regras configuradas na Governança; vazio = {@link TEXT_REGENERATE_RULES}. */
 export function buildRegeneratePrompt(card: string, item: Pick<TextItem, 'label' | 'where' | 'group'>, instructions: string,
-  parts: Pick<AiContextPart, 'label' | 'text'>[]): string {
+  parts: Pick<AiContextPart, 'label' | 'text'>[], rules?: string | null): string {
   const asked = instructions.trim() || 'Melhore a clareza e a organização, mantendo o conteúdo e o tamanho aproximado.';
   const blocks = parts.filter(p => p.text?.trim()).map(p => {
     let text = p.text!.trim();
@@ -319,10 +331,7 @@ export function buildRegeneratePrompt(card: string, item: Pick<TextItem, 'label'
     asked,
     '',
     '## Regras',
-    '- Use SOMENTE as informações do contexto abaixo; não invente fatos, números, datas, nomes nem soluções.',
-    '- Se o contexto não mostra que o problema foi corrigido, não diga que foi corrigido.',
-    '- Responda em português do Brasil, a menos que a pessoa peça outro idioma.',
-    '- Responda APENAS com o novo texto, em markdown, sem comentários antes ou depois e sem cercar com ```.',
+    rules?.trim() || TEXT_REGENERATE_RULES,
     '',
     '## Contexto',
     blocks.length ? blocks.join('\n\n') : '(a pessoa não marcou nenhum contexto — use só o pedido)',

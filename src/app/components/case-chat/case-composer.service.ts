@@ -281,6 +281,8 @@ export class CaseComposer {
     const t = this.trigger();
     const card = this.card();
     if (!t || !card) return [];
+    // 0112: a conversa do Especialista do PRMake não é card — só os comandos (sem ferramentas de card nem itens).
+    if (this.noCard()) return t.kind === 'slash' ? slashSuggestions(t.query, []) : [];
     if (t.kind === 'slash') return slashSuggestions(t.query, this.svc.toolsOf(card, this.cardType()) ?? []);
     if (t.scope === 'all') return crossCardSuggestions(t, card, this.svc.searchOf(card, t.query));
     const n = /^\d+$/.test(t.query) ? Number(t.query) : 0;
@@ -297,10 +299,15 @@ export class CaseComposer {
   readonly loadingTools = computed(() => {
     const t = this.trigger();
     const card = this.card();
-    return t?.kind === 'slash' && !!card && this.svc.toolsOf(card, this.cardType()) === null;
+    return t?.kind === 'slash' && !!card && !this.noCard() && this.svc.toolsOf(card, this.cardType()) === null;
   });
 
   constructor(private svc: CaseComposerService, private card: () => string | null, private cardType: () => CaseCardType) {}
+
+  /** 0112: conversa que não é de card (Especialista do PRMake). */
+  private noCard(): boolean {
+    return this.cardType() === 'prmake';
+  }
 
   /** Texto/cursor mudaram: recalcula o gatilho (e busca o item pelo número, se não for do card). */
   update(text: string, caret: number): void {
@@ -308,7 +315,7 @@ export class CaseComposer {
     const sig = t ? `${t.kind}:${t.start}` : null;
     if (sig && sig === this.dismissedAt) { this.trigger.set(null); return; }
     this.dismissedAt = null;
-    const card = this.card();
+    const card = this.noCard() ? null : this.card();
     // Antes de ligar o gatilho: as listas precisam existir quando a lista de sugestões for calculada.
     if (t?.kind === 'slash' && card) this.svc.ensureTools(card, this.cardType());
     if (t?.kind === 'hash' && t.scope === 'card' && card) this.svc.ensureItems(card);
@@ -378,7 +385,7 @@ export class CaseComposer {
 
   /** Comando na mensagem inteira (ao enviar). */
   command(text: string): ParsedCommand | null {
-    const card = this.card();
+    const card = this.noCard() ? null : this.card();
     if (card) this.svc.ensureTools(card, this.cardType());
     const keys = card ? (this.svc.toolsOf(card, this.cardType()) ?? []).map((t) => t.key) : [];
     return parseCommand(text, keys);

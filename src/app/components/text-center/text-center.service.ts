@@ -51,6 +51,19 @@ export class TextCenterService {
     return firstValueFrom(this.timelineApi.getByCardNumber(card)).then(r => r ?? []);
   }
 
+  /**
+   * 0112: regras do "Gerar de novo com IA" configuradas na Governança (AI Configurations = plugin 3, chave
+   * `TextRegenerateRules`). Sem a chave ou falhando a leitura: null (vale o padrão do código).
+   */
+  regenerateRules(): Promise<string | null> {
+    return firstValueFrom(this.http.get<{ configurations?: Record<string, unknown> } | null>(`${this.base}PluginConfiguration/get-all-by-id?id=3`))
+      .then(r => {
+        const v = r?.configurations?.['TextRegenerateRules'];
+        return typeof v === 'string' && v.trim() ? v : null;
+      })
+      .catch(() => null);
+  }
+
   /** Card completo (título, repro steps, discussion) — contexto da IA. */
   cardFull(card: string): Promise<CardFull> {
     return firstValueFrom(this.http.get<CardFull>(`${this.base}Azure/card/${encodeURIComponent(card)}/full`)).then(c => {

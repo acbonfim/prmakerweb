@@ -171,6 +171,9 @@ export class TextCenterDialogComponent {
   readonly aiChecks = signal<Partial<Record<AiContextId, boolean>>>({});
   readonly cardFull = signal<Load<CardFull>>({ status: 'loading', value: null });
   readonly aiResult = signal<string | null>(null);
+  /** 0112: regras do "Gerar de novo" da Governança (null = padrão do código); lidas ao abrir a IA pela primeira vez. */
+  readonly regenerateRules = signal<string | null>(null);
+  private rulesRequested = false;
   readonly aiError = signal<string | null>(null);
   readonly showPrompt = signal(false);
   readonly aiParts = computed<AiContextPart[]>(() => {
@@ -195,7 +198,7 @@ export class TextCenterDialogComponent {
     const s = this.selected();
     if (!s) return '';
     const checks = this.aiChecks();
-    return buildRegeneratePrompt(this.card, s, this.instructions(), this.aiParts().filter(p => checks[p.id] && p.text));
+    return buildRegeneratePrompt(this.card, s, this.instructions(), this.aiParts().filter(p => checks[p.id] && p.text), this.regenerateRules());
   });
 
   constructor() {
@@ -428,6 +431,10 @@ export class TextCenterDialogComponent {
       discussion: g === 'client', prDescription: g === 'correction' || g === 'devops',
     });
     if (this.cardFull().status !== 'ready') void this.loadCardFull();
+    if (!this.rulesRequested) {
+      this.rulesRequested = true;
+      void this.api.regenerateRules().then(r => this.regenerateRules.set(r));
+    }
   }
 
   addAsk(text: string): void {

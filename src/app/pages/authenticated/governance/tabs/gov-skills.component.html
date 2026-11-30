@@ -1,0 +1,252 @@
+<div class="notice notice--info">
+  Cada skill na <b>versão vigente</b>: a do deploy mais os <b>ajustes da governança</b>, que valem sem deploy. Todo mundo instala a mesma
+  versão (o SessionStart e o executor atualizam sozinhos) e as sessões já abertas recebem os ajustes nas regras. Ajuste uma seção
+  (substituir ou acrescentar), crie uma orientação nova ou peça ao <b>Especialista do PRMake</b>.
+</div>
+@if (store.skillListError()) { <div class="notice">{{ store.skillListError() }}</div> }
+
+<div class="two">
+  <!-- Lista das skills -->
+  <section class="panel two__list" aria-label="Skills">
+    <div class="panel__head">
+      <h2>Skills</h2>
+      <span class="muted">{{ visible().length }}</span>
+      @if (loadingList()) { <mat-spinner diameter="16"></mat-spinner> }
+    </div>
+    <input class="f-search" type="search" placeholder="Buscar skill" [ngModel]="search()" (ngModelChange)="search.set($event)"
+           aria-label="Buscar skill" data-usage-ignore style="width: 100%; box-sizing: border-box; margin-bottom: 8px">
+    @for (s of visible(); track s.name) {
+      <button type="button" class="li" [class.on]="store.selectedSkill() === s.name" (click)="open(s.name)">
+        <span class="li__row">
+          <span class="li__name">{{ s.name }}</span>
+          <span class="ver" [matTooltip]="'Versão vigente (a que todo mundo instala)'">{{ s.version }}</span>
+        </span>
+        <span class="li__row">
+          @if (s.version !== s.baseVersion) { <span class="muted mono">deploy {{ s.baseVersion }}</span> }
+          @if (s.overrides) { <span class="badge badge--custom">{{ s.overrides }} {{ s.overrides === 1 ? 'ajuste' : 'ajustes' }}</span> }
+          @if (s.missing) {
+            <span class="badge badge--warn" matTooltip="Ajustes cuja seção não existe mais no deploy (viraram orientação no fim do arquivo)">
+              <mat-icon class="inline">warning</mat-icon>{{ s.missing }}
+            </span>
+          }
+        </span>
+        @if (s.changedAt) { <span class="muted">mudou {{ when(s.changedAt) }}@if (s.changedBy) { · {{ s.changedBy }} }</span> }
+      </button>
+    } @empty {
+      <p class="muted">{{ loadingList() ? 'Carregando…' : 'Nenhuma skill.' }}</p>
+    }
+  </section>
+
+  <!-- Detalhe -->
+  <div class="gov-col" style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+    @if (error()) { <div class="notice">{{ error() }}</div> }
+    @if (notice()) {
+      <div class="notice notice--info" role="status">{{ notice() }}
+        <button mat-icon-button type="button" (click)="notice.set(null)" aria-label="Fechar aviso" style="float: right; margin: -8px -8px 0 0"><mat-icon>close</mat-icon></button>
+      </div>
+    }
+
+    @if (detail(); as d) {
+      <section class="panel">
+        <div class="detail__head">
+          <div style="min-width: 0; flex: 1 1 auto">
+            <h2 class="detail__title">{{ d.skill }} <span class="ver">{{ d.version }}</span>
+              @if (d.version !== d.baseVersion) { <span class="muted mono">deploy {{ d.baseVersion }}</span> }
+            </h2>
+            <p class="muted" style="margin: 4px 0 0">{{ d.description }}</p>
+          </div>
+          @if (loading()) { <mat-spinner diameter="18"></mat-spinner> }
+          <button mat-stroked-button type="button" style="flex: 0 0 auto; white-space: nowrap" (click)="newOrientation()" matTooltip="Seção nova no fim do arquivo (pode valer para várias skills)">
+            <mat-icon>add</mat-icon>Nova orientação
+          </button>
+        </div>
+        @if (d.files.length > 1) {
+          <div class="seg" role="tablist" aria-label="Arquivos da skill">
+            @for (f of d.files; track f) {
+              <button type="button" role="tab" class="seg__item mono" [class.on]="d.file === f" [attr.aria-selected]="d.file === f" (click)="setFile(f)">{{ f }}</button>
+            }
+          </div>
+        }
+        @if (d.missing.length) {
+          <div class="notice notice--warn" style="margin-top: 10px">
+            {{ d.missing.length }} {{ d.missing.length === 1 ? 'ajuste perdeu a seção' : 'ajustes perderam a seção' }} num deploy (o título mudou ou saiu) e
+            {{ d.missing.length === 1 ? 'virou orientação' : 'viraram orientação' }} no fim do arquivo. Confira e ajuste o título ou desligue.
+          </div>
+        }
+      </section>
+
+      <!-- Editor de ajuste -->
+      @if (draft(); as dr) {
+        <section class="panel editor" aria-label="Ajuste da skill">
+          <div class="panel__head">
+            <h2>{{ dr.mode === 'add' ? 'Orientação nova' : 'Ajustar seção' }}</h2>
+            @if (dr.mode !== 'add') { <span class="pill">{{ heading(dr.heading) }}</span> }
+            @if (dr.id) { <span class="muted">grava por cima do ajuste atual (revisão {{ dr.expectedRevision }})</span> }
+            <span class="ms-auto"></span>
+            <button mat-icon-button type="button" (click)="draft.set(null)" aria-label="Fechar o editor"><mat-icon>close</mat-icon></button>
+          </div>
+          <div class="editor__row">
+            @if (dr.mode !== 'add') {
+              <div class="seg" role="radiogroup" aria-label="Como ajustar">
+                @for (m of sectionModes; track m) {
+                  <button type="button" class="seg__item" role="radio" [class.on]="dr.mode === m" [attr.aria-checked]="dr.mode === m" (click)="setMode(m)">{{ modeLabel[m] }}</button>
+                }
+              </div>
+            } @else {
+              <label class="f-field f-field--grow"><span>Título da orientação (vira "## título" no fim do arquivo)</span>
+                <input [ngModel]="dr.heading" (ngModelChange)="patch({ heading: $event })" placeholder="Ex.: Situação atual"></label>
+            }
+          </div>
+          @if (dr.mode === 'add') {
+            <div class="f-field" style="margin-bottom: 10px"><span>Vale para as skills</span>
+              <div class="chips">
+                @for (s of store.skillList() ?? []; track s.name) {
+                  <button type="button" class="chip-btn" [class.on]="dr.skills.includes(s.name)" (click)="toggleSkill(s.name)" [attr.aria-pressed]="dr.skills.includes(s.name)">{{ s.name }}</button>
+                }
+              </div>
+            </div>
+          }
+          <label class="f-field"><span>{{ dr.mode === 'replace' ? 'Texto novo da seção (substitui o corpo inteiro, subseções inclusas)' : dr.mode === 'append' ? 'Orientação a acrescentar no fim da seção' : 'Texto da orientação' }} (markdown)</span>
+            <textarea rows="10" [ngModel]="dr.text" (ngModelChange)="patch({ text: $event })"></textarea></label>
+          <label class="f-field" style="margin-top: 8px"><span>Motivo (fica no histórico)</span>
+            <input [ngModel]="dr.reason" (ngModelChange)="patch({ reason: $event })" placeholder="Por que mudar?"></label>
+          @if (draftError() || validation(); as msg) { <p class="f-error">{{ msg }}</p> }
+          <div class="actions-row">
+            <button mat-button type="button" (click)="draft.set(null)">Cancelar</button>
+            <button mat-stroked-button type="button" (click)="runPreview()" [disabled]="previewing() || !dr.text.trim() || !dr.heading.trim() || !dr.skills.length">
+              <mat-icon>visibility</mat-icon>Prévia
+            </button>
+            <button mat-flat-button type="button" (click)="save()" [disabled]="saving() || !!validation()">Gravar</button>
+            @if (previewing() || saving()) { <mat-spinner diameter="18"></mat-spinner> }
+          </div>
+          @if (preview(); as rows) {
+            @for (r of rows; track r.skill) {
+              <div class="preview-row">
+                <div class="preview-row__head">
+                  <b>{{ r.skill }}</b><span class="muted mono">{{ r.file }} › {{ heading(r.heading) }}</span>
+                  @switch (r.change) {
+                    @case ('new') { <span class="badge badge--custom">seção nova</span> }
+                    @case ('same') { <span class="badge">sem mudança</span> }
+                    @case ('missing') { <span class="badge badge--warn">seção não encontrada</span> }
+                    @default { <span class="badge badge--custom">muda</span> }
+                  }
+                </div>
+                <div class="compare">
+                  <div class="compare__col compare__col--before"><h4>Antes</h4><div class="pre">{{ r.before ?? '(não existe)' }}</div></div>
+                  <div class="compare__col compare__col--after"><h4>Depois</h4><div class="pre">{{ r.after ?? '(não encontrada)' }}</div></div>
+                </div>
+              </div>
+            } @empty { <p class="muted">A prévia não trouxe nenhuma skill.</p> }
+          }
+        </section>
+      }
+
+      <!-- Ajustes ativos deste arquivo -->
+      <section class="panel" aria-label="Ajustes da governança">
+        <div class="panel__head">
+          <h2>Ajustes da governança</h2>
+          <span class="muted">{{ activeOverrides().length }} {{ activeOverrides().length === 1 ? 'ativo' : 'ativos' }} em {{ d.file }}</span>
+        </div>
+        @for (o of activeOverrides(); track o.id) {
+          <div class="ov">
+            <div class="ov__head">
+              <span class="ov__code">{{ o.code }}</span>
+              <span class="badge badge--custom">{{ modeShort[o.mode] }}</span>
+              <button type="button" class="linklike" (click)="sectionHeading.set(o.heading)">{{ heading(o.heading) }}</button>
+              @if (missingIds().has(o.id)) { <span class="badge badge--warn">seção não existe mais</span> }
+              @if (o.skills.length > 1) { <span class="muted">vale para {{ o.skills.join(', ') }}</span> }
+              <span class="muted">revisão {{ o.revision }} · {{ o.updatedBy ?? o.createdBy }} · {{ when(o.updatedAt ?? o.createdAt) }} · {{ origin(o) }}</span>
+              <span class="ms-auto"></span>
+              <button mat-button type="button" (click)="toggleHistory(o)"><mat-icon>history</mat-icon>Histórico</button>
+              <button mat-button type="button" (click)="editOverride(o)"><mat-icon>edit</mat-icon>Editar</button>
+              <button mat-button type="button" (click)="ask('disable', o.id)" matTooltip="A skill volta ao texto do deploy neste ponto"><mat-icon>block</mat-icon>Desligar</button>
+            </div>
+            @if (o.reason) { <p class="ov__reason muted">Motivo: {{ o.reason }}</p> }
+            @if (pending()?.id === o.id) {
+              <div class="actions-row" style="margin-top: 4px">
+                <span>{{ pending()!.kind === 'disable' ? 'Desligar ' + o.code : 'Voltar ' + o.code + ' à revisão ' + pending()!.revision }}</span>
+                <input class="f-search" placeholder="Motivo" [ngModel]="reason()" (ngModelChange)="reason.set($event)" (keydown.enter)="confirm()" aria-label="Motivo">
+                <button mat-button type="button" (click)="pending.set(null)">Cancelar</button>
+                <button mat-flat-button type="button" (click)="confirm()" [disabled]="acting() || !reason().trim()">Confirmar</button>
+              </div>
+            }
+            @if (historyOpen() === o.id) {
+              @for (h of o.history; track h.revision) {
+                <div class="rev">
+                  <div class="rev__head">
+                    <b>revisão {{ h.revision }}</b>
+                    <span class="badge" [class.badge--off]="h.status === 'disabled'">{{ h.status === 'active' ? modeShort[h.mode] : 'desligado' }}</span>
+                    <span class="muted">{{ h.by }} · {{ when(h.at) }} · {{ origin(h) }}</span>
+                    @if (h.revision !== o.revision) {
+                      <button mat-button type="button" class="ms-auto" (click)="ask('restore', o.id, h.revision)">Voltar a esta revisão</button>
+                    } @else { <span class="ms-auto muted">atual</span> }
+                  </div>
+                  @if (h.reason) { <div class="muted">Motivo: {{ h.reason }}</div> }
+                  <details><summary>Texto</summary><div class="pre">{{ h.text }}</div></details>
+                </div>
+              }
+            }
+          </div>
+        } @empty {
+          <p class="muted">Nenhum ajuste neste arquivo — o texto é o do deploy.</p>
+        }
+      </section>
+
+      <!-- Leitor por seções -->
+      <section class="panel" aria-label="Texto vigente">
+        <div class="panel__head">
+          <h2>Texto vigente</h2>
+          <span class="muted mono">{{ d.file }}</span>
+        </div>
+        <div class="reader">
+          <nav class="outline" aria-label="Seções">
+            @if (outline().main.length) {
+              <div class="outline__main">
+                <div class="outline__title"><mat-icon class="inline">star</mat-icon> Principais regras</div>
+                @for (r of outline().main; track 'm' + r.key) {
+                  <button type="button" class="oi oi--main" [class.on]="section()?.key === r.key" (click)="pickSection(r)">
+                    <span class="oi__text" [matTooltip]="r.heading" matTooltipShowDelay="600">{{ heading(r.heading) }}</span>
+                    @if (hasOverride(r)) { <span class="oi__dot" matTooltip="Tem ajuste da governança"></span> }
+                  </button>
+                }
+              </div>
+            }
+            <div class="outline__title">Seções</div>
+            @for (r of outline().rows; track r.key) {
+              <button type="button" class="oi" [class.on]="section()?.key === r.key" [style.padding-left.px]="6 + r.indent * 12" (click)="pickSection(r)">
+                <span class="oi__text" [matTooltip]="r.heading" matTooltipShowDelay="600">{{ heading(r.heading) }}</span>
+                @if (r.fromGovernance) { <span class="badge badge--gov">governança</span> }
+                @if (hasOverride(r)) { <span class="oi__dot" matTooltip="Tem ajuste da governança"></span> }
+              </button>
+            } @empty {
+              <p class="muted">Arquivo sem títulos.</p>
+            }
+          </nav>
+          <div class="section-view">
+            @if (section(); as s) {
+              <div class="section-view__head">
+                <h3>{{ heading(s.heading) }}</h3>
+                @if (s.main) { <span class="badge badge--warn">principal</span> }
+                @if (s.fromGovernance) { <span class="badge badge--gov">governança</span> }
+                @for (o of sectionOverrides(); track o.id) { <span class="badge badge--custom">{{ o.code }} · {{ modeShort[o.mode] }}</span> }
+                <span class="ms-auto"></span>
+                @if (!s.fromGovernance) {
+                  <button mat-stroked-button type="button" (click)="adjustSection()"><mat-icon>tune</mat-icon>Ajustar seção</button>
+                } @else if (sectionOverrides()[0]; as o) {
+                  <button mat-stroked-button type="button" (click)="editOverride(o)"><mat-icon>edit</mat-icon>Editar orientação</button>
+                }
+              </div>
+              <div class="md md--box plan-md" [innerHTML]="sectionText() | planMarkdown"></div>
+            } @else {
+              <div class="md md--box plan-md" [innerHTML]="d.effective | planMarkdown"></div>
+            }
+          </div>
+        </div>
+      </section>
+    } @else if (loading()) {
+      <section class="panel"><p class="muted">Carregando a skill…</p></section>
+    } @else if (!error()) {
+      <section class="panel"><p class="muted">Escolha uma skill na lista.</p></section>
+    }
+  </div>
+</div>

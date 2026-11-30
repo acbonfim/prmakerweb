@@ -7,8 +7,10 @@ export type WorkItemCardType = 'bug' | 'user-story';
 /**
  * 0099: dono dos itens de trabalho e da conversa do especialista — card do DevOps (Bug/User Story) ou épico da Mesa de
  * gestão (chave `E{n}`). Com `epic` as telas usam os rótulos de gestão (sem termos de bug/US).
+ * 0112: `prmake` = conversa `PRMAKE` do Especialista do PRMake na Governança (não é card do DevOps nem épico: sem
+ * ferramentas de card, sem itens, sem links da Bancada).
  */
-export type CaseCardType = WorkItemCardType | 'epic';
+export type CaseCardType = WorkItemCardType | 'epic' | 'prmake';
 
 /** Nome do ícone SVG do Bug (joaninha vermelha, como no Azure DevOps). */
 export const WI_BUG_ICON = 'wi-bug';

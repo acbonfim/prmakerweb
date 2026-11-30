@@ -23,6 +23,20 @@ import { CardSituation, CardSituationService } from '../card-situation/card-situ
 const PULLREQUEST_CARD_EVENT = 'pullRequestCardUpdated';
 
 /**
+ * 0112: intro + regras do pedido da passagem de conhecimento (o que vem antes do "LAYOUT A PREENCHER"). A Governança
+ * (Ações inteligentes) troca pela chave `HandoverInstructions` das AI Configurations. Mesma cópia do
+ * `SmartActionDefaults.HandoverInstructions` no backend: mudou lá, mude aqui.
+ */
+export const HANDOVER_INSTRUCTIONS = `Você é um assistente que preenche um formulário de PASSAGEM DE CONHECIMENTO (handover) de um card de bug, para que o próximo turno dê continuidade ao tratamento sem perder contexto.
+
+Preencha EXATAMENTE o layout abaixo, mantendo todos os títulos e a estrutura, substituindo os espaços em branco pelas informações reais, cruzando TODOS os dados fornecidos (card do DevOps, histórico de alterações, comentários, Pull Request salvo e linha do tempo). Onde não houver informação, escreva "—".
+
+Regras:
+- Responda em português.
+- Saída em MARKDOWN, contendo APENAS o formulário preenchido, sem nenhum texto antes ou depois e sem blocos de código (\`\`\`).
+- Seja objetivo e técnico; priorize o que ajuda o próximo turno a continuar (o que já foi investigado, onde está o problema, o que foi descartado, causa provável e próximo passo).`;
+
+/**
  * Modal de Passagem de Conhecimento (handover) de um card.
  * - Sem handover salvo: sugere gerar.
  * - Com handover salvo: mostra um resumo ilustrativo (markdown renderizado + cabeçalho),
@@ -137,8 +151,8 @@ export class HandoverDialogComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     try {
-      const [template, situation] = await Promise.all([this.fetchTemplate(), this.fetchSituation()]);
-      const prompt = this.buildPrompt(template, situation);
+      const [{ template, instructions }, situation] = await Promise.all([this.fetchTemplate(), this.fetchSituation()]);
+      const prompt = this.buildPrompt(template, situation, instructions);
       const raw = await this.callAi(prompt);
       const content = raw
         .replace(/^```markdown\s*/i, '')
@@ -169,10 +183,15 @@ export class HandoverDialogComponent implements OnInit, OnDestroy {
     }
   }
 
-  private async fetchTemplate(): Promise<string> {
+  private async fetchTemplate(): Promise<{ template: string; instructions: string | null }> {
     // 3.1 — sempre busca o layout mais atual no plugin (AI Configurations = id 3).
+    // 0112: na mesma leitura, as instruções do pedido configuradas na Governança (HandoverInstructions; vazio = padrão).
     const res: any = await firstValueFrom(this.gds.getAllById(3));
-    return res?.configurations?.TemplatePassagemConhecimento ?? '';
+    const instructions = res?.configurations?.HandoverInstructions;
+    return {
+      template: res?.configurations?.TemplatePassagemConhecimento ?? '',
+      instructions: typeof instructions === 'string' && instructions.trim() ? instructions.trim() : null,
+    };
   }
 
   /**
@@ -200,7 +219,7 @@ export class HandoverDialogComponent implements OnInit, OnDestroy {
     return (content ?? '').toString();
   }
 
-  private buildPrompt(template: string, situation: CardSituation | null = null): string {
+  private buildPrompt(template: string, situation: CardSituation | null = null, instructions: string | null = null): string {
     const cf = this.data?.cardFull ?? {};
     const pr = this.data?.pullRequest ?? {};
     const timeline = this.data?.timeline ?? [];
@@ -234,14 +253,7 @@ export class HandoverDialogComponent implements OnInit, OnDestroy {
       ? `\n- Se houver situacaoAtual, ela é o estado de agora: use-a nos campos de status/próximo passo; sem campo, acrescente no fim a seção '## Situação atual'.`
       : '';
 
-    return `Você é um assistente que preenche um formulário de PASSAGEM DE CONHECIMENTO (handover) de um card de bug, para que o próximo turno dê continuidade ao tratamento sem perder contexto.
-
-Preencha EXATAMENTE o layout abaixo, mantendo todos os títulos e a estrutura, substituindo os espaços em branco pelas informações reais, cruzando TODOS os dados fornecidos (card do DevOps, histórico de alterações, comentários, Pull Request salvo e linha do tempo). Onde não houver informação, escreva "—".
-
-Regras:
-- Responda em português.
-- Saída em MARKDOWN, contendo APENAS o formulário preenchido, sem nenhum texto antes ou depois e sem blocos de código (\`\`\`).
-- Seja objetivo e técnico; priorize o que ajuda o próximo turno a continuar (o que já foi investigado, onde está o problema, o que foi descartado, causa provável e próximo passo).${situationRule}
+    return `${instructions ?? HANDOVER_INSTRUCTIONS}${situationRule}
 
 LAYOUT A PREENCHER:
 ${template}

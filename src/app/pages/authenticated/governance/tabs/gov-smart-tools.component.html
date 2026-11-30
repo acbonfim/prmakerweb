@@ -1,0 +1,129 @@
+@if (error()) { <div class="notice">{{ error() }}</div> }
+
+<div class="two">
+  <section class="panel two__list" aria-label="Ferramentas do especialista">
+    <div class="panel__head">
+      <h2>Ferramentas</h2>
+      <span class="muted">{{ tools().length }}</span>
+      @if (loading()) { <mat-spinner diameter="16"></mat-spinner> }
+      <button mat-button type="button" class="ms-auto" (click)="startCreate('tool')"><mat-icon>add</mat-icon>Nova ferramenta</button>
+    </div>
+    <input class="f-search" type="search" placeholder="Buscar ferramenta ou tipo" [ngModel]="search()" (ngModelChange)="search.set($event)"
+           aria-label="Buscar ferramenta" data-usage-ignore style="width: 100%; box-sizing: border-box; margin-bottom: 8px">
+    @if (creating() === 'tool') {
+      <div class="actions-row" style="margin: 0 0 8px">
+        <input class="f-search" placeholder="chave-da-ferramenta" [ngModel]="newKey()" (ngModelChange)="newKey.set($event)" (keydown.enter)="create()" aria-label="Chave da ferramenta nova">
+        <button mat-button type="button" (click)="creating.set(null)">Cancelar</button>
+        <button mat-flat-button type="button" (click)="create()" [disabled]="!validNewKey()">Criar</button>
+        @if (newKey() && !validNewKey()) { <span class="f-error">minúsculas, números e hífen</span> }
+      </div>
+    }
+    @for (t of tools(); track t.key) {
+      <button type="button" class="li" [class.on]="isOpen(t.key)" [class.li--off]="t.disabled" (click)="openTool(t.key)">
+        <span class="li__row">
+          <span class="li__name">{{ t.title || t.key }}</span>
+          @if (t.disabled) { <span class="badge badge--off">desligada</span> }
+        </span>
+        <span class="li__row">
+          <span class="muted mono">{{ t.key }}</span>
+          @if (t.group) { <span class="pill">{{ t.group }}</span> }
+          @if (t.type) { <span class="pill">{{ t.type }}</span> }
+          <span class="muted">{{ t.asks }} {{ t.asks === 1 ? 'pergunta' : 'perguntas' }} · {{ t.tasks }} {{ t.tasks === 1 ? 'sub-tarefa' : 'sub-tarefas' }}</span>
+        </span>
+        @if (t.actions.length) { <span class="li__desc">Usada em: {{ t.actions.join(', ') }}</span> }
+      </button>
+    } @empty {
+      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhuma ferramenta.' }}</p>
+    }
+
+    <div class="panel__head sub">
+      <h2>Tipos de sub-tarefa</h2>
+      <span class="muted">{{ kinds().length }}</span>
+      <button mat-button type="button" class="ms-auto" (click)="startCreate('kind')"><mat-icon>add</mat-icon>Novo tipo</button>
+    </div>
+    @if (creating() === 'kind') {
+      <div class="actions-row" style="margin: 0 0 8px">
+        <input class="f-search" placeholder="tipo-novo" [ngModel]="newKey()" (ngModelChange)="newKey.set($event)" (keydown.enter)="create()" aria-label="Tipo novo">
+        <button mat-button type="button" (click)="creating.set(null)">Cancelar</button>
+        <button mat-flat-button type="button" (click)="create()" [disabled]="!validNewKey()">Criar</button>
+      </div>
+    }
+    @for (k of kinds(); track k.kind) {
+      <button type="button" class="li" [class.on]="isOpen('tipo:' + k.kind)" (click)="openKind(k.kind)">
+        <span class="li__row">
+          <span class="li__name">{{ k.label || k.kind }}</span>
+          @if (k.executor) { <span class="pill">{{ k.executor === 'user' ? 'pessoa' : 'Claude' }}</span> }
+        </span>
+        <span class="muted mono">{{ k.kind }}</span>
+        @if (k.description) { <span class="li__desc">{{ k.description }}</span> }
+      </button>
+    }
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+    @if (message()) { <div class="notice notice--info" role="status">{{ message() }}</div> }
+    @if (selection(); as s) {
+      <section class="panel editor" [attr.aria-label]="s.isKind ? 'Tipo de sub-tarefa' : 'Ferramenta'">
+        <div class="detail__head">
+          <div style="flex: 1 1 auto; min-width: 0">
+            <h2 class="detail__title">{{ s.isKind ? 'Tipo de sub-tarefa' : 'Ferramenta' }} <span class="mono">{{ s.key }}</span>
+              @if (s.isNew) { <span class="badge badge--custom">nova</span> }
+              @if (s.tool?.disabled) { <span class="badge badge--off">desligada</span> }
+            </h2>
+            @if (s.tool?.actions?.length) { <p class="muted" style="margin: 4px 0 0">Usada nas ações: {{ s.tool!.actions.join(', ') }}</p> }
+          </div>
+          <button mat-icon-button type="button" (click)="store.select('ferramenta', null)" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+        </div>
+
+        @if (fields(); as f) {
+          @if (!s.isKind) {
+            <div class="form-grid">
+              <label class="f-field"><span>Título</span><input [ngModel]="f.title" (ngModelChange)="setField('title', $event)"></label>
+              <label class="f-field"><span>Grupo</span><input [ngModel]="f.group" (ngModelChange)="setField('group', $event)"></label>
+              <label class="f-field span-all"><span>Descrição (o que a ferramenta faz — o especialista lê)</span>
+                <textarea rows="2" [ngModel]="f.description" (ngModelChange)="setField('description', $event)"></textarea></label>
+              <label class="chk span-all" style="display: inline-flex; gap: 6px; align-items: center; font-size: 13px">
+                <input type="checkbox" [ngModel]="f.disabled" (ngModelChange)="setField('disabled', $event)"> Desligada (some do catálogo do especialista e da tela)
+              </label>
+            </div>
+          } @else {
+            <div class="form-grid">
+              <label class="f-field"><span>Rótulo</span><input [ngModel]="parsed()?.['label'] ?? ''" (ngModelChange)="setField('label', $event)"></label>
+              <label class="f-field"><span>Quem executa</span>
+                <select [ngModel]="parsed()?.['executor'] ?? 'claude'" (ngModelChange)="setField('executor', $event)">
+                  <option value="claude">Claude</option>
+                  <option value="user">Pessoa</option>
+                </select>
+              </label>
+              <label class="f-field span-all"><span>Instrução (o que a sub-tarefa deste tipo faz)</span>
+                <textarea rows="4" [ngModel]="parsed()?.['description'] ?? ''" (ngModelChange)="setField('description', $event)"></textarea></label>
+            </div>
+          }
+        } @else {
+          <p class="f-hint">Arrume o JSON abaixo para voltar a editar pelos campos.</p>
+        }
+
+        <label class="f-field" style="margin-top: 10px">
+          <span>{{ s.isKind ? 'JSON do tipo (kind, label, executor, description, params)' : 'JSON da ferramenta (when = quando aparece, ask = perguntas, tasks = sub-tarefas)' }}</span>
+          <textarea rows="18" [ngModel]="json()" (ngModelChange)="json.set($event)" spellcheck="false"></textarea>
+        </label>
+        @if (check().error; as err) { <p class="f-error">{{ err }}</p> }
+        <label class="f-field" style="margin-top: 8px"><span>Motivo (fica no histórico)</span>
+          <input [ngModel]="reason()" (ngModelChange)="reason.set($event)"></label>
+        @if (saveError()) { <p class="f-error">{{ saveError() }}</p> }
+        <div class="actions-row">
+          <button mat-flat-button type="button" (click)="save()" [disabled]="saving() || !check().value || !reason().trim()">Gravar</button>
+          @if (s.tool) {
+            <button mat-button type="button" (click)="toggleDisabled()" [disabled]="saving()">{{ s.tool.disabled ? 'Religar' : 'Desligar' }}</button>
+          }
+          @if (saving()) { <mat-spinner diameter="18"></mat-spinner> }
+        </div>
+      </section>
+    } @else {
+      <section class="panel">
+        <p class="muted" style="margin: 0">Escolha uma ferramenta do especialista do caso (ou um tipo de sub-tarefa) para editar. Cada uma grava sozinha,
+          sem mexer nas outras, e fica no histórico.</p>
+      </section>
+    }
+  </div>
+</div>

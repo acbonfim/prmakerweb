@@ -38,12 +38,12 @@ import {
   CasePoint,
   CaseProposal,
   CaseViewMessage,
-  CASE_QUICK,
-  CASE_STARTERS,
-  EPIC_QUICK,
-  EPIC_STARTERS,
   SPECIALIST_NAME,
-  isRunActive
+  answersEveryMessage,
+  isRunActive,
+  quickOf,
+  specialistNameOf,
+  startersOf
 } from './case-chat.model';
 import { VoiceRecorder, VoiceResult } from './voice-recorder';
 import { CaseChoiceComponent } from './case-choice.component';
@@ -109,9 +109,11 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
   private readonly room: CaseRoom = this.store.room(this.data.card);
   private readonly me = inject(StorageService).getAccess()?.user ?? null;
 
-  readonly specialistName = SPECIALIST_NAME;
-  readonly quick = this.data.cardType === 'epic' ? EPIC_QUICK : CASE_QUICK;
-  readonly starters = this.data.cardType === 'epic' ? EPIC_STARTERS : CASE_STARTERS;
+  readonly specialistName = specialistNameOf(this.data.cardType);
+  readonly quick = quickOf(this.data.cardType);
+  readonly starters = startersOf(this.data.cardType);
+  /** 0112: conversa do Especialista do PRMake (Governança) — sem ferramentas de card nem itens. */
+  readonly prmake = this.data.cardType === 'prmake';
   readonly myId = (this.me?.externalId ?? '').toLowerCase();
 
   readonly chat = this.room.chat;
@@ -169,8 +171,10 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
   readonly agreedPoints = computed(() => this.points().filter((p) => p.status === 'agreed').length);
   readonly people = computed(() => this.chat()?.participants ?? []);
   /** Com 2+ pessoas o especialista só entra com "?" ou @especialista — a caixa lembra e a mensagem que não chamou ganha "Chamar". */
-  readonly hint = computed(() => composerHint(this.people().length, this.working(), this.compact));
-  readonly silent = computed(() => this.working() ? new Set<string>() : silentTail(this.messages(), this.people().length));
+  readonly hint = computed(() => composerHint(this.callers(), this.working(), this.compact));
+  readonly silent = computed(() => this.working() ? new Set<string>() : silentTail(this.messages(), this.callers()));
+  /** 0112: o Especialista do PRMake responde toda mensagem — conta como uma pessoa só para o "chamar". */
+  private readonly callers = computed(() => answersEveryMessage(this.data.cardType) ? 1 : this.people().length);
   readonly calling = signal(false);
   readonly convFiles = computed(() => (this.chat()?.files ?? []).slice().reverse());
   readonly pendingProposal = computed(() => (this.chat()?.proposals ?? []).filter((p) => p.status === 'pending').at(-1) ?? null);
@@ -469,6 +473,7 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
 
   /** Abre o painel de Ferramentas já no formulário da ferramenta. */
   openTool(key: string): void {
+    if (this.prmake) return;
     this.toolsOpen.set(true);
     this.toolsRef?.openTool(key);
   }

@@ -13,8 +13,8 @@ import { planApiError } from '../../services/execution-plan.service';
 import { PlanMarkdownPipe } from '../execution-plan/plan-markdown.pipe';
 import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
-import { CASE_QUICK, CASE_STARTERS, CaseAction, CaseChoicePick, CaseDelivery, CaseFile, CaseMessage, CaseProposal, CaseViewMessage, EPIC_QUICK, EPIC_STARTERS, SPECIALIST_NAME,
-  isRunActive } from './case-chat.model';
+import { CaseAction, CaseChoicePick, CaseDelivery, CaseFile, CaseMessage, CaseProposal, CaseViewMessage, SPECIALIST_NAME, answersEveryMessage, isRunActive,
+  quickOf, specialistNameOf, startersOf } from './case-chat.model';
 import { StickyScroll, flyToChat } from './chat-motion';
 import { CaseProposalDialogComponent, CaseProposalDialogData } from './case-proposal-dialog.component';
 import { openCaseChat } from './open-case-chat';
@@ -52,9 +52,11 @@ export class CaseCompactComponent implements OnDestroy {
   readonly cardType = input<CaseCardType>('bug');
   /** 0099: conversa de um épico da Mesa de gestão (chave `E{n}`) — rótulos e sugestões de gestão. */
   readonly epic = computed(() => this.cardType() === 'epic');
+  /** 0112: conversa do Especialista do PRMake na Governança (não é card: sem itens nem ferramentas de card). */
+  readonly prmake = computed(() => this.cardType() === 'prmake');
   /** Sugestões da conversa vazia e atalhos sobre o campo — as mesmas da conversa grande. */
-  readonly starters = computed(() => this.epic() ? EPIC_STARTERS : CASE_STARTERS);
-  readonly quick = computed(() => this.epic() ? EPIC_QUICK : CASE_QUICK);
+  readonly starters = computed(() => startersOf(this.cardType()));
+  readonly quick = computed(() => quickOf(this.cardType()));
   /** Item de trabalho criado/aberto por uma ferramenta da conversa grande (o hospedeiro mostra o item). */
   readonly itemOpened = output<number>();
   /** Bancada: mostra a seta que recolhe o painel para a direita (o hospedeiro esconde e mostra a seta de volta). */
@@ -67,7 +69,7 @@ export class CaseCompactComponent implements OnDestroy {
   private snack = inject(MatSnackBar);
   private host = inject(ElementRef<HTMLElement>);
   readonly photos = inject(UserPhotoService);
-  readonly specialistName = SPECIALIST_NAME;
+  readonly specialistName = computed(() => specialistNameOf(this.cardType()));
   private composerSvc = inject(CaseComposerService);
   /** 0090: `/` comandos e ferramentas, `#` itens de trabalho (o mesmo do modal). */
   readonly composer = new CaseComposer(this.composerSvc, () => this.card(), () => this.cardType());
@@ -128,8 +130,10 @@ export class CaseCompactComponent implements OnDestroy {
   readonly files = computed(() => this.chat()?.files ?? []);
   readonly people = computed(() => this.chat()?.participants ?? []);
   /** Com 2+ pessoas o especialista só entra com "?" ou @especialista — a caixa lembra e a mensagem que não chamou ganha "Chamar". */
-  readonly placeholder = computed(() => composerHint(this.people().length, this.working()));
-  readonly silent = computed(() => this.working() ? new Set<string>() : silentTail(this.messages(), this.people().length));
+  readonly placeholder = computed(() => composerHint(this.callers(), this.working()));
+  readonly silent = computed(() => this.working() ? new Set<string>() : silentTail(this.messages(), this.callers()));
+  /** 0112: o Especialista do PRMake responde toda mensagem — conta como uma pessoa só para o "chamar". */
+  private readonly callers = computed(() => answersEveryMessage(this.cardType()) ? 1 : this.people().length);
   readonly calling = signal(false);
 
   /** @ menciona as pessoas da conversa (e o especialista), como na conversa grande. */
@@ -577,7 +581,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   who(m: CaseMessage): string {
-    return m.authorKind === 'specialist' ? SPECIALIST_NAME : this.isMine(m) ? 'Você' : m.authorName;
+    return m.authorKind === 'specialist' ? this.specialistName() : this.isMine(m) ? 'Você' : m.authorName;
   }
 
   quoted(n: number | null | undefined): string {
