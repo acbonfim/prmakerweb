@@ -2,6 +2,7 @@ import { Component, Directive, ElementRef, EventEmitter, Input, Output, ViewChil
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { readPickedFiles, unreadableMessage } from '../../../helpers/picked-files';
 
 /**
  * 0072: anexos do Pergunte à Base Solvace — imagem (print colado ou arrastado), PDF e arquivo de texto (log, CSV, JSON…).
@@ -274,10 +275,9 @@ export class KbAttachToolsComponent {
   readonly accept = ATTACH_ACCEPT;
   @ViewChild('picker') private picker?: ElementRef<HTMLInputElement>;
 
-  picked(e: Event): void {
-    const input = e.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    input.value = ''; // permite escolher o mesmo arquivo de novo
+  async picked(e: Event): Promise<void> {
+    // Copia antes de limpar o campo (limpo, dá para escolher o mesmo arquivo de novo): ver readPickedFiles.
+    const { files } = await readPickedFiles(e.target as HTMLInputElement);
     if (files.length) this.pick.emit(files);
   }
 }

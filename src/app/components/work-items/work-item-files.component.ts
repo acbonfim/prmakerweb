@@ -26,6 +26,7 @@ import {
   normalizeFiles
 } from './work-item-files';
 import { FilesSource } from './card-files.store';
+import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
 
 /** Limite do servidor por arquivo (10 MB; 50 MB por item) — recusado já na tela. */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -269,9 +270,8 @@ export class WorkItemFilesComponent {
   }
 
   async onPick(ev: Event): Promise<void> {
-    const input = ev.target as HTMLInputElement;
-    const picked = Array.from(input.files ?? []);
-    input.value = '';
+    const { files: picked, failed } = await readPickedFiles(ev.target as HTMLInputElement);
+    if (failed.length) this.snack.open(unreadableMessage(failed), 'Fechar', { duration: 6000 });
     if (!picked.length || !this.itemNumber) return;
     const tooBig = picked.filter((f) => f.size > MAX_UPLOAD_BYTES);
     if (tooBig.length) this.snack.open(`Arquivo grande demais (máx. 10 MB): ${tooBig.map((f) => f.name).join(', ')}`, 'Fechar', { duration: 7000 });

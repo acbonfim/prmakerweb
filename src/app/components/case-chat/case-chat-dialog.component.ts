@@ -58,6 +58,7 @@ import { TokenUsageComponent } from '../token-usage/token-usage.component';
 import { TokenUsage } from '../../services/token-pricing.service';
 import { formatTokens, formatUsd } from '../../services/ai-usage.service';
 import { CaseCardType } from '../../helpers/work-item-type-icons';
+import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
 
 export interface CaseChatDialogData {
   card: string;
@@ -505,10 +506,10 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
     this.pickerRef?.nativeElement.click();
   }
 
-  onPick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.addFiles(input.files);
-    input.value = '';
+  async onPick(event: Event): Promise<void> {
+    const { files, failed } = await readPickedFiles(event.target as HTMLInputElement);
+    if (failed.length) this.snack.open(unreadableMessage(failed), 'Ok', { duration: 6000 });
+    this.addFiles(files);
   }
 
   onPaste(event: ClipboardEvent): void {

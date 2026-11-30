@@ -235,6 +235,7 @@ export class CaseChatStore {
     const next = [...room.pending()];
     for (const raw of files) {
       if (next.length >= maxFiles) { warn(`No máximo ${maxFiles} arquivos por mensagem.`); break; }
+      if (!raw.size) { warn(`${raw.name} chegou vazio — escolha o arquivo de novo.`); continue; }
       if (raw.size > maxBytes) { warn(`${raw.name} passa de ${Math.round(maxBytes / 1024 / 1024)} MB.`); continue; }
       const file = pasted && raw.type.startsWith('image/')
         ? new File([raw], `colado-${new Date().toISOString().slice(11, 19).replace(/:/g, '')}-${++this.fileSeq}.${raw.type.split('/')[1] || 'png'}`, { type: raw.type })
@@ -437,7 +438,8 @@ export class CaseChatStore {
       },
       error: (err) => {
         mark({ posting: false, status: 'failed' });
-        next.onError?.('Não foi possível enviar a mensagem — toque em tentar de novo.', err);
+        const reason = (err as { error?: { error?: string } })?.error?.error;
+        next.onError?.(reason ? `Não foi possível enviar: ${reason}` : 'Não foi possível enviar a mensagem — toque em tentar de novo.', err);
         this.pump(card);
       }
     });

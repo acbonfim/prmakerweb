@@ -26,6 +26,7 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
 import { VoiceRecorder, VoiceResult } from './voice-recorder';
 import { CaseChoiceComponent } from './case-choice.component';
 import { composerHint, silentTail } from './specialist-call';
+import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 20;
@@ -473,10 +474,10 @@ export class CaseCompactComponent implements OnDestroy {
     this.pickerRef?.nativeElement.click();
   }
 
-  onPick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.addFiles(Array.from(input.files ?? []));
-    input.value = '';
+  async onPick(event: Event): Promise<void> {
+    const { files, failed } = await readPickedFiles(event.target as HTMLInputElement);
+    if (failed.length) this.snack.open(unreadableMessage(failed), 'Ok', { duration: 6000 });
+    this.addFiles(files);
   }
 
   onPaste(event: ClipboardEvent): void {
