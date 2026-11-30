@@ -109,10 +109,11 @@ export class RoundImageCropperComponent {
     const file = input.files?.[0];
     if (!file) return;
 
+    // Limpa o campo só depois de ler: no iPhone, a foto da Fototeca some quando o campo é limpo (ver readPickedFiles).
     const reader = new FileReader();
-    reader.onload = () => this.loadImage(reader.result as string);
+    reader.onload = () => { input.value = ''; this.loadImage(reader.result as string); };
+    reader.onerror = () => { input.value = ''; };
     reader.readAsDataURL(file);
-    input.value = '';
   }
 
   private loadImage(dataUrl: string): void {

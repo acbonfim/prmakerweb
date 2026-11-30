@@ -21,6 +21,7 @@ import { CliipboardService } from '../../services/cliipboard.service';
 import { ExecutionPlanService, planApiError } from '../../services/execution-plan.service';
 import { PlanMarkdownPipe } from './plan-markdown.pipe';
 import { ExecutionArtifact, ExecutionNote, NoteTargetPlan, PlanPhase, StepStatus } from './execution-plan.model';
+import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
 
 /** Mesmos limites da API (10 MB por arquivo, 20 por comentário). */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -866,10 +867,10 @@ export class PlanNotesComponent implements OnDestroy {
     this.addFiles(event.dataTransfer?.files);
   }
 
-  onPick(event: Event): void {
-    const inputEl = event.target as HTMLInputElement;
-    this.addFiles(inputEl.files);
-    inputEl.value = '';
+  async onPick(event: Event): Promise<void> {
+    const { files, failed } = await readPickedFiles(event.target as HTMLInputElement);
+    if (failed.length) this.snackBar.open(unreadableMessage(failed), 'Fechar', { duration: 6000 });
+    this.addFiles(files);
   }
 
   /** Painel: Ctrl+Enter envia. Conversa: Enter envia, Shift+Enter quebra a linha (como num chat). */

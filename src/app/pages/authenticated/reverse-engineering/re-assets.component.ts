@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ReverseAsset, ReverseEngineeringService } from '../../../services/reverse-engineering.service';
+import { readPickedFiles, unreadableMessage } from '../../../helpers/picked-files';
 
 /** UI/UX do módulo (0052): links do Figma/protótipo e arquivos (imagens, PDFs, exports) que o Claude usa no documento de UI/UX e no de design. */
 @Component({
@@ -95,9 +96,8 @@ export class ReAssetsComponent {
     });
   }
 
-  upload(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    (event.target as HTMLInputElement).value = '';
+  async upload(event: Event) {
+    const [file] = (await readPickedFiles(event.target as HTMLInputElement)).files;
     if (!file) return;
     this.busy.set(true);
     this.api.addFile(this.moduleKey(), file, this.title.trim() || file.name, undefined, this.screens).subscribe({
