@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -97,6 +97,23 @@ export class GovernancePageComponent {
       this.store.smartView.set(SMART_VIEWS.some((v) => v.key === smart) ? smart! : 'acoes');
       this.store.selectedAction.set(q.get('acao') || null);
       this.store.selectedTool.set(q.get('ferramenta') || null);
+      this.store.selectedFlow.set(q.get('fluxo') || null);
+    });
+    // 0113: "Pedir ao Especialista do PRMake" (ex.: num fluxo) — mostra a conversa com o texto no campo.
+    effect(() => {
+      const ask = this.store.prmakeAsk();
+      if (!ask) return;
+      untracked(() => {
+        this.caseStore.room(PRMAKE_CHAT_KEY).draft.text = ask.text;
+        this.setChatHidden(false);
+        setTimeout(() => {
+          const box = document.querySelector<HTMLTextAreaElement>('aside.gov-chat textarea');
+          if (!box) return;
+          box.value = ask.text;
+          box.focus();
+          box.setSelectionRange(ask.text.length, ask.text.length);
+        }, 60);
+      });
     });
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     this.store.loadSettings();
