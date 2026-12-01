@@ -211,7 +211,11 @@ export type CaseDelivery = 'sending' | 'failed' | 'sent' | 'read';
 /** Sinal de tempo real da conversa (grupo do card `execplan:{card}`). */
 export interface CaseChatRealtimePayload {
   cardNumber: string;
-  action: 'message' | 'edited' | 'deleted' | 'typing' | 'seen' | 'run' | 'activity' | 'point' | 'proposal' | 'action' | 'cleared';
+  action: 'message' | 'edited' | 'deleted' | 'typing' | 'seen' | 'run' | 'activity' | 'point' | 'proposal' | 'action' | 'cleared'
+    /** 0116: conversas do caso mudaram (no grupo do caso, com `key`) / esta conversa a mais foi excluída. */
+    | 'threads' | 'threadDeleted';
+  /** 0116: a conversa que mudou (action `threads`). */
+  key?: string;
   number?: number;
   requestId?: string;
   status?: string;

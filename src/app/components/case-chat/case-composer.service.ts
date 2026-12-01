@@ -59,6 +59,10 @@ function searchHitItem(h: WorkItemSearchHit): ComposerItem {
  * 0115: texto da confirmação do `/clear` — a limpeza apaga de vez os arquivos e as fotografias de código que a conversa
  * gerou; o que ficou num item de trabalho continua.
  */
+/** 0116: texto da confirmação de excluir uma conversa a mais. */
+export const deleteThreadText = (title: string) =>
+  `Excluir a conversa "${title}"? Apaga as mensagens, os arquivos e as fotografias de código dela. Não dá para desfazer.`;
+
 export const CLEAR_CONFIRM_TEXT =
   'As mensagens, os pontos combinados e as propostas desta conversa saem da tela de todos que estão no caso, ' +
   'a resposta em andamento para e o especialista recomeça do zero.\n' +
@@ -268,6 +272,18 @@ export class CaseComposerService {
   private openCancel(data: CancelWorkDialogData): Promise<CancelWorkDialogResult> {
     return firstValueFrom(this.dialog.open<CancelWorkDialogComponent, CancelWorkDialogData, CancelWorkDialogResult>(
       CancelWorkDialogComponent, workDialogConfig(data, '520px')).afterClosed());
+  }
+
+  /** 0116: confirma a exclusão de uma conversa a mais (o mesmo diálogo do `/clear`). */
+  async confirmDeleteThread(title: string): Promise<boolean> {
+    return !!(await this.prompt({
+      title: 'Excluir a conversa?',
+      icon: 'delete_forever',
+      text: deleteThreadText(title),
+      confirm: 'Excluir a conversa',
+      confirmIcon: 'delete_forever',
+      danger: true
+    }));
   }
 
   private prompt(data: WorkPromptDialogData): Promise<WorkPromptDialogResult> {
