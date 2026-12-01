@@ -1,0 +1,9 @@
+/* 0113: editor de fluxo (etapas, desvios). */
+.fl-plain { font-family: inherit !important; font-size: 13px !important; }
+.fl-edit { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.fl-edit__row { --who: #8957e5; border: 1px solid var(--cc-surface-border); border-left: 4px solid var(--who); border-radius: 8px; padding: 6px 10px 10px; min-width: 0; }
+.fl-edit__head { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
+.fl-edit__title { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fl-chk { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; align-self: end; }
+.fl-detour-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-bottom: 6px; }
+@media (max-width: 720px) { .fl-detour-edit { grid-template-columns: minmax(0, 1fr); } }

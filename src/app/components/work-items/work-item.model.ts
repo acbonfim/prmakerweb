@@ -193,6 +193,8 @@ export interface WorkItem {
   templateKey?: string | null;
   planId?: string | null;
   planPhase?: 'analysis' | 'correction' | null;
+  /** 0113: fluxo conhecido que o plano segue (Governança → Fluxos). */
+  flowKey?: string | null;
   /** Id do usuário que criou (nulo para o servidor/executor). */
   createdBy?: string | null;
   createdByName?: string | null;

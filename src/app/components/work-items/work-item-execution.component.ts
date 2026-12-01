@@ -89,6 +89,7 @@ import { TaskPendencyComponent } from './task-pendency.component';
 import { taskPendency } from './task-pendency';
 import { ExecutionPlanService } from '../../services/execution-plan.service';
 import { WorkItemFilesStore } from './work-item-files.store';
+import { WorkItemFlowComponent } from './work-item-flow.component';
 
 /** Debounce dos eventos do tempo real (rajadas de atividade viram um GET só). */
 const LIVE_DEBOUNCE_MS = 300;
@@ -124,7 +125,7 @@ const FLASH_MS = 1_600;
 @Component({
   selector: 'app-work-item-execution',
   standalone: true,
-  imports: [DatePipe, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PlanMarkdownPipe, TaskPendencyComponent, WiTypeIconComponent, WorkItemQuestionsComponent,
+  imports: [WorkItemFlowComponent, DatePipe, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PlanMarkdownPipe, TaskPendencyComponent, WiTypeIconComponent, WorkItemQuestionsComponent,
     WorkTaskControlsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -259,6 +260,8 @@ const FLASH_MS = 1_600;
         <section class="wie__sec">
           <h4 class="wie__sec-title">Sub-tarefas</h4>
           @if (item(); as it) {
+            <!-- 0113: onde o plano está no fluxo conhecido (Governança → Fluxos) -->
+            @if (it.flowKey) { <app-work-item-flow [flowKey]="it.flowKey" [tasks]="it.tasks" /> }
             @if (!it.tasks.length) { <p class="wie__muted">Sem sub-tarefas.</p> }
             <ol class="wie__tasks">
               @for (t of it.tasks; track t.id) {

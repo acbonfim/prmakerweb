@@ -22,10 +22,12 @@ export const STANDARDS_VIEWS: { key: StandardsView; label: string; icon: string 
 ];
 
 /** 0112: vistas da aba Ações inteligentes (na query `?vista=`). */
-export type SmartView = 'acoes' | 'ferramentas' | 'historico';
+export type SmartView = 'acoes' | 'ferramentas' | 'fluxos' | 'historico';
 export const SMART_VIEWS: { key: SmartView; label: string; icon: string }[] = [
   { key: 'acoes', label: 'Ações', icon: 'auto_awesome' },
   { key: 'ferramentas', label: 'Ferramentas do especialista', icon: 'construction' },
+  // 0113: fluxos conhecidos (Bug, US, RCA) — o que o plano segue e os desvios conhecidos.
+  { key: 'fluxos', label: 'Fluxos', icon: 'account_tree' },
   { key: 'historico', label: 'Histórico', icon: 'history' },
 ];
 
@@ -108,6 +110,17 @@ export class GovernanceStore {
   readonly smartView = signal<SmartView>('acoes');
   readonly selectedAction = signal<string | null>(null);
   readonly selectedTool = signal<string | null>(null);
+  /** 0113: fluxo aberto na vista Fluxos (`?fluxo=`). */
+  readonly selectedFlow = signal<string | null>(null);
+  /**
+   * 0113: pedido para abrir o Especialista do PRMake com o campo já preenchido (a página mostra a conversa e põe o texto
+   * no rascunho). `n` muda a cada pedido, para repetir o mesmo texto.
+   */
+  readonly prmakeAsk = signal<{ text: string; n: number } | null>(null);
+
+  askPrmake(text: string): void {
+    this.prmakeAsk.set({ text, n: (this.prmakeAsk()?.n ?? 0) + 1 });
+  }
 
   loadSettings(): void {
     this.api.settings().subscribe({
@@ -136,7 +149,7 @@ export class GovernanceStore {
   go(tab: GovTab, extra: Record<string, string | number | null> = {}): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { aba: tab, card: null, usuario: null, vista: null, padrao: null, skill: null, arquivo: null, acao: null, ferramenta: null, ...extra },
+      queryParams: { aba: tab, card: null, usuario: null, vista: null, padrao: null, skill: null, arquivo: null, acao: null, ferramenta: null, fluxo: null, ...extra },
       queryParamsHandling: 'merge',
       replaceUrl: false,
     });
@@ -166,12 +179,12 @@ export class GovernanceStore {
   }
 
   /** 0112: aba Ações inteligentes numa vista, opcionalmente com a ação ou a ferramenta aberta. */
-  openSmart(view: SmartView = 'acoes', extra: { acao?: string | null; ferramenta?: string | null } = {}): void {
+  openSmart(view: SmartView = 'acoes', extra: { acao?: string | null; ferramenta?: string | null; fluxo?: string | null } = {}): void {
     this.go('acoes', { vista: view === 'acoes' ? null : view, ...extra });
   }
 
   /** Seleção dentro da aba atual (sem empilhar histórico). */
-  select(param: 'card' | 'usuario' | 'vista' | 'padrao' | 'skill' | 'arquivo' | 'acao' | 'ferramenta', value: string | number | null): void {
+  select(param: 'card' | 'usuario' | 'vista' | 'padrao' | 'skill' | 'arquivo' | 'acao' | 'ferramenta' | 'fluxo', value: string | number | null): void {
     this.selectMany({ [param]: value });
   }
 

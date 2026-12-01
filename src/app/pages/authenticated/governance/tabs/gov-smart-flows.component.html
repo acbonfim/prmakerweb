@@ -1,0 +1,236 @@
+@if (error()) { <div class="notice">{{ error() }}</div> }
+
+<div class="two flows">
+  <section class="panel two__list" aria-label="Fluxos conhecidos">
+    <div class="panel__head">
+      <h2>Fluxos</h2>
+      <span class="muted">{{ count() }}</span>
+      @if (loading()) { <mat-spinner diameter="16"></mat-spinner> }
+    </div>
+    <input class="f-search" type="search" placeholder="Buscar fluxo, sinal ou etapa" [ngModel]="search()" (ngModelChange)="search.set($event)"
+           aria-label="Buscar fluxo" data-usage-ignore style="width: 100%; box-sizing: border-box; margin-bottom: 8px">
+    <div class="fl-types" role="group" aria-label="Filtrar por tipo">
+      @for (t of types; track t.key) {
+        <button type="button" class="pill fl-type" [class.on]="typeFilter() === t.key" [attr.aria-pressed]="typeFilter() === t.key"
+                (click)="setType(t.key)">{{ t.label }}</button>
+      }
+    </div>
+    @for (g of groups(); track g.type) {
+      <h3 class="fl-group">{{ g.label }} <span class="muted">{{ g.flows.length }}</span></h3>
+      @for (f of g.flows; track f.key) {
+        <button type="button" class="li" [class.on]="isOpen(f.key)" [class.li--off]="f.status === 'disabled'" (click)="select(f.key)">
+          <span class="li__row">
+            <span class="li__name">{{ f.title }}</span>
+            <span class="badge {{ badge(f).cls }}">{{ badge(f).label }}</span>
+          </span>
+          @if (f.when) { <span class="li__desc">{{ short(f.when) }}</span> }
+          <span class="muted fl-count">{{ f.stages.length }} {{ f.stages.length === 1 ? 'etapa' : 'etapas' }}</span>
+        </button>
+      }
+    } @empty {
+      <p class="muted">{{ loading() ? 'Carregando…' : 'Nenhum fluxo.' }}</p>
+    }
+  </section>
+
+  <div class="fl-main">
+    @if (message()) { <div class="notice notice--info" role="status">{{ message() }}</div> }
+    @if (detail(); as f) {
+      <section class="panel" aria-label="Fluxo">
+        <div class="detail__head">
+          <div class="fl-head">
+            <h2 class="detail__title">{{ f.title }}
+              <span class="pill">{{ typeLabel(f.type) }}</span>
+              <span class="badge {{ badge(f).cls }}">{{ badge(f).label }}</span>
+            </h2>
+            <p class="muted mono fl-key">{{ f.key }}
+              @if (f.updatedAt) { · {{ f.updatedBy }} em {{ f.updatedAt | date: 'dd/MM/yyyy HH:mm' }} }
+            </p>
+          </div>
+          <button mat-icon-button type="button" (click)="close()" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+        </div>
+
+        <div class="actions-row fl-actions">
+          <button mat-stroked-button type="button" (click)="ask(f)" matTooltip="Abre a conversa com o Especialista do PRMake com este fluxo no campo">
+            <mat-icon>psychology</mat-icon>Pedir ao Especialista do PRMake
+          </button>
+          @if (isAdmin && !draft()) {
+            <button mat-stroked-button type="button" (click)="edit()"><mat-icon>edit</mat-icon>Editar</button>
+          }
+          @if (f.history.length) {
+            <button mat-button type="button" (click)="showHistory.set(!showHistory())" [attr.aria-expanded]="showHistory()">
+              <mat-icon>history</mat-icon>Histórico ({{ f.history.length }})
+            </button>
+          }
+        </div>
+
+        @if (!draft()) {
+          <p class="fl-when"><strong>Quando vale:</strong> {{ f.when }}</p>
+          @if (f.signals.length) {
+            <div class="fl-signals" aria-label="Sinais">
+              <span class="muted">Sinais:</span>
+              @for (s of f.signals; track s) { <span class="pill">{{ s }}</span> }
+            </div>
+          }
+
+          <div class="fl-legend" aria-label="Legenda">
+            @for (e of executors; track e.key) {
+              <span class="fl-legend__item"><span class="fl-dot" [style.background]="e.color"></span>{{ e.label }}</span>
+            }
+            <span class="fl-legend__item"><span class="fl-dot fl-dot--opt"></span>opcional</span>
+          </div>
+
+          <ol class="fl-chain" aria-label="Etapas do fluxo">
+            @for (s of f.stages; track $index; let i = $index) {
+              <li class="fl-step" [class.fl-step--opt]="s.optional" [style.--who]="who(s.executor).color">
+                <div class="fl-card">
+                  <div class="fl-card__top">
+                    <span class="fl-num">{{ i + 1 }}</span>
+                    <mat-icon class="fl-ico" [matTooltip]="s.kind">{{ icon(s.kind) }}</mat-icon>
+                    <span class="fl-who">{{ who(s.executor).label }}</span>
+                  </div>
+                  <span class="fl-title">{{ s.title }}</span>
+                  <span class="mono fl-skey">{{ s.key }}</span>
+                  @if (s.unblock) { <span class="fl-unblock"><strong>sai quando:</strong> {{ s.unblock }}</span> }
+                  @if (s.devopsState) { <span class="pill fl-devops"><mat-icon>view_kanban</mat-icon>{{ s.devopsState }}</span> }
+                  @if (s.notes) { <span class="fl-notes">{{ s.notes }}</span> }
+                </div>
+                <mat-icon class="fl-arrow" aria-hidden="true">arrow_forward</mat-icon>
+              </li>
+            }
+            <li class="fl-step fl-step--end">
+              <div class="fl-card fl-card--end">
+                <div class="fl-card__top"><mat-icon class="fl-ico">flag</mat-icon><span class="fl-who">Fechamento</span></div>
+                <span class="fl-title">{{ f.closing || 'Fim do fluxo' }}</span>
+              </div>
+            </li>
+          </ol>
+
+          <h3 class="fl-sub">Desvios conhecidos</h3>
+          @if (f.detours.length) {
+            <ul class="fl-detours">
+              @for (d of f.detours; track $index) {
+                <li><span class="fl-dw">Quando</span> {{ d.when }} <mat-icon class="fl-to" aria-hidden="true">east</mat-icon> <span class="fl-dw">Então</span> {{ d.then }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nenhum desvio registrado.</p>
+          }
+        } @else {
+          @if (draft(); as d) {
+            <div class="form-grid">
+              <label class="f-field span-all"><span>Título</span><input [ngModel]="d.title" (ngModelChange)="patch({ title: $event })"></label>
+              <label class="f-field span-all"><span>Quando vale</span>
+                <textarea class="fl-plain" rows="2" [ngModel]="d.when" (ngModelChange)="patch({ when: $event })"></textarea></label>
+              <div class="f-field span-all"><span>Sinais (classificações, palavras do título...)</span>
+                <div class="fl-signals">
+                  @for (s of d.signals; track $index; let i = $index) {
+                    <span class="pill">{{ s }}<button type="button" class="pill__x" (click)="removeSignal(i)" [attr.aria-label]="'Tirar ' + s">×</button></span>
+                  }
+                  <input class="f-search fl-signal-in" placeholder="novo sinal + Enter" [ngModel]="newSignal()" (ngModelChange)="newSignal.set($event)"
+                         (keydown.enter)="addSignal()" aria-label="Novo sinal">
+                </div>
+              </div>
+              <label class="f-field span-all"><span>Fechamento (estado final no DevOps)</span>
+                <input [ngModel]="d.closing ?? ''" (ngModelChange)="patch({ closing: $event })"></label>
+            </div>
+
+            <h3 class="fl-sub">Etapas</h3>
+            <ol class="fl-edit">
+              @for (s of d.stages; track $index; let i = $index; let first = $first; let last = $last) {
+                <li class="fl-edit__row" [style.--who]="who(s.executor).color">
+                  <div class="fl-edit__head">
+                    <span class="fl-num">{{ i + 1 }}</span>
+                    <span class="fl-edit__title">{{ s.title || 'Etapa nova' }}</span>
+                    <button mat-icon-button type="button" (click)="moveStage(i, -1)" [disabled]="first" aria-label="Subir"><mat-icon>arrow_upward</mat-icon></button>
+                    <button mat-icon-button type="button" (click)="moveStage(i, 1)" [disabled]="last" aria-label="Descer"><mat-icon>arrow_downward</mat-icon></button>
+                    <button mat-icon-button type="button" (click)="removeStage(i)" aria-label="Remover etapa"><mat-icon>delete</mat-icon></button>
+                  </div>
+                  <div class="form-grid">
+                    <label class="f-field"><span>Título</span><input [ngModel]="s.title" (ngModelChange)="patchStage(i, { title: $event })"></label>
+                    <label class="f-field"><span>Chave (pode ter *)</span><input class="mono" [ngModel]="s.key" (ngModelChange)="patchStage(i, { key: $event })"></label>
+                    <label class="f-field"><span>Tipo</span>
+                      <select [ngModel]="s.kind" (ngModelChange)="patchStage(i, { kind: $event })">
+                        @for (k of kinds; track k.key) { <option [value]="k.key">{{ k.label }}</option> }
+                      </select></label>
+                    <label class="f-field"><span>Quem faz</span>
+                      <select [ngModel]="s.executor" (ngModelChange)="patchStage(i, { executor: $event })">
+                        @for (e of executors; track e.key) { <option [value]="e.key">{{ e.label }}</option> }
+                      </select></label>
+                    <label class="f-field span-all"><span>Sai quando (o que destrava/conclui)</span>
+                      <input [ngModel]="s.unblock ?? ''" (ngModelChange)="patchStage(i, { unblock: $event })"></label>
+                    <label class="f-field"><span>Estado no DevOps</span>
+                      <input [ngModel]="s.devopsState ?? ''" (ngModelChange)="patchStage(i, { devopsState: $event })"></label>
+                    <label class="fl-chk"><input type="checkbox" [ngModel]="s.optional" (ngModelChange)="patchStage(i, { optional: $event })"> Opcional</label>
+                    <label class="f-field span-all"><span>Observações</span>
+                      <textarea class="fl-plain" rows="2" [ngModel]="s.notes ?? ''" (ngModelChange)="patchStage(i, { notes: $event })"></textarea></label>
+                  </div>
+                </li>
+              }
+            </ol>
+            <button mat-button type="button" (click)="addStage()"><mat-icon>add</mat-icon>Etapa</button>
+
+            <h3 class="fl-sub">Desvios conhecidos</h3>
+            @for (x of d.detours; track $index; let i = $index) {
+              <div class="fl-detour-edit">
+                <label class="f-field"><span>Quando</span><input [ngModel]="x.when" (ngModelChange)="patchDetour(i, { when: $event })"></label>
+                <label class="f-field"><span>Então</span><input [ngModel]="x.then" (ngModelChange)="patchDetour(i, { then: $event })"></label>
+                <button mat-icon-button type="button" (click)="removeDetour(i)" aria-label="Remover desvio"><mat-icon>delete</mat-icon></button>
+              </div>
+            }
+            <button mat-button type="button" (click)="addDetour()"><mat-icon>add</mat-icon>Desvio</button>
+
+            @if (draftError(); as err) { <p class="f-error">{{ err }}</p> }
+            <label class="f-field" style="margin-top: 10px"><span>Motivo (fica no histórico)</span>
+              <input [ngModel]="reason()" (ngModelChange)="reason.set($event)"></label>
+            @if (saveError()) { <p class="f-error">{{ saveError() }}</p> }
+            <div class="actions-row">
+              <button mat-flat-button type="button" (click)="save()" [disabled]="saving() || !!draftError() || !dirty() || !reason().trim()">Gravar</button>
+              <button mat-button type="button" (click)="cancelEdit()" [disabled]="saving()">Cancelar</button>
+              @if (f.customized || f.source === 'custom') {
+                <button mat-button type="button" (click)="reset()" [disabled]="saving()"
+                        [matTooltip]="f.source === 'custom' ? 'Fluxo criado pela governança: desliga' : 'Desfaz os ajustes e volta ao fluxo do PRMake'">
+                  {{ f.source === 'custom' ? 'Desligar' : 'Voltar ao padrão' }}</button>
+              }
+              @if (saving()) { <mat-spinner diameter="18"></mat-spinner> }
+            </div>
+          }
+        }
+
+        @if (!draft() && saveError()) { <p class="f-error">{{ saveError() }}</p> }
+        @if (isAdmin && !draft() && (f.customized || f.source === 'custom')) {
+          <div class="actions-row">
+            <button mat-button type="button" (click)="reset()" [disabled]="saving()">
+              <mat-icon>restart_alt</mat-icon>{{ f.source === 'custom' ? 'Desligar' : 'Voltar ao padrão' }}</button>
+            @if (saving()) { <mat-spinner diameter="18"></mat-spinner> }
+          </div>
+        }
+
+        @if (showHistory() && f.history.length) {
+          <h3 class="fl-sub">Histórico</h3>
+          @for (h of f.history; track h.revision) {
+            <div class="rev">
+              <div class="rev__head">
+                <strong>Revisão {{ h.revision }}</strong>
+                <span class="muted">{{ h.by }} · {{ h.at | date: 'dd/MM/yyyy HH:mm' }} · {{ h.origin === 'specialist' ? 'pelo especialista' : 'pela tela' }}</span>
+                @if (h.status === 'disabled') { <span class="badge badge--off">desligado</span> }
+                @if (isAdmin && h.revision !== f.revision) {
+                  <button mat-button type="button" class="ms-auto" (click)="restore(h.revision)" [disabled]="saving()">Voltar a esta</button>
+                }
+              </div>
+              @if (h.reason) { <p class="ov__reason">{{ h.reason }}</p> }
+            </div>
+          }
+        }
+      </section>
+    } @else if (detailLoading()) {
+      <section class="panel"><mat-spinner diameter="20"></mat-spinner></section>
+    } @else if (detailError()) {
+      <div class="notice">{{ detailError() }}</div>
+    } @else {
+      <section class="panel">
+        <p class="muted" style="margin: 0">Escolha um fluxo para ver as etapas — quem faz cada uma, o que destrava, o estado no DevOps — e os
+          desvios conhecidos. O plano de cada card segue o fluxo vigente; mudou aqui (ou pelo Especialista do PRMake), vale na hora para todos.</p>
+      </section>
+    }
+  </div>
+</div>
