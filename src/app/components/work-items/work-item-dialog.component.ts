@@ -476,7 +476,7 @@ export class WorkItemDialogComponent {
     return !!it && (awaitsSchedule(it) || (it.scheduleBlock === null && canExecute(it)));
   });
   readonly kind = (t: WorkTask) => kindInfo(t.kind, this.catalog());
-  readonly quick = (t: WorkTask) => userTaskActions(t).filter((a) => a === 'complete' || a === 'skip' || a === 'start');
+  readonly quick = (t: WorkTask) => userTaskActions(t).filter((a) => a === 'complete' || a === 'skip' || a === 'start' || a === 'retry');
   readonly actionLook = (a: WorkTaskAction) => TASK_ACTION_LABELS[a];
 
   private get cardType(): WorkItemType {

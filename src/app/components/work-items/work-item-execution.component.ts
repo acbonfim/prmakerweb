@@ -1030,7 +1030,7 @@ export class WorkItemExecutionComponent {
 
   /** Ações da sub-tarefa do usuário: em espera/andamento/falha sempre; pendente só quando é a vez dela. */
   userActions(t: WorkTask): WorkTaskAction[] {
-    if (t.executor !== 'user') return [];
+    if (t.executor !== 'user') return t.status === 'failed' ? userTaskActions(t) : [];
     if (t.status === 'pending' && t.number !== this.currentTask() && !this.yourTurn(t)) return [];
     return userTaskActions(t);
   }

@@ -52,7 +52,11 @@ import {
   workTaskLookIn,
   isYourTurn,
   mergeWaitTask,
-  userTaskActions
+  userTaskActions,
+  ticketTaskActions,
+  currentTicket,
+  TICKET_ACTION_LABELS,
+  type TicketAction
 } from './work-item.model';
 import { WorkItemActionsService } from './work-item-actions.service';
 import { WorkTaskControlsComponent } from './work-task-controls.component';
@@ -323,6 +327,14 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
                       <span class="wil__task-st-label" [style.color]="taskLook(t, it).color">{{ taskLook(t, it).label }}</span>
                       <span class="wil__chip wil__chip--exec">{{ executor(t.executor) }}</span>
                       @if (!readOnly()) {
+                        <!-- 0113: o chamado (de quem quer que seja a sub-tarefa) também se marca daqui -->
+                        @if (ticketActs(it, t); as ta) {
+                          @if (ta.length) {
+                            <button mat-icon-button class="wil__qa" [matMenuTriggerFor]="wilTicketMenu" [matMenuTriggerData]="{ it: it, t: t, acts: ta }"
+                                    [disabled]="pendingTask() === t.number" matTooltip="Chamado — marcar como resolvido conclui a sub-tarefa"
+                                    [attr.aria-label]="'Chamado ' + num(t.number)"><mat-icon>confirmation_number</mat-icon></button>
+                          }
+                        }
                         @if (canResolve(t)) {
                           <button mat-icon-button class="wil__qa" (click)="resolve(it, t)" [disabled]="pendingTask() === t.number"
                                   matTooltip="Já resolvi — o Claude continua (na sessão de execução dá para dizer o que você fez)"
@@ -342,6 +354,13 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
             </li>
           }
         </ul>
+        <mat-menu #wilTicketMenu="matMenu">
+          <ng-template matMenuContent let-it="it" let-t="t" let-acts="acts">
+            @for (a of acts; track a) {
+              <button mat-menu-item (click)="ticketAct(it, t, a)"><mat-icon>{{ ticketLook(a).icon }}</mat-icon>{{ ticketLook(a).label }}</button>
+            }
+          </ng-template>
+        </mat-menu>
       }
       </div>
       </div>
@@ -630,8 +649,10 @@ export class WorkItemListComponent {
   readonly kind = (t: WorkTask) => kindInfo(t.kind, this.catalog());
   /** "Já resolvi": sub-tarefa do Claude parada esperando a pessoa. */
   readonly canResolve = (t: WorkTask) => canResolveWait(t);
+  readonly ticketActs = ticketTaskActions;
+  readonly ticketLook = (a: TicketAction) => TICKET_ACTION_LABELS[a];
   readonly waitsForYou = (it: WorkItem) => waitsForPerson(it);
-  readonly quick = (t: WorkTask) => userTaskActions(t).filter((a) => a === 'complete' || a === 'skip');
+  readonly quick = (t: WorkTask) => userTaskActions(t).filter((a) => a === 'complete' || a === 'skip' || a === 'retry');
   readonly actionLook = (a: WorkTaskAction) => TASK_ACTION_LABELS[a];
 
   private currentCard: string | null = null;
@@ -1047,6 +1068,15 @@ export class WorkItemListComponent {
   }
 
   /** "Já resolvi" pela lista: devolve a sub-tarefa ao Claude e mostra a sessão do item continuando. */
+  /** 0113: status do chamado pela lista; anexar abre o detalhe da sub-tarefa (onde se cola o link). */
+  async ticketAct(it: WorkItem, t: WorkTask, a: TicketAction): Promise<void> {
+    if (a === 'attach') { this.openTask(it, t); return; }
+    this.pendingTask.set(t.number);
+    const updated = await this.actions.setTicketStatus(t, a, currentTicket(t)?.id ?? null);
+    this.pendingTask.set(null);
+    if (updated) this.load(true);
+  }
+
   async resolve(it: WorkItem, t: WorkTask): Promise<void> {
     this.pendingTask.set(t.number);
     const updated = await this.actions.resolveTask(t);
