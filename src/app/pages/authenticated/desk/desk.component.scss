@@ -154,6 +154,8 @@
   small { margin-left: 6px; color: var(--dk-faint); }
 }
 .dk-menu--on { background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
+/* 0115: Excluir épico */
+.dk-menu--danger, .dk-menu--danger .mat-icon { color: #f85149 !important; }
 .dk-rail__list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 4px; margin: 0 -4px; padding: 0 4px; }
 .dk-rail__msg {
   display: flex;

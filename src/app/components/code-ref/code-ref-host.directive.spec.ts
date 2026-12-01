@@ -101,6 +101,45 @@ describe('CodeRefHostDirective (0075/F2, F3)', () => {
     document.querySelectorAll('.cdk-overlay-container').forEach(c => c.remove());
   });
 
+  it('0115: citação sem fotografia vira texto — clique não abre popover, fora do Tab; com fotografia continua link', async () => {
+    f.componentInstance.html.set(renderMarkdown('sem `x/y/z.ts:5` e com systems/sa3/sa3_busca_a3.asp:250 e [r](ref:nada)', { codeRefs: true }));
+    await settle(f);
+    const [missing, ok, ref] = [...root().querySelectorAll<HTMLAnchorElement>('a.code-ref, a.code-cite')];
+    expect(missing.classList).toContain('code-cite--missing');
+    expect(missing.title).toContain('trecho citado sem a fotografia do código');
+    expect(missing.getAttribute('tabindex')).toBe('-1');
+    expect(missing.getAttribute('aria-disabled')).toBe('true');
+    expect(missing.hasAttribute('aria-haspopup')).toBeFalse();
+    expect(ref.classList).toContain('code-ref--missing');
+    expect(ref.getAttribute('tabindex')).toBe('-1');
+    expect(ok.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(ok.hasAttribute('tabindex')).toBeFalse();
+
+    for (const a of [missing, ref]) {
+      const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+      a.dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBeTrue();
+      await settle(f);
+      await settle(f);
+      expect(document.querySelector('.cdk-overlay-container app-code-ref-popover')).toBeNull();
+    }
+    document.querySelectorAll('.cdk-overlay-container').forEach(c => c.remove());
+  });
+
+  it('0115: fotografia chega depois (tempo real) — a citação volta a ser link', async () => {
+    f.componentInstance.html.set(renderMarkdown('veja x/y/z.ts:5', { codeRefs: true }));
+    await settle(f);
+    const a = root().querySelector<HTMLAnchorElement>('a.code-cite')!;
+    expect(a.classList).toContain('code-cite--missing');
+    svc.heads = [...svc.heads, head('z5', 'x/y/z.ts', 5, 5, 'read')];
+    svc.changes.set({ card: '75812', kind: 'codeRef', at: Date.now() });
+    await settle(f);
+    expect(a.classList).not.toContain('code-cite--missing');
+    expect(a.hasAttribute('tabindex')).toBeFalse();
+    expect(a.hasAttribute('aria-disabled')).toBeFalse();
+    expect(a.getAttribute('aria-haspopup')).toBe('dialog');
+  });
+
   it('imagens anexo:: carrega pelo nome, legenda pelo alt e placeholder quando não acha', async () => {
     f.componentInstance.html.set(renderMarkdown(
       '![Antes — filtro vazio](anexo:existe.png) ![Depois](anexo:falta.png)', { codeRefs: true }));
