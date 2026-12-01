@@ -107,10 +107,17 @@ describe('chamado na Bancada — ações do chamado', () => {
     expect(at(task({ status: 'waiting', links: [{ ...ticketOpen, status: 'resolved' }] }))).toEqual(['open']);
   });
 
+  it('card 79229: chamado do Claude esperando o chamado aberto também ganha resolvido/fechado (e anexar, se não tem link)', () => {
+    const at = (t: WorkTask) => ticketTaskActions(item({ tasks: [t] }), t);
+    expect(at(task({ executor: 'claude', status: 'waiting', links: [ticketOpen] }))).toEqual(['resolved', 'closed']);
+    expect(at(task({ executor: 'claude', status: 'waiting' }))).toEqual(['attach']);
+    expect(at(task({ executor: 'claude', status: 'pending' }))).toEqual([]);
+  });
+
   it('nada para sub-tarefa concluída, de outro kind/executor, fora da vez ou com o item fechado/cancelado/desfeito', () => {
     const t = task({ status: 'waiting', links: [ticketOpen] });
     expect(ticketTaskActions(item({ tasks: [t] }), { ...t, status: 'completed' })).toEqual([]);
-    expect(ticketTaskActions(item({ tasks: [t] }), { ...t, executor: 'claude' })).toEqual([]);
+    expect(ticketTaskActions(item({ tasks: [t] }), { ...t, executor: 'claude', status: 'running', links: [] })).toEqual([]);
     expect(ticketTaskActions(item({ tasks: [t] }), { ...t, kind: 'manual' })).toEqual([]);
     for (const status of ['completed', 'cancelled', 'reverted', 'reverting'] as const) {
       expect(ticketTaskActions(item({ status, tasks: [t] }), t)).toEqual([]);
