@@ -995,9 +995,14 @@ export function changesRequestedLook(link: { kind?: string | null; status?: stri
   };
 }
 
-/** Sub-tarefa de chamado da pessoa (`kind: ticket`, executor `user`). */
-export function isTicketTask(task: Pick<WorkTask, 'kind' | 'executor'> | null | undefined): boolean {
-  return !!task && task.kind === 'ticket' && task.executor === 'user';
+/**
+ * Sub-tarefa de chamado que a pessoa acompanha (`kind: ticket`): a da pessoa, ou a do Claude que já espera um chamado
+ * (card 79229: "devolver o script no chamado" criada pelo especialista com executor `claude` ficava sem nenhum botão —
+ * quem sabe que o chamado foi resolvido é a pessoa). A do Claude ainda gerando o texto do chamado fica de fora.
+ */
+export function isTicketTask(task: Pick<WorkTask, 'kind' | 'executor'> & Partial<Pick<WorkTask, 'status' | 'links'>> | null | undefined): boolean {
+  if (!task || task.kind !== 'ticket') return false;
+  return task.executor === 'user' || task.status === 'waiting' || taskLinks(task).some((l) => l.kind === 'ticket');
 }
 
 /** O chamado em foco da sub-tarefa: o último aberto; sem aberto, o último anexado. */
