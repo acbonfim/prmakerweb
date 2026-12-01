@@ -22,6 +22,7 @@ import {
   formatWorkNumber
 } from './work-item.model';
 import { WorkScheduleDialogComponent, WorkScheduleDialogData, WorkScheduleDialogResult } from './work-schedule-dialog.component';
+import { WorkRunsDialogComponent, WorkRunsDialogData, WorkRunsDialogResult } from './work-runs-dialog.component';
 import { workDialogConfig } from './work-dialog-config';
 import { CancelWorkDialogComponent, CancelWorkDialogData, CancelWorkDialogResult } from './cancel-work-dialog.component';
 import { WorkItemEditorDialogComponent, WorkItemEditorDialogData, WorkItemEditorDialogResult } from './work-item-editor-dialog.component';
@@ -76,7 +77,8 @@ export class WorkItemActionsService {
   async execute(item: WorkItem): Promise<boolean> {
     try {
       const r = await firstValueFrom(this.api.execute(item.number, true));
-      this.ok(`${formatWorkNumber(item.number)} ${r?.status === 'running' ? 'em execução' : 'na fila do executor'}.`);
+      const next = item.recurrence?.active && item.recurrence.nextAt ? ` — a próxima execução continua em ${formatSchedule(item.recurrence.nextAt)}` : '';
+      this.ok(`${formatWorkNumber(item.number)} ${r?.status === 'running' ? 'em execução' : 'na fila do executor'}${next}.`);
       return true;
     } catch (e) {
       this.fail(e);
@@ -229,6 +231,16 @@ export class WorkItemActionsService {
       this.fail(e);
       return undefined;
     }
+  }
+
+  /**
+   * 0114: histórico de execuções do item recorrente (próxima execução com cancelar/encerrar, em andamento e terminadas).
+   * Devolve se mudou algo (quem abriu recarrega).
+   */
+  async openRuns(item: Pick<WorkItem, 'number' | 'title'>, readOnly = false): Promise<boolean> {
+    const changed = await firstValueFrom(this.dialog.open<WorkRunsDialogComponent, WorkRunsDialogData, WorkRunsDialogResult>(
+      WorkRunsDialogComponent, workDialogConfig({ number: item.number, title: item.title, readOnly }, '720px')).afterClosed());
+    return !!changed;
   }
 
   /** 0103: agenda a sub-tarefa (pausada até o horário), muda o horário, tira (continua) ou executa agora. */

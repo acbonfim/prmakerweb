@@ -38,6 +38,7 @@ import {
   userTaskActions,
   workTaskLook,
   SCHEDULE_COLOR,
+  RECURRING_COLOR,
   awaitsSchedule,
   formatSchedule
 } from './work-item.model';
@@ -221,12 +222,17 @@ export interface WorkItemDialogData {
                     <button class="wi-chip wid__btnchip" (click)="openPlan()" matTooltip="Abrir a aba Plano da Bancada"><mat-icon>account_tree</mat-icon>Plano {{ it.planPhase === 'analysis' ? 'de análise' : 'de correção' }}</button>
                   }
                   @if (it.templateKey) { <span class="wi-chip"><mat-icon>content_copy</mat-icon>Modelo {{ it.templateKey }}</span> }
-                  @if (it.scheduledAt) {
+                  @if (it.scheduledAt && !it.recurrence?.active) {
                     <span class="wi-chip wid__sched" [matTooltip]="'Agendado por ' + (it.scheduledBy || 'uma pessoa') + ' — começa sozinho no horário'"><mat-icon>alarm</mat-icon>Agendado · {{ fmtSchedule(it.scheduledAt) }}</span>
                   } @else if (it.parked) {
                     <span class="wi-chip wid__sched" [matTooltip]="'Em espera por ' + (it.scheduledBy || 'uma pessoa') + ' — só roda quando alguém executar'"><mat-icon>alarm</mat-icon>Em espera · sem data</span>
                   } @else if (it.nextScheduledAt) {
                     <span class="wi-chip wid__sched"><mat-icon>alarm</mat-icon>Sub-tarefa agendada · {{ fmtSchedule(it.nextScheduledAt) }}</span>
+                  }
+                  @if (it.recurrence; as rec) {
+                    <button class="wi-chip wid__btnchip wid__rec" (click)="openRuns()" matTooltip="Ver o histórico de execuções">
+                      <mat-icon>repeat</mat-icon>{{ rec.active ? rec.label : 'Recorrência encerrada' }} · {{ rec.runs }} {{ rec.runs === 1 ? 'execução' : 'execuções' }}
+                    </button>
                   }
                   @if (it.startedAt) { <span class="wi-muted">Início {{ it.startedAt | date:'dd/MM/yy HH:mm' }}</span> }
                   @if (it.completedAt) { <span class="wi-muted">Fim {{ it.completedAt | date:'dd/MM/yy HH:mm' }}</span> }
@@ -306,6 +312,9 @@ export interface WorkItemDialogData {
             @if (canUndoIt()) { <button mat-button (click)="undo()" [disabled]="acting()"><mat-icon>undo</mat-icon>Desfazer</button> }
             @if (canCancelIt()) { <button mat-button (click)="cancel()" [disabled]="acting()"><mat-icon>stop_circle</mat-icon>Cancelar…</button> }
             <span class="wi-dlg__spacer"></span>
+            @if (it.recurrence) {
+              <button mat-stroked-button (click)="openRuns()" [disabled]="acting()"><mat-icon class="wid__rec-ico">history</mat-icon>Histórico de execuções</button>
+            }
             @if (canSchedule()) {
               <button mat-stroked-button (click)="schedule()" [disabled]="acting()"><mat-icon class="wid__sched-ico">alarm</mat-icon>{{ scheduled() ? 'Agendamento…' : 'Agendar…' }}</button>
             }
@@ -327,6 +336,8 @@ export interface WorkItemDialogData {
   styles: [WORK_DIALOG_STYLES, `
     .wid__sched { color: ${SCHEDULE_COLOR}; border-color: color-mix(in srgb, ${SCHEDULE_COLOR} 55%, transparent); }
     .wid__sched-ico { color: ${SCHEDULE_COLOR}; }
+    .wid__rec { color: ${RECURRING_COLOR}; border-color: color-mix(in srgb, ${RECURRING_COLOR} 55%, transparent); }
+    .wid__rec-ico { color: ${RECURRING_COLOR}; }
     .wid__type { width: 20px; height: 20px; }
     .wid__sev { --c: #8b949e; display: inline-flex; align-items: center; gap: 2px; padding: 0 8px 0 4px; border-radius: 999px; font-size: 11px; font-weight: 700;
       line-height: 18px; color: color-mix(in srgb, var(--c) 85%, var(--mat-sys-on-surface)); background: color-mix(in srgb, var(--c) 16%, transparent);
@@ -473,7 +484,7 @@ export class WorkItemDialogComponent {
   readonly scheduled = computed(() => awaitsSchedule(this.item()));
   readonly canSchedule = computed(() => {
     const it = this.item();
-    return !!it && (awaitsSchedule(it) || (it.scheduleBlock === null && canExecute(it)));
+    return !!it && !it.recurrence?.active && (awaitsSchedule(it) || (it.scheduleBlock === null && canExecute(it)));
   });
   readonly kind = (t: WorkTask) => kindInfo(t.kind, this.catalog());
   readonly quick = (t: WorkTask) => userTaskActions(t).filter((a) => a === 'complete' || a === 'skip' || a === 'start' || a === 'retry');
@@ -536,6 +547,13 @@ export class WorkItemDialogComponent {
     const it = this.item();
     if (!it) return;
     await this.run(() => this.actions.execute(it));
+  }
+
+  /** 0114: histórico de execuções do item recorrente. */
+  async openRuns(): Promise<void> {
+    const it = this.item();
+    if (!it) return;
+    await this.run(() => this.actions.openRuns(it, !!this.data.readOnly));
   }
 
   async schedule(): Promise<void> {

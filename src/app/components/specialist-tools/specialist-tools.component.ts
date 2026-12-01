@@ -1,4 +1,5 @@
 import { Component, ElementRef, ViewEncapsulation, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { WorkRecurrenceFieldComponent } from '../work-items/work-recurrence-field.component';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +11,7 @@ import { CaseChatService } from '../../services/case-chat.service';
 import { WorkItemsService } from '../../services/work-items.service';
 import { WorkItemActionsService } from '../work-items/work-item-actions.service';
 import { WORK_DIALOG_STYLES } from '../work-items/work-dialog.styles';
-import { WorkItemCatalog, WorkItemError, formatWorkNumber, itemStatusLook, kindInfo } from '../work-items/work-item.model';
+import { SCHEDULE_COLOR, WorkItemCatalog, WorkItemError, formatSchedule, formatWorkNumber, isoToLocalInput, itemStatusLook, kindInfo, localInputToIso } from '../work-items/work-item.model';
 import { WiParamFieldComponent } from '../work-item-pickers/wi-param-field.component';
 import { WiTypeChipsComponent } from '../work-items/wi-type-icon.component';
 import { WorkItemPickerSource } from '../work-item-pickers/work-item-picker-source.service';
@@ -47,7 +48,7 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
 @Component({
   selector: 'app-specialist-tools',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, WiParamFieldComponent, WiTypeChipsComponent],
+  imports: [FormsModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, WiParamFieldComponent, WiTypeChipsComponent, WorkRecurrenceFieldComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <section class="st" role="dialog" aria-label="Ferramentas do especialista" (keydown.escape)="onEscape($event)">
@@ -93,6 +94,22 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
           <div class="wi-field st__field">
             <span>Tipo do item</span>
             <app-wi-type-chips [value]="itemType()" (valueChange)="itemType.set($event)" [catalog]="catalog()" />
+          </div>
+
+          <div class="wi-field st__field">
+            <span>Iniciar</span>
+            <div class="st__start">
+              <select class="wi-select" [ngModel]="start()" (ngModelChange)="start.set($event)" aria-label="Quando iniciar">
+                <option ngValue="manual">Quando eu executar</option>
+                <option ngValue="schedule">Agendar para…</option>
+                <option ngValue="recurring">Recorrente (repete sozinho)…</option>
+              </select>
+              @if (start() === 'schedule') {
+                <input class="wi-input" type="datetime-local" [min]="minLocal" [ngModel]="startAt()" (ngModelChange)="startAt.set($event)" aria-label="Data e hora do agendamento">
+              }
+            </div>
+            @if (start() === 'schedule' && startPreview(); as p) { <small class="st__sched">Começa sozinho {{ p }}, no seu executor.</small> }
+            @if (start() === 'recurring') { <app-work-recurrence-field class="st__rec" /> }
           </div>
 
           <label class="wi-field st__field">
@@ -146,7 +163,7 @@ import { CaseCardType } from '../../helpers/work-item-type-icons';
               @if (busy() === 'create' && !startAfter()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>add_task</mat-icon> }
               Criar item
             </button>
-            <button mat-flat-button color="primary" type="button" class="st__create st__create-start" (click)="create(false, true)" [disabled]="busy() || missing().length > 0"
+            <button mat-flat-button color="primary" type="button" class="st__create st__create-start" (click)="create(false, true)" [disabled]="busy() || missing().length > 0 || start() !== 'manual'"
                     matTooltip="Cria o item e já coloca na fila do executor">
               @if (busy() === 'create' && startAfter()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>play_arrow</mat-icon> }
               Criar e iniciar
@@ -272,6 +289,11 @@ app-specialist-tools { display: block; min-height: 0; }
 .st__foot .mat-mdc-button-base .mat-icon { margin-right: 4px; }
 .st__foot .mat-mdc-progress-spinner { display: inline-block; margin-right: 6px; vertical-align: middle; }
 .st__spacer { flex: 1; }
+.st__start { display: flex; flex-wrap: wrap; gap: 8px; }
+.st__start .wi-select { flex: 0 1 240px; }
+.st__start .wi-input { flex: 0 1 220px; color-scheme: dark; }
+.st__sched { font-size: 11.5px; color: ${SCHEDULE_COLOR}; }
+.st__rec { display: block; margin-top: 8px; }
 .st__missing { font-size: 11.5px; color: #d29922; flex-basis: 100%; }
 @media (max-width: 1023.98px) {
   .st-tool { padding: 10px 8px; }
@@ -312,6 +334,15 @@ export class SpecialistToolsComponent {
   readonly startAfter = signal(false);
   /** Tipo do item que será criado (o do modelo ou `task`; a pessoa pode trocar). */
   readonly itemType = signal('task');
+  /** 0103/0114: quando o item começa — ao executar, agendado ou recorrente. */
+  readonly start = signal<'manual' | 'schedule' | 'recurring'>('manual');
+  readonly startAt = signal(isoToLocalInput(new Date(Date.now() + 60 * 60_000)));
+  readonly minLocal = isoToLocalInput(new Date());
+  readonly startPreview = computed(() => {
+    const iso = localInputToIso(this.startAt());
+    return iso ? formatSchedule(iso) : null;
+  });
+  private readonly recurrenceField = viewChild(WorkRecurrenceFieldComponent);
   readonly githubUrl = this.pickers.githubUrl;
   private loadSeq = 0;
   /** Ferramenta pedida antes de o catálogo chegar. */
@@ -426,6 +457,7 @@ export class SpecialistToolsComponent {
 
   back(): void {
     this.selectedKey.set(null);
+    this.start.set('manual');
     this.error.set(null);
     this.duplicate.set(null);
     this.busy.set(null);
@@ -503,6 +535,15 @@ export class SpecialistToolsComponent {
     const card = (this.card() ?? '').trim();
     if (!v || !card || this.busy()) return;
     if (!allowDuplicate && this.missing().length) { this.error.set(`Responda: ${this.missing().join(', ')}.`); return; }
+    // 0103/0114: agendado ou recorrente já na criação (não inicia agora).
+    const rec = this.start() === 'recurring' ? this.recurrenceField() : undefined;
+    if (rec?.error()) { this.error.set(rec.error()); return; }
+    const scheduledAt = rec ? localInputToIso(rec.firstAt()) : this.start() === 'schedule' ? localInputToIso(this.startAt()) : null;
+    if (this.start() === 'schedule' && (!scheduledAt || new Date(scheduledAt).getTime() < Date.now() - 60_000)) {
+      this.error.set('Escolha um horário futuro para o agendamento.');
+      return;
+    }
+    if (scheduledAt) start = false;
     this.startAfter.set(start);
     this.busy.set('create');
     this.error.set(null);
@@ -511,9 +552,15 @@ export class SpecialistToolsComponent {
         templateKey: v.key,
         answers: this.cleanAnswers(v),
         type: this.itemType(),
+        ...(scheduledAt ? { scheduledAt } : {}),
+        ...(rec ? { recurrence: rec.value() } : {}),
         ...(allowDuplicate ? { allowDuplicate: true, duplicateReason: this.duplicateReason().trim() } : {})
       }));
-      let message = `Item ${formatWorkNumber(item.number)} criado pela ferramenta "${v.title}".`;
+      let message = rec
+        ? `Item recorrente ${formatWorkNumber(item.number)} criado pela ferramenta "${v.title}" — ${item.recurrence?.label ?? rec.label()}.`
+        : scheduledAt
+          ? `Item ${formatWorkNumber(item.number)} criado e agendado para ${formatSchedule(item.scheduledAt ?? scheduledAt)}.`
+          : `Item ${formatWorkNumber(item.number)} criado pela ferramenta "${v.title}".`;
       if (start) {
         try {
           await firstValueFrom(this.api.execute(item.number));
