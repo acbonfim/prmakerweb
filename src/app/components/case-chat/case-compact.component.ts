@@ -104,7 +104,8 @@ export class CaseCompactComponent implements OnDestroy {
   private snack = inject(MatSnackBar);
   private host = inject(ElementRef<HTMLElement>);
   readonly photos = inject(UserPhotoService);
-  readonly specialistName = computed(() => specialistNameOf(this.cardType()));
+  // Na Mesa a principal é o Especialista de gestão (o mesmo nome do cabeçalho).
+  readonly specialistName = computed(() => this.epic() ? 'Especialista de gestão' : specialistNameOf(this.cardType()));
   private composerSvc = inject(CaseComposerService);
   /** 0090: `/` comandos e ferramentas, `#` itens de trabalho (o mesmo do modal). */
   readonly composer = new CaseComposer(this.composerSvc, () => this.card(), () => this.cardType());
@@ -634,7 +635,8 @@ export class CaseCompactComponent implements OnDestroy {
           this.snack.open('Diga qual item: /cancelar-item-de-trabalho #123 (digite # para escolher).', 'Ok', { duration: 5000 });
           return true;
         }
-        void this.composerSvc.cancelItem(this.card() ?? card, cmd.number, cmd.reason).then((ok) => { if (ok) this.draft = ''; });
+        // 0116: o item é do caso; o aviso vai para a conversa aberta.
+        void this.composerSvc.cancelItem(this.card() ?? card, cmd.number, cmd.reason, this.conv() ?? card).then((ok) => { if (ok) this.draft = ''; });
         return true;
       case 'unknown':
         this.snack.open(`Não existe o comando /${cmd.name} — digite / no começo da mensagem para ver os comandos e as ferramentas.`, 'Ok', { duration: 6000 });

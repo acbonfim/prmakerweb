@@ -212,7 +212,8 @@ export class CaseComposerService {
    * `/cancelar-item-de-trabalho #n`: item aberto → diálogo de cancelar (desfazer já marcado se o item fez algo); concluído
    * ou cancelado com algo feito → confirma o desfazer; o resto avisa. Só item deste card.
    */
-  async cancelItem(card: string, n: number, reason?: string | null): Promise<boolean> {
+  /** 0116: <code>conversation</code> = a conversa aberta (o aviso do PRMake cai nela); o item é do caso (<code>card</code>). */
+  async cancelItem(card: string, n: number, reason?: string | null, conversation?: string | null): Promise<boolean> {
     let item: WorkItem;
     try {
       item = await firstValueFrom(this.items.get(n));
@@ -254,7 +255,7 @@ export class CaseComposerService {
       return false;
     }
     try {
-      await firstValueFrom(this.chat.cancelWorkItem(card, n, undo, why));
+      await firstValueFrom(this.chat.cancelWorkItem(conversation || card, n, undo, why));
       this.snack.open(undo && done ? `${formatWorkNumber(n)} cancelado — desfazendo o que já foi feito.` : `${formatWorkNumber(n)} cancelado.`, 'Ok', { duration: 4000 });
       this.invalidateItems(card);
       return true;
