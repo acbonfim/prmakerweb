@@ -28,7 +28,8 @@ export type TaskParamInput = 'repository' | 'branch' | 'target-branch' | 'state'
 export type TaskParamOption = string | { value: string; label?: string | null };
 export type WorkItemLinkKind = 'pr' | 'branch' | 'commit' | 'doc' | 'attachment' | 'timeline' | (string & {});
 /** Ações rápidas da sub-tarefa (`POST WorkItems/tasks/{n}/{action}`). */
-export type WorkTaskAction = 'start' | 'complete' | 'fail' | 'skip';
+/** 0113: `retry` = "Tentar de novo" na sub-tarefa que falhou (volta a pendente). */
+export type WorkTaskAction = 'start' | 'complete' | 'fail' | 'skip' | 'retry';
 /** Filtro da lista. */
 export type WorkItemFilter = 'all' | 'open' | 'done' | 'cancelled';
 
@@ -99,6 +100,8 @@ export interface WorkTask {
   params: Record<string, string>;
   status: WorkTaskStatus;
   stepKey?: string | null;
+  /** 0113: em espera, de quem é a vez — user (Já resolvi), answer (responder as perguntas), external (chamado/PR). */
+  waitingOn?: 'user' | 'answer' | 'external' | null;
   result?: string | null;
   /** JSON livre gravado pelo executor (objeto, na maioria das vezes). */
   output?: unknown;
@@ -636,14 +639,17 @@ export function itemProgress(item: Pick<WorkItem, 'progress' | 'tasks'>): { done
   return { done, total, pct: total > 0 ? Math.round((Math.min(done, total) / total) * 100) : 0 };
 }
 
-/** Sub-tarefa do usuário que ele pode mexer agora (iniciar/concluir/falhar/pular). */
+/**
+ * Sub-tarefa que a pessoa pode mexer agora: a dela (iniciar/concluir/falhar/pular) e, 0113, a do Claude que falhou —
+ * "Tentar de novo" ou "Pular" (antes a falha travava tudo o que dependia dela).
+ */
 export function userTaskActions(task: Pick<WorkTask, 'executor' | 'status'>): WorkTaskAction[] {
-  if (task.executor !== 'user') return [];
+  if (task.executor !== 'user') return task.status === 'failed' ? ['retry', 'skip'] : [];
   switch (task.status) {
     case 'pending': return ['start', 'complete', 'skip'];
     case 'running':
     case 'waiting': return ['complete', 'fail', 'skip'];
-    case 'failed': return ['start', 'complete', 'skip'];
+    case 'failed': return ['retry', 'complete', 'skip'];
     default: return [];
   }
 }
@@ -652,7 +658,8 @@ export const TASK_ACTION_LABELS: Record<WorkTaskAction, { label: string; icon: s
   start: { label: 'Iniciar', icon: 'play_arrow' },
   complete: { label: 'Concluir', icon: 'check' },
   fail: { label: 'Falhou', icon: 'close' },
-  skip: { label: 'Pular', icon: 'redo' }
+  skip: { label: 'Pular', icon: 'redo' },
+  retry: { label: 'Tentar de novo', icon: 'replay' }
 };
 
 /** Saída que é URL vira link. */
@@ -1017,8 +1024,10 @@ export function currentTicket(task: Pick<WorkTask, 'links'> | null | undefined):
  * espera que destrava sozinha — chamado aberto (menu do chamado) e PR aberto (merge) — e a sub-tarefa da própria pessoa
  * (Concluir).
  */
-export function canResolveWait(task: Pick<WorkTask, 'executor' | 'status' | 'links'>): boolean {
+export function canResolveWait(task: Pick<WorkTask, 'executor' | 'status' | 'links'> & Partial<Pick<WorkTask, 'waitingOn'>>): boolean {
   if (task.status !== 'waiting' || task.executor === 'user') return false;
+  // 0113: esperando a resposta das perguntas — destrava respondendo (o servidor recusava o "Já resolvi").
+  if (task.waitingOn === 'answer') return false;
   return !taskLinks(task).some((l) => (l.kind === 'ticket' || l.kind === 'pr') && (l.status || 'open') === 'open');
 }
 

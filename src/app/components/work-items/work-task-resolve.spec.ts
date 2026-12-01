@@ -1,4 +1,4 @@
-import { WorkItem, WorkTask, canResolveWait, waitingForResolve } from './work-item.model';
+import { WorkItem, WorkTask, canResolveWait, userTaskActions, waitingForResolve } from './work-item.model';
 import { loneItemOptions } from '../../pages/authenticated/workbench/workbench.component';
 
 function task(p: Partial<WorkTask>): WorkTask {
@@ -27,6 +27,18 @@ describe('"Já resolvi" — sub-tarefa do Claude esperando a pessoa', () => {
     expect(canResolveWait(task({ links: [{ kind: 'pr', url: 'https://github.com/a/b/pull/1', status: 'open' }] }))).toBeFalse();
     expect(canResolveWait(task({ links: [{ kind: 'pr', url: 'https://github.com/a/b/pull/1', status: 'merged' }] }))).toBeTrue();
     expect(canResolveWait(task({ links: [{ kind: 'ticket', url: 'https://x.com/t/1', status: 'resolved' }] }))).toBeTrue();
+  });
+
+  it('0113: esperando a resposta das perguntas não tem "Já resolvi" (o servidor recusava); espera da pessoa/externa sem link tem', () => {
+    expect(canResolveWait(task({ waitingOn: 'answer' }))).toBeFalse();
+    expect(canResolveWait(task({ waitingOn: 'user' }))).toBeTrue();
+    expect(canResolveWait(task({ waitingOn: 'external' }))).toBeTrue();
+  });
+
+  it('0113: sub-tarefa do Claude que falhou ganha Tentar de novo e Pular; a da pessoa, Tentar de novo/Concluir/Pular', () => {
+    expect(userTaskActions(task({ status: 'failed' }))).toEqual(['retry', 'skip']);
+    expect(userTaskActions(task({ status: 'running' }))).toEqual([]);
+    expect(userTaskActions(task({ executor: 'user', status: 'failed' }))).toEqual(['retry', 'complete', 'skip']);
   });
 
   it('waitingForResolve devolve a primeira pela ordem', () => {

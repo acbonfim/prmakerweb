@@ -1364,7 +1364,9 @@ export class ExecutionPlanComponent implements OnDestroy {
 
   canSkip(step: StepView): boolean {
     const plan = this.plan();
-    return !!plan && isPlanActive(plan.status) && (step.status === 'pending' || step.status === 'running' || step.status === 'waiting');
+    // 0113: a etapa que falhou também pode ser pulada (a falha não pode travar o que depende dela).
+    return !!plan && (isPlanActive(plan.status) || plan.status === 'failed')
+      && (step.status === 'pending' || step.status === 'running' || step.status === 'waiting' || step.status === 'failed');
   }
 
   /** Etapa do usuário: ele inicia/conclui pela tela (0024). */
