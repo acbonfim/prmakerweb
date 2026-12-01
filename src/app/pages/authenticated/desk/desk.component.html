@@ -202,6 +202,12 @@
                 <mat-icon [style.color]="s.color">{{ s.icon }}</mat-icon><span>{{ s.label }}</span>
               </button>
             }
+            @if (canDeleteEpic) {
+              <mat-divider />
+              <button mat-menu-item type="button" class="dk-menu--danger" (click)="deleteEpic()">
+                <mat-icon>delete_forever</mat-icon><span>Excluir épico</span>
+              </button>
+            }
           </mat-menu>
           <span class="dk-spacer"></span>
           <span class="dk-epic__counts">

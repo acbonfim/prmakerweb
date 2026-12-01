@@ -56,6 +56,16 @@ function searchHitItem(h: WorkItemSearchHit): ComposerItem {
 }
 
 /**
+ * 0115: texto da confirmação do `/clear` — a limpeza apaga de vez os arquivos e as fotografias de código que a conversa
+ * gerou; o que ficou num item de trabalho continua.
+ */
+export const CLEAR_CONFIRM_TEXT =
+  'As mensagens, os pontos combinados e as propostas desta conversa saem da tela de todos que estão no caso, ' +
+  'a resposta em andamento para e o especialista recomeça do zero.\n' +
+  'Os arquivos da conversa e as fotografias de código geradas nela são apagados de vez.\n' +
+  'O plano, os itens de trabalho e o card não mudam — o que ficou num item de trabalho continua.';
+
+/**
  * 0090: dados e ações do compositor do Especialista (conversa grande e compacta) — ferramentas que se aplicam ao card
  * (lista do `/`), itens do card e busca de um item pelo número (lista do `#`), `/clear` (com confirmação) e
  * `/cancelar-item-de-trabalho #n` (diálogo de cancelar da 0085, com "desfazer" marcado quando o item já fez algo).
@@ -177,8 +187,7 @@ export class CaseComposerService {
     const go = await this.prompt({
       title: 'Limpar toda a conversa?',
       icon: 'delete_sweep',
-      text: 'As mensagens, os arquivos, os pontos combinados e as propostas desta conversa saem da tela de todos que estão no caso, ' +
-        'a resposta em andamento para e o especialista recomeça do zero.\nO plano, os itens de trabalho e o card não mudam.',
+      text: CLEAR_CONFIRM_TEXT,
       confirm: 'Limpar a conversa',
       confirmIcon: 'delete_sweep',
       danger: true

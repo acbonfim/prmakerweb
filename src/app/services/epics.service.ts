@@ -87,6 +87,14 @@ export class EpicsService {
     return this.http.post(`${this.apiUrl}/${number}/status`, { status });
   }
 
+  /**
+   * 0115: exclui o épico com tudo o que é dele (vínculo dos cards, histórias, conversa com arquivos e fotografias de
+   * código, itens de trabalho com arquivos e entregas). 204; 409 com item de trabalho rodando.
+   */
+  delete(number: number): Observable<unknown> {
+    return this.http.delete(`${this.apiUrl}/${number}`);
+  }
+
   addCard(number: number, card: string, role: EpicCardRole = 'linked'): Observable<EpicCard> {
     return this.http.post<EpicCard>(`${this.apiUrl}/${number}/cards`, { card, role });
   }

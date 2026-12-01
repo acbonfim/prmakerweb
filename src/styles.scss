@@ -876,12 +876,17 @@ a.code-ref.code-ref[href][class*='code-ref--']:hover,
 a.code-cite.code-cite[href][class*='code-ref--']:hover {
   background: color-mix(in srgb, var(--code-ref-color) 14%, transparent);
 }
-/* Citação/ref sem fotografia: continua clicável, mais discreta */
-a.code-cite.code-cite--missing[href],
-a.code-ref.code-ref--missing[href] {
-  color: color-mix(in srgb, #79c0ff 60%, #8b949e);
-  text-decoration-style: dashed;
-  text-decoration-color: color-mix(in srgb, #8b949e 70%, transparent);
+/* 0115: citação/ref sem fotografia = texto de código comum (sem cor de link, sem sublinhado, não abre nada) */
+a.code-cite.code-cite.code-cite--missing[href],
+a.code-ref.code-ref.code-ref--missing[href],
+a.code-cite.code-cite.code-cite--missing[href]:hover,
+a.code-ref.code-ref.code-ref--missing[href]:hover,
+a.code-cite.code-cite.code-cite--missing[href]:focus-visible,
+a.code-ref.code-ref.code-ref--missing[href]:focus-visible {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+  background: none;
 }
 
 /* 0075/F3: imagem anexo: com legenda (alt) e aviso quando não acha o arquivo */

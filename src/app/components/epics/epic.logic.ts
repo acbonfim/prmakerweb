@@ -92,7 +92,8 @@ export const EPICS_EVENT = 'epicsUpdated';
 export const EPICS_GROUP = 'epics';
 export interface EpicsUpdatedPayload {
   number: number;
-  action: 'created' | 'updated' | 'status' | 'cards' | 'filters' | 'stories' | string;
+  /** 0115: `deleted` — o épico foi excluído (quem está nele sai). */
+  action: 'created' | 'updated' | 'status' | 'cards' | 'filters' | 'stories' | 'deleted' | string;
 }
 
 // ── Chave do dono ────────────────────────────────────────────────────────────────────────────

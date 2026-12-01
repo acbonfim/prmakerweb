@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -18,6 +19,7 @@ import { DevOpsCardPanelComponent } from '../../../components/devops/devops-card
 import { DEVOPS_CARD_DIALOG, cardDialogEscape } from '../../../components/devops/devops-card-dialog.component';
 import { openDevOpsCardCreate } from '../../../components/devops/devops-card-create';
 import { openEpicDialog } from '../../../components/epics/epic-dialog.component';
+import { openEpicDeleteDialog } from '../../../components/epics/epic-delete-dialog.component';
 import { EpicStoriesComponent } from '../../../components/epics/epic-stories.component';
 import { EpicMonitorComponent } from '../../../components/epics/epic-monitor.component';
 import { CardsView, defaultCardsView } from '../../../components/epics/epic-monitor.logic';
@@ -84,7 +86,7 @@ const writeFlag = (key: string, on: boolean) => writeText(key, on ? '1' : null);
   selector: 'app-desk',
   standalone: true,
   imports: [
-    DatePipe, FormsModule, MatButtonModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule, MatTooltipModule,
+    DatePipe, FormsModule, MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule, MatTooltipModule,
     PlanMarkdownPipe, CaseCompactComponent, WorkItemListComponent, CardFilesComponent, DevOpsBoardComponent, DevOpsCardPanelComponent,
     EpicStoriesComponent, EpicMonitorComponent
   ],
@@ -227,6 +229,11 @@ export class DeskComponent implements OnInit, OnDestroy {
       this.liveTimer = setTimeout(() => {
         this.loadEpics();
         const n = this.epicNumber();
+        // 0115: o épico aberto foi excluído (por outra pessoa ou outra aba) — sai dele.
+        if (n && payload?.action === 'deleted' && payload.number === n) {
+          this.leaveDeletedEpic(n, false);
+          return;
+        }
         if (n && (!payload || payload.number === n)) this.loadEpic(n, true);
       }, 300);
     });
@@ -475,6 +482,28 @@ export class DeskComponent implements OnInit, OnDestroy {
         this.snack.open(epicApiError(err, 'Não foi possível mudar o status do épico.'), 'Fechar', { duration: 8000 });
       }
     });
+  }
+
+  /** 0115: quem grava na Mesa (admin/management) exclui o épico. */
+  readonly canDeleteEpic = this.roles.canUseDesk;
+
+  /** 0115: "Excluir épico" — confirmação com a chave digitada; excluído, sai do épico e relê a lista. */
+  async deleteEpic(): Promise<void> {
+    const e = this.epic();
+    if (!e || !this.canDeleteEpic) return;
+    const deleted = await openEpicDeleteDialog(this.dialog, { number: e.number, title: e.title });
+    if (!deleted) return;
+    this.leaveDeletedEpic(e.number, true);
+  }
+
+  private leaveDeletedEpic(number: number, mine: boolean): void {
+    this.epics.update((list) => list.filter((x) => x.number !== number));
+    if (this.epicNumber() === number) {
+      this.panelCard.set(null);
+      this.closeEpic(true);
+    }
+    this.snack.open(mine ? `Épico ${epicKey(number)} excluído.` : `O épico ${epicKey(number)} foi excluído.`, 'Ok', { duration: 4000 });
+    this.loadEpics();
   }
 
   // ── Abas ────────────────────────────────────────────────────────────────────────────────────

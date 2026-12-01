@@ -25,6 +25,11 @@ const POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -6 },
 ];
 
+/** 0115: link de código sem fotografia (citação ou `ref:` desconhecida) — mostrado como texto, não abre nada. */
+export function isMissingLink(link: Element): boolean {
+  return link.classList.contains('code-cite--missing') || link.classList.contains('code-ref--missing');
+}
+
 /** Um popover de código aberto por vez, na tela inteira (entre diretivas). */
 let openPopover: { close: () => void } | null = null;
 
@@ -39,7 +44,7 @@ let openPopover: { close: () => void } | null = null;
  * - **Clique** em `a.wi-ref` (`#123` na conversa do especialista — 0090) → popover do item de trabalho.
  * - **Decora** os links depois de cada render (MutationObserver): classe `code-ref--<mudança>` e title
  *   "Alterar · caminho:linhas" a partir das cabeças do card (carregadas só quando há link na tela);
- *   citação sem ref ganha `code-cite--missing`.
+ *   citação sem ref ganha `code-cite--missing` — 0115: vira texto de código (sem popover, fora do Tab).
  * - **Imagens** `img.md-attachment` (`anexo:<nome>` no title): carrega o arquivo do card pelo nome
  *   (blob autenticado → object URL, revogado ao destruir), legenda pelo `alt`, placeholder quando não
  *   acha, e o clique abre a imagem com zoom.
@@ -159,6 +164,8 @@ export class CodeRefHostDirective {
       if (!target) return;
       (event as MouseEvent & { __codeRef?: boolean }).__codeRef = true;
       event.preventDefault();
+      // 0115: citação sem fotografia é só texto de código — o clique (e o Enter) não abre nada.
+      if (isMissingLink(link)) return;
       if (this.anchor === link && this.overlayRef) { this.closePopover(true); return; }
       void this.openPopover(link, target);
       return;
@@ -348,17 +355,26 @@ export class CodeRefHostDirective {
         title = `${m.label} · ${citationText(head.path, head.startLine, head.endLine)}${head.title ? ` — ${head.title}` : ''}`;
       } else if (target.kind === 'ref') {
         cls = 'code-ref--missing';
-        title = `Referência "${target.id}" sem fotografia neste card`;
+        title = `Referência "${target.id}" sem fotografia neste card — trecho citado sem a fotografia do código`;
       } else {
         cls = 'code-cite--missing';
-        title = `Sem fotografia · ${target.path}:${linesLabel(target.start, target.end).replace('–', '-')}`;
+        title = `Sem fotografia · ${target.path}:${linesLabel(target.start, target.end).replace('–', '-')} — trecho citado sem a fotografia do código`;
       }
       if (!a.classList.contains(cls) || a.title !== title) {
         a.classList.remove(...CHANGE_CLASSES);
         a.classList.add(cls);
         a.title = title;
       }
-      if (!a.hasAttribute('aria-haspopup')) a.setAttribute('aria-haspopup', 'dialog');
+      // 0115: sem fotografia = texto de código (fora do Tab, sem popup); com fotografia volta a ser link.
+      if (head) {
+        if (!a.hasAttribute('aria-haspopup')) a.setAttribute('aria-haspopup', 'dialog');
+        a.removeAttribute('aria-disabled');
+        a.removeAttribute('tabindex');
+      } else {
+        a.removeAttribute('aria-haspopup');
+        a.setAttribute('aria-disabled', 'true');
+        a.setAttribute('tabindex', '-1');
+      }
     });
   }
 
