@@ -23,6 +23,7 @@ import {
   WorkTask,
   WorkTaskAction,
   SCHEDULE_COLOR,
+  RECURRING_COLOR,
   awaitsSchedule,
   canCancel,
   canExecute,
@@ -286,12 +287,16 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
                           <mat-icon>play_arrow</mat-icon>
                         </button>
                       }
+                      @if (it.recurrence) {
+                        <button mat-icon-button class="wil__runs" (click)="openRuns(it)" [matTooltip]="runsTip(it)" aria-label="Histórico de execuções"><mat-icon>history</mat-icon></button>
+                      }
                       @if (it.editable) {
                         <button mat-icon-button (click)="edit(it)" matTooltip="Editar" aria-label="Editar" [disabled]="pending().has(it.number)"><mat-icon>edit</mat-icon></button>
                       }
                       <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Mais ações" [disabled]="pending().has(it.number)"><mat-icon>more_horiz</mat-icon></button>
                       <mat-menu #menu="matMenu" xPosition="before">
                         @if (it.startedAt || isLive(it)) { <button mat-menu-item (click)="showSession(it.number)"><mat-icon>smart_toy</mat-icon>Ver sessão de execução</button> }
+                        @if (it.recurrence) { <button mat-menu-item (click)="openRuns(it)"><mat-icon [style.color]="orange">history</mat-icon>Histórico de execuções</button> }
                         @if (canScheduleIt(it)) {
                           <button mat-menu-item (click)="schedule(it)"><mat-icon [style.color]="lilac">alarm</mat-icon>{{ scheduled(it) ? 'Alterar agendamento…' : 'Agendar…' }}</button>
                         }
@@ -301,6 +306,9 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
                         @if (it.planId) { <button mat-menu-item (click)="openPlan(it.number)"><mat-icon>account_tree</mat-icon>Abrir plano</button> }
                       </mat-menu>
                     } @else if (source() === 'related') {
+                      @if (it.recurrence) {
+                        <button mat-icon-button class="wil__runs" (click)="openRuns(it)" [matTooltip]="runsTip(it)" aria-label="Histórico de execuções"><mat-icon>history</mat-icon></button>
+                      }
                       @if (relMeta(it.number); as rel) {
                         <span class="wil__chip wil__relsrc" [matTooltip]="rel.context || 'Relatado ' + relLabel(rel.source)"><mat-icon>{{ relIcon(rel.source) }}</mat-icon>{{ relLabel(rel.source) }}</span>
                       }
@@ -612,11 +620,13 @@ export class WorkItemListComponent {
   /** 0103: agendado/em espera (o play vira "Executar agora"). */
   readonly scheduled = (it: WorkItem) => awaitsSchedule(it);
   /** 0103: dá para agendar o item (avulso parado) ou mudar o agendamento dele. */
-  readonly canScheduleIt = (it: WorkItem) => awaitsSchedule(it) || (it.scheduleBlock === null && canExecute(it));
+  readonly canScheduleIt = (it: WorkItem) => !it.recurrence?.active && (awaitsSchedule(it) || (it.scheduleBlock === null && canExecute(it)));
   readonly lilac = SCHEDULE_COLOR;
+  readonly orange = RECURRING_COLOR;
 
   runTip(it: WorkItem): string {
     if (!canExecute(it)) return 'Executar — só itens pendentes ou que falharam';
+    if (it.recurrence?.active) return `Executar agora, uma vez (${it.recurrence.label}${it.recurrence.nextAt ? ` — a próxima continua em ${formatSchedule(it.recurrence.nextAt)}` : ''})`;
     if (it.scheduledAt) return `Executar agora (agendado para ${formatSchedule(it.scheduledAt)})`;
     if (it.parked) return 'Executar agora (em espera, sem data)';
     if (it.nextScheduledAt) return `Executar agora (sub-tarefa agendada para ${formatSchedule(it.nextScheduledAt)})`;
@@ -963,7 +973,7 @@ export class WorkItemListComponent {
       if (Array.isArray(parsed)) saved = parsed.filter((x) => typeof x === 'number');
     } catch { saved = null; }
     if (saved) { this.expanded.set(new Set(saved)); return; }
-    const open = items.filter((x) => isOpenItem(x) && x.status !== 'pending').map((x) => x.number);
+    const open = items.filter((x) => isOpenItem(x) && x.status !== 'pending' && x.status !== 'recurring').map((x) => x.number);
     this.expanded.set(new Set(items.length === 1 ? [items[0].number] : open));
   }
 
@@ -1028,6 +1038,18 @@ export class WorkItemListComponent {
 
   async cancel(it: WorkItem): Promise<void> {
     if (await this.withPending(it.number, () => this.actions.cancel(it))) this.load(true);
+  }
+
+  /** 0114: "Recorrente: todo dia às 08:00 · 3 execuções — ver o histórico". */
+  runsTip(it: WorkItem): string {
+    const r = it.recurrence;
+    if (!r) return 'Histórico de execuções';
+    return `${r.active ? 'Recorrente' : 'Recorrência encerrada'}: ${r.label} · ${r.runs} ${r.runs === 1 ? 'execução' : 'execuções'} — ver o histórico`;
+  }
+
+  /** 0114: histórico de execuções (próxima, cancelar só ela, encerrar). */
+  async openRuns(it: WorkItem): Promise<void> {
+    if (await this.actions.openRuns(it, this.readOnly() || this.source() === 'related')) this.load(true);
   }
 
   /** 0103: agendar / alterar / sem data / remover / executar agora o item. */

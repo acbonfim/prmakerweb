@@ -16,6 +16,9 @@ import {
   WorkItemError,
   WorkItemLive,
   WorkItemScheduleRequest,
+  WorkItemRecurrenceRequest,
+  WorkItemRuns,
+  WorkRecurrenceInput,
   WorkTaskAction,
   WorkTaskControlRequest,
   formatWorkNumber,
@@ -92,6 +95,11 @@ export interface FromTemplateRequest {
   type?: string | null;
   allowDuplicate?: boolean;
   duplicateReason?: string | null;
+  /** 0103: agendado (ISO). 0114: com recorrência, a primeira execução. */
+  scheduledAt?: string | null;
+  parked?: boolean;
+  /** 0114: item recorrente. */
+  recurrence?: WorkRecurrenceInput | null;
 }
 
 /**
@@ -234,6 +242,18 @@ export class WorkItemsService {
   schedule(number: number, req: WorkItemScheduleRequest): Observable<WorkItem> {
     return this.http.post<WorkItem>(`${this.apiUrl}/${number}/schedule`, req)
       .pipe(this.fail(`Não foi possível agendar o item ${formatWorkNumber(number)}.`));
+  }
+
+  /** 0114: recorrência — cancelar só a próxima execução (skip-next), encerrar (stop) ou combinar/trocar a regra (set). */
+  recurrence(number: number, req: WorkItemRecurrenceRequest): Observable<WorkItem> {
+    return this.http.post<WorkItem>(`${this.apiUrl}/${number}/recurrence`, req)
+      .pipe(this.fail(`Não foi possível mudar a recorrência do item ${formatWorkNumber(number)}.`));
+  }
+
+  /** 0114: histórico de execuções do item recorrente (próxima, em andamento e as terminadas, mais recentes primeiro). */
+  runs(number: number, limit = 50): Observable<WorkItemRuns> {
+    return this.http.get<WorkItemRuns>(`${this.apiUrl}/${number}/runs`, { params: new HttpParams().set('limit', limit) })
+      .pipe(this.fail(`Não foi possível ler o histórico do item ${formatWorkNumber(number)}.`));
   }
 
   cancel(number: number, undo: boolean, reason?: string | null): Observable<WorkItem> {

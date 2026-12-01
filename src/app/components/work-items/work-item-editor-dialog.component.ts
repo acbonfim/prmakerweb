@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
+import { Component, ViewEncapsulation, computed, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,6 +26,7 @@ import {
   kindParams
 } from './work-item.model';
 import { WORK_DIALOG_STYLES } from './work-dialog.styles';
+import { WorkRecurrenceFieldComponent } from './work-recurrence-field.component';
 import { WiTypeChipsComponent, WiTypeIconComponent } from './wi-type-icon.component';
 import { defaultItemType, itemTypeLook } from './work-item-types';
 import { WiParamFieldComponent } from '../work-item-pickers/wi-param-field.component';
@@ -103,7 +104,7 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
 @Component({
   selector: 'app-work-item-editor-dialog',
   standalone: true,
-  imports: [FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, MatSelectModule, WiParamFieldComponent, WiTypeChipsComponent, WiTypeIconComponent],
+  imports: [FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, MatSelectModule, WiParamFieldComponent, WiTypeChipsComponent, WiTypeIconComponent, WorkRecurrenceFieldComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="wi-dlg wie">
@@ -161,6 +162,7 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
                 <option ngValue="manual">Quando eu executar</option>
                 <option ngValue="schedule">Agendar para…</option>
                 <option ngValue="parked">Em espera, sem data (opcional)</option>
+                <option ngValue="recurring">Recorrente (repete sozinho)…</option>
               </select>
               @if (start === 'schedule') {
                 <input class="wi-input" type="datetime-local" [min]="minLocal" [(ngModel)]="startAt" aria-label="Data e hora do agendamento">
@@ -168,6 +170,7 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
             </div>
             @if (start === 'schedule' && startPreview(); as p) { <small class="wie__sched-note">Começa sozinho {{ p }}, no seu executor.</small> }
             @if (start === 'parked') { <small class="wie__sched-note">Fica parado até alguém executar ou agendar.</small> }
+            @if (start === 'recurring') { <app-work-recurrence-field class="wie__rec" /> }
           </div>
         }
 
@@ -257,6 +260,7 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
     .wie__start .wi-select { flex: 0 1 260px; }
     .wie__start .wi-input { flex: 0 1 220px; color-scheme: dark; }
     .wie__sched-note { font-size: 11.5px; color: ${SCHEDULE_COLOR}; }
+    .wie__rec { display: block; margin-top: 8px; }
     .wie__sched { display: flex; align-items: center; gap: 6px; font-size: 12px; color: ${SCHEDULE_COLOR}; }
     .wie__sched mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .wie__sched .wi-input { flex: 0 1 220px; color-scheme: dark; }
@@ -325,7 +329,9 @@ export class WorkItemEditorDialogComponent {
   readonly githubUrl = this.pickers.githubUrl;
 
   /** 0103: quando o item novo começa — ao executar, agendado ou em espera sem data. */
-  start: 'manual' | 'schedule' | 'parked' = 'manual';
+  start: 'manual' | 'schedule' | 'parked' | 'recurring' = 'manual';
+  /** 0114: a regra da recorrência (só com "Recorrente"). */
+  private readonly recurrenceField = viewChild(WorkRecurrenceFieldComponent);
   startAt = this.defaultLocal();
   readonly minLocal = isoToLocalInput(new Date());
 
@@ -470,6 +476,25 @@ export class WorkItemEditorDialogComponent {
 
     if (this.editing) {
       this.api.update(this.data.item!.number, { title: this.title.trim(), description: this.description.trim() || null, tasks }).subscribe({ next: done, error: fail });
+      return;
+    }
+    const rec = this.start === 'recurring' ? this.recurrenceField() : undefined;
+    if (rec?.error()) {
+      this.saving.set(false);
+      this.error.set(rec.error());
+      return;
+    }
+    if (rec) {
+      this.api.create(this.data.card, {
+        title: this.title.trim(),
+        description: this.description.trim() || null,
+        type: this.type(),
+        templateKey: this.templateKey(),
+        tasks,
+        scheduledAt: localInputToIso(rec.firstAt()),
+        recurrence: rec.value(),
+        ...(allowDuplicate ? { allowDuplicate: true, duplicateReason: this.duplicateReason.trim() } : {})
+      }).subscribe({ next: done, error: fail });
       return;
     }
     const scheduledAt = this.start === 'schedule' ? localInputToIso(this.startAt) : null;

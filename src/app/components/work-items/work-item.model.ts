@@ -11,7 +11,9 @@ import type { WorkItemTypeInfo } from './work-item-types';
  * `bug`/`user-story` só em itens antigos. Ver work-item-types.ts.
  */
 export type WorkItemType = 'bug' | 'user-story' | (string & {});
-export type WorkItemStatus = 'pending' | 'queued' | 'running' | 'waiting' | 'completed' | 'failed' | 'cancelled' | 'reverting' | 'reverted';
+export type WorkItemStatus = 'pending' | 'queued' | 'running' | 'waiting' | 'completed' | 'failed' | 'cancelled' | 'reverting' | 'reverted'
+  /** 0114: item recorrente parado entre uma execução e a próxima. */
+  | 'recurring';
 export type WorkTaskStatus = 'pending' | 'running' | 'waiting' | 'completed' | 'failed' | 'skipped' | 'cancelled' | 'reverted';
 export type WorkItemOrigin = 'user' | 'specialist' | 'analysis' | 'correction' | 'template';
 export type WorkTaskExecutor = 'claude' | 'user';
@@ -224,6 +226,82 @@ export interface WorkItem {
   nextScheduledAt?: string | null;
   /** 0103: por que o item não pode ser agendado agora (null = pode). */
   scheduleBlock?: string | null;
+  /** 0114: regra de recorrência (null = item comum). */
+  recurrence?: WorkRecurrence | null;
+}
+
+// ── 0114: recorrência ──────────────────────────────────────────────────────────────────────────
+
+export type WorkRecurrenceUnit = 'minute' | 'hour' | 'day' | 'week' | 'month';
+export type WeekDayCode = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+/** Regra como a tela/MCP mandam (`recurrence` na criação ou em `POST WorkItems/{n}/recurrence`). */
+export interface WorkRecurrenceInput {
+  unit: WorkRecurrenceUnit;
+  every?: number | null;
+  /** Semana: dias (vazio = o dia da primeira execução). */
+  days?: WeekDayCode[] | null;
+  /** Não roda depois disto (ISO). */
+  until?: string | null;
+  /** Encerra depois de tantas execuções. */
+  maxRuns?: number | null;
+}
+
+/** Recorrência do item (resposta do servidor). */
+export interface WorkRecurrence {
+  unit: WorkRecurrenceUnit;
+  every: number;
+  days: WeekDayCode[];
+  until?: string | null;
+  maxRuns?: number | null;
+  /** "Todo dia às 08:00". */
+  label: string;
+  firstAt?: string | null;
+  /** Execuções já iniciadas. */
+  runs: number;
+  /** Próxima execução (null = encerrada). */
+  nextAt?: string | null;
+  active: boolean;
+  endedAt?: string | null;
+  endedBy?: string | null;
+  /** Execução em andamento: começou neste horário. */
+  runStartedAt?: string | null;
+}
+
+/** `POST WorkItems/{n}/recurrence`. */
+export interface WorkItemRecurrenceRequest {
+  action: 'skip-next' | 'stop' | 'set';
+  recurrence?: WorkRecurrenceInput | null;
+  firstAt?: string | null;
+  reason?: string | null;
+}
+
+export type WorkItemRunStatus = 'running' | 'waiting' | 'completed' | 'failed' | 'skipped' | 'cancelled';
+
+/** Uma execução do item recorrente (`GET WorkItems/{n}/runs`). */
+export interface WorkItemRun {
+  id?: number | null;
+  /** Número da execução (0 = ocorrência pulada/cancelada, que não rodou). */
+  sequence: number;
+  status: WorkItemRunStatus;
+  trigger: 'schedule' | 'manual';
+  scheduledFor?: string | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  actor?: string | null;
+  summary?: string | null;
+  tasks: { number: number; title: string; kind: string; status: string; result?: string | null }[];
+}
+
+export interface WorkItemRuns {
+  number: number;
+  title: string;
+  status: WorkItemStatus;
+  recurrence?: WorkRecurrence | null;
+  nextAt?: string | null;
+  current?: WorkItemRun | null;
+  runs: WorkItemRun[];
+  more: boolean;
 }
 
 /** 0094: origem de um relatado (selo da aba "Relatado"). */
@@ -339,6 +417,8 @@ export interface CreateWorkItemRequest {
   scheduledAt?: string | null;
   /** 0103: em espera, sem data. */
   parked?: boolean;
+  /** 0114: item recorrente — `scheduledAt` é a primeira execução. */
+  recurrence?: WorkRecurrenceInput | null;
 }
 
 /** 0103: `POST WorkItems/{n}/schedule`. */
@@ -397,7 +477,8 @@ const ITEM_STATUS: Record<WorkItemStatus, StatusLook> = {
   failed: { label: 'Falhou', icon: 'error', color: '#f85149' },
   cancelled: { label: 'Cancelado', icon: 'cancel', color: '#8b949e' },
   reverting: { label: 'Desfazendo', icon: 'undo', color: '#bc8cff', bob: true },
-  reverted: { label: 'Desfeito', icon: 'undo', color: '#bc8cff' }
+  reverted: { label: 'Desfeito', icon: 'undo', color: '#bc8cff' },
+  recurring: { label: 'Recorrente', icon: 'repeat', color: '#f0883e' }
 };
 
 const TASK_STATUS: Record<WorkTaskStatus, StatusLook> = {
@@ -466,8 +547,11 @@ export function awaitsSchedule(item: Partial<Pick<WorkItem, 'scheduledAt' | 'par
  * Item parado esperando um horário: o dele, ou o da próxima sub-tarefa agendada quando tudo o que falta espera por ela
  * (agendada/pausada ou presa a uma) — com sub-tarefa independente por fazer, o item não está "agendado".
  */
-export function itemScheduleLook(item: Partial<Pick<WorkItem, 'status' | 'scheduledAt' | 'parked' | 'nextScheduledAt' | 'tasks'>> | null | undefined): StatusLook | null {
+export function itemScheduleLook(item: Partial<Pick<WorkItem, 'status' | 'scheduledAt' | 'parked' | 'nextScheduledAt' | 'tasks' | 'recurrence'>> | null | undefined): StatusLook | null {
+  if (item?.status === 'recurring') return recurringLook(item);
   if (!item || !(item.status === 'pending' || item.status === 'failed')) return null;
+  // 0114: a execução recorrente falhou — o vermelho fica (a próxima ainda roda).
+  if (item.recurrence?.active) return null;
   if (item.scheduledAt) return scheduledLook('Agendado', item.scheduledAt);
   if (item.parked) return PARKED;
   if (item.status === 'pending' && item.nextScheduledAt && onlyWaitingLeft(item.tasks)) return scheduledLook('Agendado', item.nextScheduledAt);
@@ -479,6 +563,92 @@ function onlyWaitingLeft(tasks: WorkTask[] | null | undefined): boolean {
   if (!tasks) return true;
   const open = tasks.filter((t) => ['pending', 'running', 'waiting', 'failed'].includes(t.status));
   return open.length > 0 && open.every((t) => !!t.held || !!t.controls?.waitsForHeld);
+}
+
+/** 0114: laranja da recorrência. */
+export const RECURRING_COLOR = '#f0883e';
+export const RECURRING_ICON = 'repeat';
+
+/** "Recorrente · próxima hoje 08:00" (ou só "Recorrente"). */
+export function recurringLook(item: Partial<Pick<WorkItem, 'scheduledAt' | 'recurrence'>> | null | undefined): StatusLook {
+  const next = item?.recurrence?.nextAt ?? item?.scheduledAt ?? null;
+  return { label: next ? `Recorrente · próxima ${formatSchedule(next)}` : 'Recorrente', icon: RECURRING_ICON, color: RECURRING_COLOR };
+}
+
+/** Item com recorrência valendo (ou que já teve — o histórico continua). */
+export function isRecurringItem(item: Partial<Pick<WorkItem, 'recurrence'>> | null | undefined): boolean {
+  return !!item?.recurrence;
+}
+
+export const RECURRENCE_UNITS: { value: WorkRecurrenceUnit; one: string; many: string }[] = [
+  { value: 'minute', one: 'minuto', many: 'minutos' },
+  { value: 'hour', one: 'hora', many: 'horas' },
+  { value: 'day', one: 'dia', many: 'dias' },
+  { value: 'week', one: 'semana', many: 'semanas' },
+  { value: 'month', one: 'mês', many: 'meses' }
+];
+
+export const WEEK_DAYS: { code: WeekDayCode; short: string; js: number }[] = [
+  { code: 'mon', short: 'seg', js: 1 }, { code: 'tue', short: 'ter', js: 2 }, { code: 'wed', short: 'qua', js: 3 },
+  { code: 'thu', short: 'qui', js: 4 }, { code: 'fri', short: 'sex', js: 5 }, { code: 'sat', short: 'sáb', js: 6 },
+  { code: 'sun', short: 'dom', js: 0 }
+];
+
+/** Menor intervalo aceito pelo servidor (cada execução abre uma sessão no executor). */
+export const MIN_RECURRENCE_MINUTES = 5;
+
+/** O que a regra diz, no fuso do navegador ("Todo dia às 08:00", "Toda seg, qua e sex às 09:30"). */
+export function describeRecurrence(rule: WorkRecurrenceInput | null | undefined, firstAt: string | Date | null | undefined): string {
+  if (!rule) return '';
+  const every = Math.max(1, Math.floor(rule.every ?? 1));
+  const first = firstAt ? new Date(firstAt) : null;
+  const hm = first && !isNaN(first.getTime()) ? first.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : null;
+  const at = hm ? ` às ${hm}` : '';
+  const dayName = (d: number) => WEEK_DAYS.find((w) => w.js === d)?.short ?? '';
+  const days = (rule.days ?? []).slice().sort((a, b) => WEEK_DAYS.findIndex((w) => w.code === a) - WEEK_DAYS.findIndex((w) => w.code === b));
+  let text: string;
+  switch (rule.unit) {
+    case 'minute': text = `A cada ${every} minutos`; break;
+    case 'hour': text = every === 1 ? 'A cada hora' : `A cada ${every} horas`; break;
+    case 'day': text = (every === 1 ? 'Todo dia' : `A cada ${every} dias`) + at; break;
+    case 'week': {
+      const names = days.map((d) => WEEK_DAYS.find((w) => w.code === d)!.short);
+      const weekdays = days.length === 5 && !days.includes('sat') && !days.includes('sun');
+      if (weekdays && every === 1) { text = `Todo dia útil${at}`; break; }
+      const list = names.length ? (names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} e ${names.at(-1)}`)
+        : first ? dayName(first.getDay()) : '';
+      text = (every === 1 ? `Toda ${list}` : `A cada ${every} semanas${list ? `, ${list}` : ''}`) + at;
+      break;
+    }
+    default: text = (every === 1 ? 'Todo mês' : `A cada ${every} meses`) + (first ? ` no dia ${first.getDate()}` : '') + at;
+  }
+  if (rule.maxRuns) text += `, ${rule.maxRuns} ${rule.maxRuns === 1 ? 'vez' : 'vezes'}`;
+  if (rule.until) text += `, até ${formatSchedule(rule.until)}`;
+  return text;
+}
+
+/** Problema na regra antes de mandar (null = ok). */
+export function recurrenceError(rule: WorkRecurrenceInput | null | undefined): string | null {
+  if (!rule) return 'Escolha de quanto em quanto tempo repete.';
+  const every = Math.floor(rule.every ?? 1);
+  if (!Number.isFinite(every) || every < 1 || every > 999) return 'Repetir a cada: de 1 a 999.';
+  if (rule.unit === 'minute' && every < MIN_RECURRENCE_MINUTES) return `O menor intervalo é de ${MIN_RECURRENCE_MINUTES} minutos — cada execução abre uma sessão no executor.`;
+  if (rule.maxRuns !== null && rule.maxRuns !== undefined && (rule.maxRuns < 1 || rule.maxRuns > 10000)) return 'Número de execuções: de 1 a 10000.';
+  if (rule.until && new Date(rule.until).getTime() < Date.now()) return 'O fim da recorrência já passou.';
+  return null;
+}
+
+const RUN_STATUS: Record<WorkItemRunStatus, StatusLook> = {
+  running: { label: 'Em andamento', icon: 'autorenew', color: '#58a6ff', spin: true },
+  waiting: { label: 'Aguardando', icon: 'hourglass_top', color: '#d29922' },
+  completed: { label: 'Concluída', icon: 'check_circle', color: '#3fb950' },
+  failed: { label: 'Falhou', icon: 'error', color: '#f85149' },
+  skipped: { label: 'Pulada', icon: 'redo', color: '#8b949e' },
+  cancelled: { label: 'Cancelada', icon: 'event_busy', color: '#8b949e' }
+};
+
+export function runStatusLook(status: string | null | undefined): StatusLook {
+  return RUN_STATUS[status as WorkItemRunStatus] ?? { ...UNKNOWN, label: status || '—' };
 }
 
 /** Sub-tarefa agendada (pausada até um horário). */
@@ -571,7 +741,7 @@ export function formatWorkNumber(n: number | string | null | undefined): string 
 
 // ── Regras puras ───────────────────────────────────────────────────────────────────────────────
 
-const OPEN_ITEM: ReadonlySet<string> = new Set(['pending', 'queued', 'running', 'waiting', 'failed', 'reverting']);
+const OPEN_ITEM: ReadonlySet<string> = new Set(['pending', 'queued', 'running', 'waiting', 'failed', 'reverting', 'recurring']);
 const DONE_ITEM: ReadonlySet<string> = new Set(['completed']);
 const CANCELLED_ITEM: ReadonlySet<string> = new Set(['cancelled', 'reverted']);
 
@@ -615,7 +785,7 @@ export function isItemBusy(item: Pick<WorkItem, 'status'>): boolean {
 
 /** Executar só para pending/failed (o servidor decide o resto). */
 export function canExecute(item: Pick<WorkItem, 'status'>): boolean {
-  return item.status === 'pending' || item.status === 'failed';
+  return item.status === 'pending' || item.status === 'failed' || item.status === 'recurring';
 }
 
 export function canCancel(item: Pick<WorkItem, 'status'>): boolean {
