@@ -59,6 +59,10 @@ function searchHitItem(h: WorkItemSearchHit): ComposerItem {
  * 0115: texto da confirmação do `/clear` — a limpeza apaga de vez os arquivos e as fotografias de código que a conversa
  * gerou; o que ficou num item de trabalho continua.
  */
+/** 0116: texto da confirmação de excluir uma conversa a mais. */
+export const deleteThreadText = (title: string) =>
+  `Excluir a conversa "${title}"? Apaga as mensagens, os arquivos e as fotografias de código dela. Não dá para desfazer.`;
+
 export const CLEAR_CONFIRM_TEXT =
   'As mensagens, os pontos combinados e as propostas desta conversa saem da tela de todos que estão no caso, ' +
   'a resposta em andamento para e o especialista recomeça do zero.\n' +
@@ -208,7 +212,8 @@ export class CaseComposerService {
    * `/cancelar-item-de-trabalho #n`: item aberto → diálogo de cancelar (desfazer já marcado se o item fez algo); concluído
    * ou cancelado com algo feito → confirma o desfazer; o resto avisa. Só item deste card.
    */
-  async cancelItem(card: string, n: number, reason?: string | null): Promise<boolean> {
+  /** 0116: <code>conversation</code> = a conversa aberta (o aviso do PRMake cai nela); o item é do caso (<code>card</code>). */
+  async cancelItem(card: string, n: number, reason?: string | null, conversation?: string | null): Promise<boolean> {
     let item: WorkItem;
     try {
       item = await firstValueFrom(this.items.get(n));
@@ -250,7 +255,7 @@ export class CaseComposerService {
       return false;
     }
     try {
-      await firstValueFrom(this.chat.cancelWorkItem(card, n, undo, why));
+      await firstValueFrom(this.chat.cancelWorkItem(conversation || card, n, undo, why));
       this.snack.open(undo && done ? `${formatWorkNumber(n)} cancelado — desfazendo o que já foi feito.` : `${formatWorkNumber(n)} cancelado.`, 'Ok', { duration: 4000 });
       this.invalidateItems(card);
       return true;
@@ -268,6 +273,18 @@ export class CaseComposerService {
   private openCancel(data: CancelWorkDialogData): Promise<CancelWorkDialogResult> {
     return firstValueFrom(this.dialog.open<CancelWorkDialogComponent, CancelWorkDialogData, CancelWorkDialogResult>(
       CancelWorkDialogComponent, workDialogConfig(data, '520px')).afterClosed());
+  }
+
+  /** 0116: confirma a exclusão de uma conversa a mais (o mesmo diálogo do `/clear`). */
+  async confirmDeleteThread(title: string): Promise<boolean> {
+    return !!(await this.prompt({
+      title: 'Excluir a conversa?',
+      icon: 'delete_forever',
+      text: deleteThreadText(title),
+      confirm: 'Excluir a conversa',
+      confirmIcon: 'delete_forever',
+      danger: true
+    }));
   }
 
   private prompt(data: WorkPromptDialogData): Promise<WorkPromptDialogResult> {

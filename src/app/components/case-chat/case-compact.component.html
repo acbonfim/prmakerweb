@@ -4,7 +4,32 @@
     @if (dropping()) { <div class="ck__drop"><mat-icon>upload_file</mat-icon>Solte para anexar</div> }
 
     <header class="ck__head">
-      <span class="sp-av" aria-hidden="true"><mat-icon>psychology</mat-icon></span>
+      @if (canGoBack() && !listing()) {
+        <!-- 0116: voltar para a lista das conversas (só com mais de uma) -->
+        <button mat-icon-button class="ck__back" (click)="showList()" matTooltip="Conversas" aria-label="Ver as conversas"><mat-icon>arrow_back</mat-icon></button>
+      }
+      <span class="sp-av" aria-hidden="true"><mat-icon>{{ listing() ? 'forum' : 'psychology' }}</mat-icon></span>
+      @if (listing()) {
+        <div class="ck__titles">
+          <b>Conversas</b>
+          <small>{{ threads().length }} {{ threads().length === 1 ? 'conversa' : 'conversas' }} com o {{ specialistName() }}</small>
+        </div>
+      } @else if (onThread()) {
+        <div class="ck__titles">
+          @if (editingTitle()) {
+            <input class="ck__title-input" type="text" maxlength="80" [(ngModel)]="titleDraft" (keydown)="titleKey($event)" (blur)="saveTitle()"
+                   aria-label="Título da conversa">
+          } @else {
+            <button type="button" class="ck__title-btn" (click)="startEditTitle()" matTooltip="Mudar o título" [attr.aria-label]="'Título: ' + headTitle() + ' — mudar'">
+              <b>{{ headTitle() }}</b><mat-icon>edit</mat-icon>
+            </button>
+          }
+          <small>
+            @if (runLabel(); as label) { <span class="ck__live"><span class="ck__dot"></span>{{ label }}</span> }
+            @else { conversa com o {{ specialistName() }} · mesmos acessos da principal }
+          </small>
+        </div>
+      } @else {
       <div class="ck__titles">
         <b>{{ prmake() ? 'Especialista do PRMake' : epic() ? 'Especialista de gestão' : 'Especialista do caso' }}</b>
         <small>
@@ -15,11 +40,18 @@
           @else { conhece o caso inteiro · não altera o plano sem você }
         </small>
       </div>
+      }
       <span class="ck__people" aria-hidden="true">
         @for (p of people().slice(0, 3); track p.name) {
           <app-user-avatar [name]="p.name" [imageUrl]="photos.photo(p.userId)" [size]="22" [matTooltip]="p.name"></app-user-avatar>
         }
       </span>
+      @if (multi()) {
+        <!-- 0116: conversa nova com o especialista (Mesa de gestão e Especialista do PRMake) -->
+        <button mat-icon-button class="ck__expand" (click)="newThread()" [disabled]="creating()" matTooltip="Nova conversa" aria-label="Nova conversa">
+          <mat-icon>add</mat-icon>
+        </button>
+      }
       <button mat-icon-button class="ck__expand" (click)="expand()" matTooltip="Abrir a conversa grande (voz, contexto, ferramentas)" aria-label="Abrir a conversa grande">
         <mat-icon>open_in_full</mat-icon>
       </button>
@@ -29,6 +61,36 @@
         </button>
       }
     </header>
+
+    @if (listing()) {
+      <!-- 0116: conversas do caso — a principal fixa no topo, as outras da última interação para a mais antiga -->
+      <div class="ck__threads" role="list" aria-label="Conversas com o especialista">
+        @for (t of threads(); track t.key) {
+          <div class="ck__thread" role="listitem" [class.ck__thread--on]="t.key === conv()">
+            <button type="button" class="ck__thread-open" (click)="open(t.main ? null : t.key)">
+              <mat-icon class="ck__thread-icon">{{ t.main ? 'push_pin' : 'chat_bubble_outline' }}</mat-icon>
+              <span class="ck__thread-main">
+                <span class="ck__thread-top">
+                  <b>{{ titleOf(t) }}</b>
+                  @if (t.main) { <span class="ck__thread-tag">Principal</span> }
+                  <span class="ck__thread-time">{{ relative(t.lastActivityAt) }}</span>
+                </span>
+                <small>
+                  @if (t.running) { <span class="ck__live"><span class="ck__dot"></span>respondendo…</span> }
+                  @else { {{ t.lastMessage || 'Sem mensagens ainda' }} }
+                </small>
+              </span>
+            </button>
+            @if (!t.main) {
+              <button mat-icon-button class="ck__thread-del" (click)="deleteThread(t, $event)" matTooltip="Excluir a conversa" [attr.aria-label]="'Excluir a conversa ' + titleOf(t)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </div>
+        }
+        <button type="button" class="ck__more ck__thread-new" (click)="newThread()" [disabled]="creating()"><mat-icon>add</mat-icon>Nova conversa</button>
+      </div>
+    } @else {
 
     @if (chat(); as ch) {
       @if (agreed().length || files().length || ch.knows.length) {
@@ -279,5 +341,6 @@
       </div>
       }
     </div>
+    }
   </section>
 }

@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import { CaseAction, CaseChat, CaseChoicePick, CaseFile, CaseMessage, CasePoint, CaseProposal } from '../components/case-chat/case-chat.model';
 import { ExecutionRequest } from '../components/execution-plan/execution-queue.model';
 import { WorkItem } from '../components/work-items/work-item.model';
+import { CaseThread } from '../components/case-chat/case-threads';
 
 export interface PostCaseMessage {
   text?: string;
@@ -99,6 +100,26 @@ export class CaseChatService {
 
   decideAction(card: string, id: string, confirm: boolean): Observable<CaseAction> {
     return this.http.post<CaseAction>(this.url(card, `/actions/${id}/decision`), { confirm });
+  }
+
+  /** 0116: conversas do caso (épico/PRMAKE) — a principal primeiro, as outras pela última interação. */
+  threads(caseKey: string): Observable<CaseThread[]> {
+    return this.http.get<CaseThread[]>(this.url(caseKey, '/threads'));
+  }
+
+  /** 0116: conversa nova ("Novo chat") — volta a chave (`E123~2`) para abrir nela. */
+  newThread(caseKey: string): Observable<CaseThread> {
+    return this.http.post<CaseThread>(this.url(caseKey, '/threads'), {});
+  }
+
+  /** 0116: a pessoa muda o título da conversa a mais. */
+  renameThread(key: string, title: string): Observable<void> {
+    return this.http.patch<void>(this.url(key, '/title'), { title });
+  }
+
+  /** 0116: exclui a conversa a mais com o que ela gerou (arquivos, fotografias de código). */
+  deleteThread(key: string): Observable<void> {
+    return this.http.delete<void>(this.url(key));
   }
 
   /** 0107: responde a escolha do especialista clicando (vira mensagem da pessoa e chama o especialista). */

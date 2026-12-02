@@ -13,7 +13,8 @@ import { planApiError } from '../../services/execution-plan.service';
 import { PlanMarkdownPipe } from '../execution-plan/plan-markdown.pipe';
 import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 import { UserAvatarComponent } from '../user-avatar/user-avatar.component';
-import { CaseAction, CaseChoicePick, CaseDelivery, CaseFile, CaseMessage, CaseProposal, CaseViewMessage, SPECIALIST_NAME, answersEveryMessage, isRunActive,
+import { CASE_CHAT_EVENT, CaseAction, CaseChatRealtimePayload, CaseChoicePick, CaseDelivery, CaseFile, CaseMessage, CaseProposal, CaseViewMessage, SPECIALIST_NAME,
+  answersEveryMessage, isRunActive,
   quickOf, specialistNameOf, startersOf } from './case-chat.model';
 import { StickyScroll, flyToChat } from './chat-motion';
 import { CaseProposalDialogComponent, CaseProposalDialogData } from './case-proposal-dialog.component';
@@ -27,6 +28,10 @@ import { VoiceRecorder, VoiceResult } from './voice-recorder';
 import { CaseChoiceComponent } from './case-choice.component';
 import { composerHint, silentTail } from './specialist-call';
 import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
+import { WsService } from '../../services/ws.service';
+import { executionPlanGroup } from '../execution-plan/execution-plan.model';
+import { CaseThread, DEFAULT_THREAD_TITLE, cleanTitle, isThreadOf, recallThread, relativeTime, rememberThread, sortThreads, supportsThreads,
+  threadTitle } from './case-threads';
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_FILES = 20;
@@ -48,6 +53,7 @@ const TYPING_EVERY_MS = 4000;
   styleUrls: ['./case-compact.component.css']
 })
 export class CaseCompactComponent implements OnDestroy {
+  /** Chave do caso (card, `E123` ou `PRMAKE`) — itens, ferramentas e fotografias de código são dela. */
   readonly card = input<string | null>(null);
   /** Tipo do card (as ferramentas da conversa grande mudam com ele). */
   readonly cardType = input<CaseCardType>('bug');
@@ -64,13 +70,42 @@ export class CaseCompactComponent implements OnDestroy {
   readonly collapsible = input(false);
   readonly collapse = output<void>();
 
+  // ── 0116: várias conversas (Mesa de gestão e Especialista do PRMake) ───────────────────────────
+  /** O tipo aceita conversas a mais (a Bancada não). */
+  readonly multi = computed(() => supportsThreads(this.cardType()) && !!this.card());
+  /** Conversa a mais aberta (null = a principal). */
+  readonly openKey = signal<string | null>(null);
+  /** A conversa aberta: a principal (a chave do caso) ou a mais (`E123~2`) — mensagens, envio, /clear são dela. */
+  readonly conv = computed<string | null>(() => {
+    const c = this.card();
+    const k = this.openKey();
+    return c && this.multi() && isThreadOf(k, c) ? k : c;
+  });
+  readonly threads = signal<CaseThread[]>([]);
+  /** A lista de conversas está aberta (no lugar da conversa). */
+  readonly listing = signal(false);
+  readonly thread = computed(() => this.threads().find((t) => t.key === this.conv()) ?? null);
+  readonly onThread = computed(() => !!this.card() && this.conv() !== this.card());
+  /** Voltar só quando existe mais de uma conversa. */
+  readonly canGoBack = computed(() => this.multi() && this.threads().length > 1);
+  readonly headTitle = computed(() => this.onThread() ? threadTitle(this.thread(), this.specialistName()) : null);
+  readonly editingTitle = signal(false);
+  titleDraft = '';
+  readonly creating = signal(false);
+  readonly relative = (iso: string) => relativeTime(iso, this.now());
+  readonly titleOf = (t: CaseThread) => threadTitle(t, this.specialistName());
+  private threadsCase: string | null = null;
+  private threadsTimer?: ReturnType<typeof setTimeout>;
+  private ws = inject(WsService);
+
   private store = inject(CaseChatStore);
   private api = inject(CaseChatService);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private host = inject(ElementRef<HTMLElement>);
   readonly photos = inject(UserPhotoService);
-  readonly specialistName = computed(() => specialistNameOf(this.cardType()));
+  // Na Mesa a principal é o Especialista de gestão (o mesmo nome do cabeçalho).
+  readonly specialistName = computed(() => this.epic() ? 'Especialista de gestão' : specialistNameOf(this.cardType()));
   private composerSvc = inject(CaseComposerService);
   /** 0090: `/` comandos e ferramentas, `#` itens de trabalho (o mesmo do modal). */
   readonly composer = new CaseComposer(this.composerSvc, () => this.card(), () => this.cardType());
@@ -102,14 +137,14 @@ export class CaseCompactComponent implements OnDestroy {
   readonly openSteps = signal<Set<string>>(new Set());
 
   readonly room = computed<CaseRoom | null>(() => {
-    const c = this.card();
+    const c = this.conv();
     return c ? this.store.room(c) : null;
   });
   readonly chat = computed(() => this.room()?.chat() ?? null);
   readonly loading = computed(() => this.room()?.loading() ?? false);
   readonly loadError = computed(() => this.room()?.loadError() ?? false);
   readonly status = computed(() => {
-    const c = this.card();
+    const c = this.conv();
     return c ? this.store.status(c)() : null;
   });
   /** As do servidor e, no fim, as que estão saindo deste navegador (⏱). */
@@ -162,8 +197,13 @@ export class CaseCompactComponent implements OnDestroy {
   set draft(v: string) { const r = this.room(); if (r) r.draft.text = v; }
 
   constructor() {
+    // 0116: caso com conversas a mais — volta na conversa que estava aberta, carrega a lista e escuta o grupo do caso.
     effect(() => {
-      const c = this.card();
+      const c = this.multi() ? this.card() : null;
+      untracked(() => this.followCase(c));
+    });
+    effect(() => {
+      const c = this.conv();
       if (c === this.watching) return;
       if (this.watching) this.store.unwatch(this.watching);
       this.watching = c;
@@ -187,15 +227,166 @@ export class CaseCompactComponent implements OnDestroy {
   ngOnDestroy(): void {
     if (this.voice.recording()) this.voice.cancel();
     if (this.watching) this.store.unwatch(this.watching);
+    this.followCase(null);
+    this.ws.off(CASE_CHAT_EVENT, this.onThreadsRealtime);
+    clearTimeout(this.threadsTimer);
     clearInterval(this.clock);
     clearTimeout(this.launchTimer);
     this.sticky.detach();
   }
 
+  // ── Conversas (0116) ────────────────────────────────────────────────────────────────────────────
+
+  private listeningThreads = false;
+
+  /** Troca o caso acompanhado: sai do grupo anterior, entra no novo, lembra a conversa aberta e carrega a lista. */
+  private followCase(caseKey: string | null): void {
+    if (caseKey === this.threadsCase) return;
+    if (this.threadsCase) this.ws.removeFromGroup(executionPlanGroup(this.threadsCase));
+    this.threadsCase = caseKey;
+    this.threads.set([]);
+    this.listing.set(false);
+    this.editingTitle.set(false);
+    this.openKey.set(caseKey ? recallThread(caseKey) : null);
+    if (!caseKey) return;
+    this.ws.startConnection();
+    this.ws.addToGroup(executionPlanGroup(caseKey));
+    if (!this.listeningThreads) {
+      this.listeningThreads = true;
+      this.ws.on(CASE_CHAT_EVENT, this.onThreadsRealtime);
+    }
+    this.loadThreads();
+  }
+
+  /** `threads` no grupo do caso → relê a lista; `threadDeleted` da conversa aberta → volta para a lista. */
+  private onThreadsRealtime = (p: CaseChatRealtimePayload): void => {
+    const card = p?.cardNumber != null ? `${p.cardNumber}` : null;
+    const caseKey = this.threadsCase;
+    if (!card || !caseKey) return;
+    if (p.action === 'threads' && card === caseKey) {
+      clearTimeout(this.threadsTimer);
+      this.threadsTimer = setTimeout(() => this.loadThreads(), 300);
+      return;
+    }
+    if (p.action === 'threadDeleted' && card === this.conv() && card !== caseKey) {
+      this.threads.update((list) => list.filter((t) => t.key !== card));
+      this.afterThreadGone(caseKey);
+    }
+  };
+
+  loadThreads(): void {
+    const caseKey = this.threadsCase;
+    if (!caseKey) return;
+    this.api.threads(caseKey).subscribe({
+      next: (list) => {
+        if (caseKey !== this.threadsCase) return;
+        const sorted = sortThreads(list ?? []);
+        this.threads.set(sorted);
+        // A conversa lembrada (ou aberta) não existe mais: volta para a principal.
+        const k = this.openKey();
+        if (k && !sorted.some((t) => t.key === k)) this.open(null);
+      },
+      error: () => { /* a lista é complemento: a conversa aberta continua funcionando */ }
+    });
+  }
+
+  /** Abre a conversa (null = a principal) e fecha a lista. */
+  open(key: string | null): void {
+    const caseKey = this.card();
+    const target = caseKey && key && key !== caseKey && isThreadOf(key, caseKey) ? key : null;
+    this.openKey.set(target);
+    if (caseKey) rememberThread(caseKey, target);
+    this.listing.set(false);
+    this.editingTitle.set(false);
+  }
+
+  showList(): void {
+    this.editingTitle.set(false);
+    this.listing.set(true);
+    this.loadThreads();
+  }
+
+  newThread(): void {
+    const caseKey = this.card();
+    if (!caseKey || this.creating()) return;
+    this.creating.set(true);
+    this.api.newThread(caseKey).subscribe({
+      next: (t) => {
+        this.creating.set(false);
+        this.threads.update((list) => sortThreads([...list.filter((x) => x.key !== t.key), t]));
+        this.open(t.key);
+        afterNextRender(() => this.boxRef?.nativeElement.focus(), { injector: this.injector });
+      },
+      error: (e) => {
+        this.creating.set(false);
+        this.snack.open(planApiError(e, 'Não foi possível abrir uma conversa nova.'), 'Fechar', { duration: 8000 });
+      }
+    });
+  }
+
+  startEditTitle(): void {
+    const t = this.thread();
+    if (!t || t.main) return;
+    this.titleDraft = t.title ?? DEFAULT_THREAD_TITLE;
+    this.editingTitle.set(true);
+    afterNextRender(() => {
+      const input = this.host.nativeElement.querySelector('.ck__title-input') as HTMLInputElement | null;
+      input?.focus();
+      input?.select();
+    }, { injector: this.injector });
+  }
+
+  cancelTitle(): void {
+    this.editingTitle.set(false);
+  }
+
+  saveTitle(): void {
+    if (!this.editingTitle()) return;
+    this.editingTitle.set(false);
+    const t = this.thread();
+    const title = cleanTitle(this.titleDraft);
+    if (!t || t.main || !title || title === t.title) return;
+    const before = t;
+    this.threads.update((list) => list.map((x) => x.key === t.key ? { ...x, title, titleSource: 'person' } : x));
+    this.api.renameThread(t.key, title).subscribe({
+      error: (e) => {
+        this.threads.update((list) => list.map((x) => x.key === before.key ? before : x));
+        this.snack.open(planApiError(e, 'Não foi possível mudar o título.'), 'Fechar', { duration: 8000 });
+      }
+    });
+  }
+
+  titleKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter') { event.preventDefault(); this.saveTitle(); }
+    else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.cancelTitle(); }
+  }
+
+  async deleteThread(t: CaseThread, event?: Event): Promise<void> {
+    event?.stopPropagation();
+    if (t.main) return;
+    const name = threadTitle(t, this.specialistName());
+    if (!(await this.composerSvc.confirmDeleteThread(name))) return;
+    const caseKey = this.card();
+    this.api.deleteThread(t.key).subscribe({
+      next: () => {
+        this.threads.update((list) => list.filter((x) => x.key !== t.key));
+        if (caseKey && this.conv() === t.key) this.afterThreadGone(caseKey);
+        this.snack.open(`Conversa "${name}" excluída.`, 'Ok', { duration: 4000 });
+      },
+      error: (e) => this.snack.open(planApiError(e, 'Não foi possível excluir a conversa.'), 'Fechar', { duration: 8000 })
+    });
+  }
+
+  /** A conversa aberta sumiu: com outras a mais, mostra a lista; sem, volta para a principal. */
+  private afterThreadGone(caseKey: string): void {
+    this.open(null);
+    if (this.threads().filter((t) => t.key !== caseKey).length > 0) this.listing.set(true);
+  }
+
   // ── Abrir / enviar ──────────────────────────────────────────────────────────────────────────────
 
   expand(tool?: string): void {
-    const c = this.card();
+    const c = this.conv();
     if (!c) return;
     openCaseChat(this.dialog, c, this.host.nativeElement.querySelector('.ck'), this.cardType(), tool)
       .afterClosed().subscribe((r) => { if (r?.openItem) this.itemOpened.emit(r.openItem); });
@@ -212,7 +403,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   send(text?: string): void {
-    const c = this.card();
+    const c = this.conv();
     if (!c) return;
     // 0090: comando digitado (`/clear`, `/cancelar-item-de-trabalho #n`, `/ferramenta`) não vai como mensagem.
     if (text === undefined && !this.pending().length && this.runCommand(c)) return;
@@ -230,17 +421,17 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   retry(m: CaseViewMessage): void {
-    const c = this.card();
+    const c = this.conv();
     if (c) this.store.retry(c, m.key);
   }
 
   discard(m: CaseViewMessage): void {
-    const c = this.card();
+    const c = this.conv();
     if (c) this.store.discard(c, m.key);
   }
 
   delivery(m: CaseViewMessage): CaseDelivery {
-    const c = this.card();
+    const c = this.conv();
     return c ? this.store.delivery(c, m) : 'sent';
   }
 
@@ -248,7 +439,7 @@ export class CaseCompactComponent implements OnDestroy {
     switch (this.delivery(m)) {
       case 'sending': return 'Enviando…';
       case 'failed': return 'Não foi enviada';
-      case 'read': return 'Lida por ' + this.store.readBy(this.card() ?? '', m).join(', ');
+      case 'read': return 'Lida por ' + this.store.readBy(this.conv() ?? '', m).join(', ');
       default: return 'Recebida — ainda não lida';
     }
   }
@@ -305,7 +496,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   onInput(): void {
-    const c = this.card();
+    const c = this.conv();
     this.onCaret();
     const box = this.boxRef?.nativeElement;
     const before = box ? this.draft.slice(0, box.selectionStart ?? this.draft.length) : this.draft;
@@ -342,7 +533,7 @@ export class CaseCompactComponent implements OnDestroy {
 
   /** "Chamar": o especialista lê as mensagens que ainda não respondeu (sem repetir a mensagem). */
   callSpecialist(): void {
-    const c = this.card();
+    const c = this.conv();
     if (!c || this.calling()) return;
     this.calling.set(true);
     this.api.ask(c).subscribe({
@@ -373,7 +564,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   sendVoice(): void {
-    const c = this.card();
+    const c = this.conv();
     const r = this.voiceReview();
     if (!c || !r || this.sendingVoice()) return;
     this.sendingVoice.set(true);
@@ -444,7 +635,8 @@ export class CaseCompactComponent implements OnDestroy {
           this.snack.open('Diga qual item: /cancelar-item-de-trabalho #123 (digite # para escolher).', 'Ok', { duration: 5000 });
           return true;
         }
-        void this.composerSvc.cancelItem(card, cmd.number, cmd.reason).then((ok) => { if (ok) this.draft = ''; });
+        // 0116: o item é do caso; o aviso vai para a conversa aberta.
+        void this.composerSvc.cancelItem(this.card() ?? card, cmd.number, cmd.reason, this.conv() ?? card).then((ok) => { if (ok) this.draft = ''; });
         return true;
       case 'unknown':
         this.snack.open(`Não existe o comando /${cmd.name} — digite / no começo da mensagem para ver os comandos e as ferramentas.`, 'Ok', { duration: 6000 });
@@ -453,7 +645,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   private async clearConversation(): Promise<void> {
-    const c = this.card();
+    const c = this.conv();
     if (!c || !(await this.composerSvc.clear(c))) return;
     this.draft = '';
     this.clearReply();
@@ -503,12 +695,12 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   private addFiles(files: File[], pasted = false): void {
-    const c = this.card();
+    const c = this.conv();
     if (c) this.store.addFiles(c, files, pasted, MAX_FILES, MAX_FILE_BYTES, (m) => this.snack.open(m, 'Ok', { duration: 5000 }));
   }
 
   removePending(p: PendingFile): void {
-    const c = this.card();
+    const c = this.conv();
     if (c) this.store.removePending(c, p);
   }
 
@@ -523,7 +715,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   openProposal(p: CaseProposal): void {
-    const c = this.card();
+    const c = this.conv();
     const chat = this.chat();
     if (!c || !chat) return;
     const data: CaseProposalDialogData = { card: c, proposal: p, canDecide: chat.canDecide, hasPlan: chat.hasPlan };
@@ -536,7 +728,7 @@ export class CaseCompactComponent implements OnDestroy {
 
   /** 0107: a pessoa clicou na escolha do especialista — vira mensagem dela e chama o especialista. */
   answerChoice(m: CaseMessage, pick: CaseChoicePick): void {
-    const c = this.card();
+    const c = this.conv();
     if (!c || this.choosing()) return;
     this.choosing.set(m.id);
     this.api.answerChoice(c, m.id, pick).subscribe({
@@ -550,7 +742,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   decideAction(a: CaseAction, confirm: boolean): void {
-    const c = this.card();
+    const c = this.conv();
     if (!c) return;
     this.api.decideAction(c, a.id, confirm).subscribe({
       next: () => this.store.reload(c, 0),
@@ -559,13 +751,13 @@ export class CaseCompactComponent implements OnDestroy {
   }
 
   blob(f: CaseFile): string | null {
-    const c = this.card();
+    const c = this.conv();
     return c ? this.store.blob(c, f) : null;
   }
 
   /** Imagem ou arquivo da conversa no visualizador (← → entre os arquivos). */
   openFile(f: CaseFile): void {
-    const c = this.card();
+    const c = this.conv();
     if (c) openCaseFile(this.dialog, this.api, c, this.chat()?.files ?? [], f);
   }
 
@@ -620,7 +812,7 @@ export class CaseCompactComponent implements OnDestroy {
 
   /** Viu o fim da conversa na tela (painel visível, não numa aba escondida do celular) → nada de "novas". */
   private markSeen(): void {
-    const c = this.card();
+    const c = this.conv();
     const last = this.chat()?.messages.at(-1)?.number ?? 0;
     const visible = !!(this.host.nativeElement as HTMLElement).offsetParent && document.visibilityState === 'visible';
     if (c && last && visible) this.store.markSeen(c, last);
