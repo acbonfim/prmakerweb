@@ -22,6 +22,26 @@ export function isInitialAnalysisItem(item: Pick<WorkItem, 'origin' | 'planPhase
   return item.planPhase === 'analysis' || item.origin === 'analysis';
 }
 
+/** 0117: tipos de item que fazem a solução (a mesma regra do back, `CardHandlingRules`). */
+const HANDLING_TYPES: ReadonlySet<string> = new Set(['fix', 'implementation', 'adjustment', 'data', 'ticket', 'pull-request', 'closing', 'bug', 'user-story']);
+const DISCARDED: ReadonlySet<string> = new Set(['failed', 'cancelled', 'reverting', 'reverted']);
+
+/**
+ * 0117 (card 79155): item que trata o card fora de um plano — correção, implementação, ajuste, dados, chamado, PR ou
+ * fechamento, não descartado. Investigação, texto, revisão, validação e reprodução não contam; espelho de plano é do plano.
+ */
+export function isHandlingItem(item: Pick<WorkItem, 'type' | 'status' | 'planId'> | null | undefined): boolean {
+  return !!item && !item.planId && HANDLING_TYPES.has(item.type) && !DISCARDED.has(item.status);
+}
+
+/**
+ * 0117: o card já está em tratamento pelos itens (a pessoa trouxe a análise pronta ou seguiu um caminho atípico) — a
+ * análise do botão não é mais o começo: o botão "Analisar bug" e o aviso de "ainda não analisado" somem.
+ */
+export function cardHandledByItems(items: readonly Pick<WorkItem, 'type' | 'status' | 'planId'>[]): boolean {
+  return items.some((i) => isHandlingItem(i));
+}
+
 /** O que a análise faz, em uma frase (bug × User Story). A descrição do item, quando houver, vale por cima. */
 export function analysisBrief(us: boolean): string {
   return us

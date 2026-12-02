@@ -43,7 +43,7 @@ import { workDialogConfig } from '../../../components/work-items/work-dialog-con
 import { WorkItemActionsService } from '../../../components/work-items/work-item-actions.service';
 import { ClaudeItems, WorkItem, WorkItemStatus, formatWorkNumber, itemLook, waitingForResolve, waitsForPerson } from '../../../components/work-items/work-item.model';
 import { listenAws, listenWorkItems } from '../../../components/work-items/work-items-live';
-import { isInitialAnalysisItem } from '../../../components/work-items/analysis-overview';
+import { cardHandledByItems, isInitialAnalysisItem } from '../../../components/work-items/analysis-overview';
 import { AwsDeployPanelComponent } from '../../../components/aws-deploy/aws-deploy-panel.component';
 import { snapshotAlert } from '../../../components/aws-deploy/aws-deploy.model';
 import { AwsDeployService } from '../../../services/aws-deploy.service';
@@ -351,10 +351,14 @@ export class WorkbenchComponent implements OnInit, OnDestroy {
    * "Analisar bug" / "Analisar US" só aparece enquanto o card não tem análise inicial: some quando já há o item que
    * espelha o plano de análise (em andamento ou concluído) e também enquanto os itens do card não foram lidos (sem
    * piscar o botão). Item do tipo análise criado à mão ou pelo Especialista (investigação avulsa) não conta (card 79047).
+   * 0117 (card 79155): card já em tratamento pelos itens (análise feita fora, paliativo + correção) também não oferece.
    */
   readonly canRequestAnalysis = computed(() =>
     this.planItemsCard() === this.card()
-    && !this.planItems().some((i) => isInitialAnalysisItem(i) && !DISCARDED_ANALYSIS.has(i.status)));
+    && !this.planItems().some((i) => isInitialAnalysisItem(i) && !DISCARDED_ANALYSIS.has(i.status))
+    && !this.handledByItems());
+  /** 0117: o card segue pelos itens de trabalho, sem plano (sugestões, situação e fechamento acompanham os itens). */
+  readonly handledByItems = computed(() => this.planItemsCard() === this.card() && cardHandledByItems(this.planItems()));
 
   /** PRs do card (contados pelo `app-workbench-prs`). */
   readonly prCount = signal<number | null>(null);

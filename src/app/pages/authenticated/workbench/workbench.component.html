@@ -213,6 +213,12 @@
               @if (analyzing()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon [svgIcon]="typeIcon()"></mat-icon> }
               {{ cardType() === 'user-story' ? 'Analisar US' : 'Analisar bug' }}
             </button>
+          } @else if (handledByItems() && !currentPlan()) {
+            <!-- 0117 (card 79155): tratado pelos itens, sem a análise do botão — sugestões, situação e fechamento acompanham os itens -->
+            <span class="wb-handling" data-testid="wb-handling"
+                  matTooltip="Este card está sendo tratado pelos itens de trabalho, sem a análise do botão. A situação, as sugestões (estimativa, horas) e o fechamento acompanham os itens; a análise do padrão continua disponível pelo Especialista.">
+              <mat-icon>construction</mat-icon> Em tratamento pelos itens
+            </span>
           }
         }
       </span>
@@ -460,7 +466,7 @@
 
         <!-- Telas menores: sem a faixa de arquivos (o "Arquivos e textos" do cabeçalho tem tudo, inclusive o plano completo) e
              sem o botão do especialista (ele já está na lateral). O ⓘ e o "Cancelar e desfazer" moram no cabeçalho do plano. -->
-        <app-execution-plan class="wb-plan" [cardNumber]="card()" [planId]="selectedPlanId()" [hideVersions]="true"
+        <app-execution-plan class="wb-plan" [cardNumber]="card()" [planId]="selectedPlanId()" [hideVersions]="true" [handledByItems]="handledByItems()"
                             [compactActions]="true" [showSpecialist]="false" [showExpand]="false" [wide]="execExpanded()"
                             [itemNumber]="sel?.number ?? null" (headline)="onHeadline($event)">
           @if (execAboutHidden()) {

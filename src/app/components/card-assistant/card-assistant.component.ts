@@ -18,6 +18,7 @@ const KIND_ICON: Record<string, string> = {
   'initial-estimate': 'timer',
   'log-hours': 'more_time',
   'situation-auto-post': 'campaign',
+  closing: 'task_alt',
 };
 
 /**

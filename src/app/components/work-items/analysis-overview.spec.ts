@@ -1,4 +1,4 @@
-import { analysisDeliverables, isAnalysisItem, isInitialAnalysisItem, pickAnalysisFile } from './analysis-overview';
+import { analysisDeliverables, cardHandledByItems, isAnalysisItem, isHandlingItem, isInitialAnalysisItem, pickAnalysisFile } from './analysis-overview';
 import { WorkItemFile } from './work-item-files';
 
 const file = (name: string, kind = 'analysis', at = '2026-11-11T14:00:00Z', source: WorkItemFile['source'] = 'plan'): WorkItemFile =>
@@ -41,5 +41,19 @@ describe('analysis-overview (card 78262)', () => {
     expect(isInitialAnalysisItem({ origin: 'user', planPhase: null })).toBeFalse();
     expect(isInitialAnalysisItem({ origin: 'correction', planPhase: 'correction' })).toBeFalse();
     expect(isInitialAnalysisItem(null)).toBeFalse();
+  });
+
+  it('card tratado pelos itens não oferece a análise do botão (card 79155)', () => {
+    const fix = { type: 'fix', status: 'completed', planId: null } as const;
+    const data = { type: 'data', status: 'waiting', planId: null } as const;
+    expect(isHandlingItem(fix)).toBeTrue();
+    expect(isHandlingItem(data)).toBeTrue();
+    expect(isHandlingItem({ type: 'fix', status: 'cancelled', planId: null })).toBeFalse();      // descartado
+    expect(isHandlingItem({ type: 'fix', status: 'completed', planId: 'p1' })).toBeFalse();      // espelho do plano
+    expect(isHandlingItem({ type: 'analysis', status: 'completed', planId: null })).toBeFalse(); // investigação (79047)
+    expect(isHandlingItem({ type: 'text', status: 'completed', planId: null })).toBeFalse();     // resumo do pedido
+    expect(cardHandledByItems([fix, data])).toBeTrue();
+    expect(cardHandledByItems([{ type: 'analysis', status: 'running', planId: null }])).toBeFalse();
+    expect(cardHandledByItems([])).toBeFalse();
   });
 });

@@ -410,7 +410,11 @@
       } @else if (!plan()) {
         <div class="plan__state">
           <mat-icon>smart_toy</mat-icon>
-          @if (hasWorkers()) {
+          @if (handledByItems()) {
+            <span data-testid="plan-handled-by-items">Este card está sendo tratado pelos <b>itens de trabalho</b>, sem a análise do botão.<br />
+              Execute e acompanhe cada item na aba <b>Itens</b> — a situação, as sugestões e o fechamento do card acompanham os itens.
+              Ao escolher um item com execução, os passos aparecem aqui, ao vivo.</span>
+          } @else if (hasWorkers()) {
             @if (hideVersions()) {
               <span>Nada em execução neste card ainda.<br />
                 Esta tela só <b>acompanha</b> o que o Claude faz num item de trabalho — passos, perguntas e respostas, ao vivo.
