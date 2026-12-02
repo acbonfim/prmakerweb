@@ -269,6 +269,8 @@ export class ExecutionPlanComponent implements OnDestroy {
   }
   /** Esconde o botão/histórico de versões e o "v1/v2" dos textos (na Bancada a versão é o item de trabalho). */
   readonly hideVersions = input(false);
+  /** 0117: card tratado pelos itens, sem plano — o vazio da aba explica e não oferece a análise do botão. */
+  readonly handledByItems = input(false);
   /** Número do item de trabalho do plano em tela — nos textos no lugar do "v1" ("a correção #25"). */
   readonly itemNumber = input<number | null>(null);
   /**

@@ -137,6 +137,21 @@
   .mat-icon { width: 16px; height: 16px; font-size: 16px; }
   mat-spinner { display: inline-block; margin-right: 6px; }
 }
+// 0117: card tratado pelos itens (no lugar do "Analisar bug")
+.wb-handling {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--mat-sys-on-surface) 80%, transparent);
+  background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
+
+  .mat-icon { width: 16px; height: 16px; font-size: 16px; }
+}
 .wb-act__count {
   margin-left: 6px;
   min-width: 18px;

@@ -7,7 +7,7 @@ import { DevOpsActionResult, DevOpsActionsService, apiErrorMessage } from './dev
 import { WsService } from './ws.service';
 
 /** Tipos de sugestão do assistente (0078). */
-export type CardSuggestionKind = 'initial-estimate' | 'log-hours' | 'situation-auto-post' | string;
+export type CardSuggestionKind = 'initial-estimate' | 'log-hours' | 'situation-auto-post' | 'closing' | string;
 export type CardSuggestionStatus = 'open' | 'done' | 'dismissed' | 'failed' | string;
 
 export interface CardSuggestionAction {
@@ -19,6 +19,7 @@ export interface CardSuggestionAction {
 /** `GET ExecutionPlan/card/{card}/suggestions` (0078) — o PRMake "conversa" com quem trata o card. */
 export interface CardSuggestion {
   id: string;
+  /** 0117: vazio = card tratado pelos itens (sem plano). */
   planId: string;
   kind: CardSuggestionKind;
   title: string;
