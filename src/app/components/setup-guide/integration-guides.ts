@@ -174,6 +174,27 @@ function teamsGuide(i: UserIntegration): IntegrationGuide {
   };
 }
 
+/** 0118: token pessoal do Sentry (só leitura) — a organização vem fixa do administrador. */
+function sentryGuide(i: UserIntegration): IntegrationGuide {
+  const org = fieldValue(i, 'Organization');
+  return {
+    plugin: i.description,
+    title: 'Sentry — token pessoal',
+    icon: 'bug_report',
+    why: 'A análise de bug e o especialista leem no Sentry os erros dos módulos revamp (APIs e apps): desde quando acontece, em quais ' +
+      'clientes e ambientes e em que ponto do código. O PRMake <b>só lê</b> — nada é gravado no Sentry.',
+    steps: [
+      `Entre no Sentry${org ? ` (organização <b>${esc(org)}</b>)` : ''} com a sua conta. Sem acesso? Peça a um administrador do Sentry.`,
+      'Clique no seu avatar → <b>User Settings</b> → <b>Personal Tokens</b> → <b>Create New Token</b>.',
+      'Marque só leitura: <b>Organization: Read</b>, <b>Project: Read</b> e <b>Issue &amp; Event: Read</b> (escopos <code>org:read</code>, ' +
+        '<code>project:read</code>, <code>event:read</code>).',
+      'Copie o token (começa com <code>sntryu_</code>), cole em <b>Token do Sentry</b> e <b>Salvar</b>.'
+    ],
+    links: [{ label: 'Sentry — Personal Tokens', url: 'https://sentry.io/settings/account/api/auth-tokens/' }],
+    note: 'O token fica cifrado no PRMake e vale só para as suas consultas. Expirou ou foi revogado: gere outro e salve aqui.'
+  };
+}
+
 function genericGuide(i: UserIntegration): IntegrationGuide {
   return {
     plugin: i.description,
@@ -194,6 +215,7 @@ export function guideFor(integration: UserIntegration, list: UserIntegration[] =
     case 'Claude Plugin': return claudeGuide(integration);
     case 'Gemini Plugin': return geminiGuide(integration);
     case 'Teams Configurations': return teamsGuide(integration);
+    case 'Sentry Configurations': return sentryGuide(integration);
     default: return genericGuide(integration);
   }
 }

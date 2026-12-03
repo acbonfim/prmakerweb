@@ -12,6 +12,8 @@ import { isAiIntegration } from './setup-profile.logic';
 export const AZURE_PLUGIN = 'AzureDevOps Configurations';
 export const GITHUB_PLUGIN_NAME = 'Github Configurations';
 export const TEAMS_PLUGIN = 'Teams Configurations';
+/** 0118: leitura dos erros dos módulos revamp no Sentry (opcional, token pessoal). */
+export const SENTRY_PLUGIN = 'Sentry Configurations';
 export const AI_CONFIGURATIONS = 'AI Configurations';
 
 /** O que o doctor precisa confirmar para o executor contar como pronto (o resto vira aviso, não bloqueia começar). */
@@ -20,7 +22,8 @@ export const ESSENTIAL_CHECKS = ['Claude Code', 'Login do Claude Code', 'Skills 
 /** Integração obrigatória para começar: o Azure DevOps — e alguma desconhecida que o admin marcou como obrigatória. */
 export function isRequiredToStart(i: Pick<UserIntegration, 'description' | 'optional'>): boolean {
   if (i.description === AZURE_PLUGIN) return true;
-  if (i.description === GITHUB_PLUGIN_NAME || i.description === TEAMS_PLUGIN || isAiIntegration(i.description)) return false;
+  if (i.description === GITHUB_PLUGIN_NAME || i.description === TEAMS_PLUGIN || i.description === SENTRY_PLUGIN ||
+      isAiIntegration(i.description)) return false;
   return !i.optional;
 }
 
@@ -29,7 +32,7 @@ export function essentialErrors(doctor: readonly ExecutionDoctorCheck[] | null |
   return (doctor ?? []).filter((c) => !c.ok && c.severity !== 'warning' && ESSENTIAL_CHECKS.includes(c.name));
 }
 
-export type LaterKey = 'github' | 'ai' | 'teams' | 'accesses';
+export type LaterKey = 'github' | 'ai' | 'teams' | 'sentry' | 'accesses';
 
 export interface LaterItem {
   key: LaterKey;
@@ -79,6 +82,15 @@ export function laterItems(list: readonly UserIntegration[], management: boolean
       key: 'teams', title: 'Teams', icon: 'groups', plugin: teams.description, done: teams.configured,
       why: 'Para o botão <b>Pedir aprovação</b> do PR no grupo do Teams. Na primeira vez que você clicar, a tela abre o passo a passo.',
       detail: teams.configured ? 'Configurado' : 'Quando for pedir a primeira aprovação'
+    });
+  }
+  const sentry = find(SENTRY_PLUGIN);
+  if (sentry) {
+    items.push({
+      key: 'sentry', title: 'Sentry', icon: 'bug_report', plugin: sentry.description, done: sentry.configured,
+      why: 'Para a análise e o especialista lerem os <b>erros dos módulos revamp</b> no Sentry (desde quando, quais clientes, onde no ' +
+        'código) — só leitura, com o <b>seu token</b>. Sem ele, a análise segue pelas outras fontes.',
+      detail: sentry.configured ? 'Configurado' : 'Quando quiser que a análise consulte o Sentry'
     });
   }
   if (!management) {
