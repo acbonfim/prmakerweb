@@ -511,7 +511,8 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
   /** 0111: "Configurar agora" de um item "quando precisar" — o mesmo passo a passo que a tela abre na hora do uso. */
   async configureLater(key: string, plugin: string): Promise<void> {
     const reasons: Record<string, string> = {
-      github: 'abrir e acompanhar os PRs no GitHub', teams: 'pedir a aprovação no Teams', ai: 'usar a IA da tela com uma chave sua'
+      github: 'abrir e acompanhar os PRs no GitHub', teams: 'pedir a aprovação no Teams', ai: 'usar a IA da tela com uma chave sua',
+      sentry: 'a análise e o especialista lerem os erros no Sentry'
     };
     const plugins = key === 'ai'
       ? this.setup.visibleIntegrations().filter((i) => isAiIntegration(i.description)).map((i) => i.description)

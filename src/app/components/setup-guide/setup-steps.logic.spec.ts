@@ -52,6 +52,17 @@ describe('setup-steps.logic (0111 — primeiros passos só com o necessário)', 
     expect(items[0].detail).toContain('@alex');
   });
 
+  it('Sentry (0118) é opcional, fica em "quando precisar" e aparece também para a Gestão', () => {
+    const sentry = integ('Sentry Configurations', { optional: true });
+    expect(isRequiredToStart({ description: 'Sentry Configurations', optional: false })).toBeFalse();
+    const dev = laterItems([sentry], false, runner(), []);
+    expect(dev.map((i) => i.key)).toEqual(['ai', 'sentry', 'accesses']);
+    expect(dev[1].done).toBeFalse();
+    expect(dev[1].plugin).toBe('Sentry Configurations');
+    const desk = laterItems([integ('Sentry Configurations', { configured: true })], true, runner(), []);
+    expect(desk.map((i) => [i.key, i.done])).toEqual([['ai', false], ['sentry', true]]);
+  });
+
   it('Gestão vê só a IA; GitHub/Teams não cadastrados não aparecem', () => {
     expect(laterItems([integ('Github Configurations')], true, runner(), []).map((i) => i.key)).toEqual(['ai']);
     expect(laterItems([], false, runner(), []).map((i) => i.key)).toEqual(['ai', 'accesses']);
