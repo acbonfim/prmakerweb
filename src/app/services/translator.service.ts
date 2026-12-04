@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AUTO, TranslateResult } from '../components/translator/translator.logic';
+import { TranslationUsage } from '../components/translator/translator-usage.logic';
 
 const CACHE_SIZE = 50;
 
@@ -31,5 +32,10 @@ export class TranslatorService {
       if (this.cache.size >= CACHE_SIZE) this.cache.delete(this.cache.keys().next().value!);
       this.cache.set(key, r);
     }));
+  }
+
+  /** 0120: gasto do mês e limite (Configurações → Tradutor; só administrador). */
+  usage(): Observable<TranslationUsage> {
+    return this.http.get<TranslationUsage>(`${this.url}/usage`);
   }
 }

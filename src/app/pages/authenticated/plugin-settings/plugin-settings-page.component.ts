@@ -18,6 +18,8 @@ import { ConflictChoice, ConflictItem, SettingsConflictDialogComponent } from '.
 import { PluginComponent } from '../plugin/plugin.component';
 import { GlobalService } from '../../../services/global.service';
 import { TabsService } from '../../../services/tabs.service';
+import { TranslatorUsageComponent } from '../../../components/translator/translator-usage.component';
+import { FREE_CHARACTERS, LIMIT_KEY as TRANSLATOR_LIMIT_KEY, parseLimit } from '../../../components/translator/translator-usage.logic';
 
 /** Abaixo disso a navegação lateral vira um seletor no topo. */
 const COMPACT_QUERY = '(max-width: 1023px)';
@@ -31,7 +33,7 @@ const COMPACT_QUERY = '(max-width: 1023px)';
   selector: 'app-plugin-settings-page',
   standalone: true,
   imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatSelectModule, MatSlideToggleModule,
-    MatTooltipModule, SettingFieldComponent, PluginComponent],
+    MatTooltipModule, SettingFieldComponent, PluginComponent, TranslatorUsageComponent],
   providers: [PluginSettingsStore],
   templateUrl: './plugin-settings-page.component.html',
   styleUrls: ['./plugin-settings-page.component.css'],
@@ -57,6 +59,12 @@ export class PluginSettingsPageComponent {
   readonly searching = computed(() => !!this.store.search().trim());
   readonly section = computed(() => this.store.current());
   readonly missingPlugins = computed(() => this.store.catalog()?.missingPlugins ?? []);
+  /** 0120: limite do tradutor que está no campo (mesmo antes de salvar), para o quadro do gasto do mês. */
+  readonly translatorLimit = computed(() => {
+    const f = [...this.store.fieldById().values()].find(x => x.key === TRANSLATOR_LIMIT_KEY);
+    if (!f) return FREE_CHARACTERS;
+    return parseLimit(this.store.valueOf(f)) ?? parseLimit(f.default) ?? FREE_CHARACTERS;
+  });
 
   constructor() {
     const destroyRef = inject(DestroyRef);
