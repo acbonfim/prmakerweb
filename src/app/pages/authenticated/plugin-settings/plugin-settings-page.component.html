@@ -125,6 +125,10 @@
             }
           }
 
+          @if (s.key === 'tradutor' && !store.demo()) {
+            <app-translator-usage [limit]="translatorLimit()" />
+          }
+
           @for (g of s.groups; track g.key) {
             @if (groupVisible(g)) {
               @let parts = groupFields(g);
