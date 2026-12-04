@@ -12,7 +12,7 @@ const SLOW_READ_MS = 3_000;
 const IGNORE = /\/(Usage|RealTime)\/|oauth\/login|RefreshToken|refresh-token/i;
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /** POSTs que só leem (listagens/buscas): contam como leitura, não como ação. */
-const READ_ONLY_POST = /user\/GetAll|PhotosByExternalIds|\/search\b|\/query\b/i;
+const READ_ONLY_POST = /user\/GetAll|PhotosByExternalIds|\/search\b|\/query\b|\/Translation$/i;
 
 /**
  * Dados de uso (0079): ações (chamadas que alteram dados), erros e leituras lentas para a API e para a auth viram

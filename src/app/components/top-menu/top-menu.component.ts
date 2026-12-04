@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, EventEmitter, HostListener, inject, Input, OnInit, Output} from '@angular/core';
+import {ChangeDetectorRef, Component, EventEmitter, HostListener, inject, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
@@ -38,6 +38,9 @@ import {BackNavigationService} from '../../services/back-navigation.service';
 import {SetupGuideService} from '../setup-guide/setup-guide.service';
 import {GitHubConnectService} from '../github-connect/github-connect.service';
 import {GITHUB_PLUGIN} from '../github-connect/github-connect.logic';
+import {CdkOverlayOrigin} from '@angular/cdk/overlay';
+import {CcPopoverComponent} from '../popover/cc-popover.component';
+import {TranslatorPanelComponent} from '../translator/translator-panel.component';
 
 interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -64,7 +67,10 @@ interface AutoCompleteCompleteEvent {
     MatFormFieldModule,
     MatDialogModule,
     UserAvatarComponent,
-    RouterModule
+    RouterModule,
+    CdkOverlayOrigin,
+    CcPopoverComponent,
+    TranslatorPanelComponent
   ],
   styleUrls: ['./top-menu.component.css']
 })
@@ -73,6 +79,10 @@ export class TopMenuComponent implements OnInit {
   @Input() isCollapsed: boolean = false;
   @Output() selectedUserEmit = new EventEmitter<void>();
   readonly back = inject(BackNavigationService);
+  @ViewChild('translatorPopover') private translatorPopover?: CcPopoverComponent;
+  @ViewChild('translator') private translatorPanel?: TranslatorPanelComponent;
+  /** 0119: tradutor aberto (o botão fica marcado e sem dica). */
+  translatorOpen = false;
 
   sidebarOpen = true;
   user: any = {};
@@ -100,6 +110,14 @@ export class TopMenuComponent implements OnInit {
       this.loadUser();
       this.cdr.detectChanges();
     }
+  }
+
+  /** 0119: abre/fecha o tradutor. Ao abrir (no clique — gesto da pessoa), procura um texto copiado para sugerir. */
+  toggleTranslator(origin: CdkOverlayOrigin): void {
+    const opening = !this.translatorOpen;
+    this.translatorOpen = opening;
+    this.translatorPopover?.toggle(origin);
+    if (opening) void this.translatorPanel?.checkClipboard();
   }
 
   ngOnInit(): void {

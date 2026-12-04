@@ -15,6 +15,18 @@
 
   <span class="topbar-spacer"></span>
 
+  <!-- 0119: ferramentas ao lado do sino — tradutor. -->
+  <button mat-icon-button class="topbar-icon-btn" [class.topbar-icon-btn--open]="translatorOpen"
+          cdkOverlayOrigin #translatorOrigin="cdkOverlayOrigin" (click)="toggleTranslator(translatorOrigin)"
+          [matTooltip]="translatorOpen ? '' : 'Traduzir texto'" aria-label="Traduzir texto" aria-haspopup="dialog"
+          [attr.aria-expanded]="translatorOpen" data-tour="translator">
+    <mat-icon>translate</mat-icon>
+  </button>
+  <cc-popover #translatorPopover maxWidth="min(480px, calc(100vw - 24px))"
+              (opened)="translator.focus()" (closed)="translatorOpen = false">
+    <app-translator-panel #translator></app-translator-panel>
+  </cc-popover>
+
   <button mat-icon-button class="topbar-icon-btn" [class.topbar-icon-btn--alert]="pending.total() > 0"
           [matMenuTriggerFor]="menuPending" (menuOpened)="pending.refresh()"
           [matTooltip]="pending.total() ? pending.total() + ' pendência(s) aguardando você' : 'Nada aguardando você'"
