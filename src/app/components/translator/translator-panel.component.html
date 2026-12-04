@@ -1,0 +1,79 @@
+<div class="tr">
+  <div class="tr-head">
+    <mat-icon class="tr-head__icon">translate</mat-icon>
+    <span>Traduzir</span>
+  </div>
+
+  <div class="tr-langs">
+    <select class="tr-select" aria-label="Idioma de origem" [value]="source()" (change)="setSource($any($event.target).value)">
+      <option [value]="AUTO" [selected]="source() === AUTO">{{ sourceAutoLabel() }}</option>
+      @for (l of languages; track l.code) {
+        <option [value]="l.code" [selected]="source() === l.code">{{ l.name }}</option>
+      }
+    </select>
+    <button mat-icon-button class="tr-swap" type="button" (click)="swap()" [disabled]="!canSwap()"
+            matTooltip="Inverter idiomas" aria-label="Inverter idiomas">
+      <mat-icon>swap_horiz</mat-icon>
+    </button>
+    <select class="tr-select" aria-label="Idioma de destino" [value]="target()" (change)="setTarget($any($event.target).value)">
+      <option [value]="AUTO" [selected]="target() === AUTO">{{ targetAutoLabel() }}</option>
+      @for (l of languages; track l.code) {
+        <option [value]="l.code" [selected]="target() === l.code">{{ l.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (clip()) {
+    <div class="tr-clip" role="status">
+      <mat-icon class="tr-clip__icon">content_paste</mat-icon>
+      <span class="tr-clip__text">Texto copiado: <q>{{ clipLabel() }}</q></span>
+      <button type="button" class="tr-clip__go" (click)="useClipboard()">Traduzir</button>
+      <button mat-icon-button type="button" class="tr-clip__close" (click)="dismissClipboard()"
+              matTooltip="Agora não" aria-label="Dispensar a sugestão">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <div class="tr-box">
+    <textarea #input class="tr-input" rows="4" [attr.maxlength]="max" placeholder="Digite ou cole o texto"
+              aria-label="Texto para traduzir" [value]="text()"
+              (input)="onInput($any($event.target).value)" (paste)="onPaste()" (keydown)="onKeydown($event)"></textarea>
+    <div class="tr-box__foot">
+      @if (canPaste() && !text()) {
+        <button type="button" class="tr-link" (click)="pasteFromClipboard()">
+          <mat-icon>content_paste</mat-icon><span>Colar</span>
+        </button>
+      }
+      @if (truncated()) {
+        <span class="tr-note">Só os primeiros {{ max }} caracteres.</span>
+      }
+      <span class="tr-count">{{ text().length }}/{{ max }}</span>
+      @if (text()) {
+        <button mat-icon-button type="button" class="tr-mini" (click)="clear()" matTooltip="Limpar" aria-label="Limpar o texto">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="tr-out" [class.tr-out--busy]="busy()" aria-live="polite">
+    @if (busy()) {
+      <span class="tr-progress" aria-hidden="true"></span>
+    }
+    @if (error()) {
+      <p class="tr-error"><mat-icon>error_outline</mat-icon><span>{{ error() }}</span></p>
+    } @else if (result() && text()) {
+      <p class="tr-result" [attr.lang]="result()!.target">{{ result()!.text }}</p>
+      <div class="tr-out__foot">
+        <span class="tr-meta">{{ languageName(result()!.source) }} → {{ languageName(result()!.target) }}</span>
+        <button mat-icon-button type="button" class="tr-mini" (click)="copyResult()"
+                [matTooltip]="copied() ? 'Copiado' : 'Copiar a tradução'" aria-label="Copiar a tradução">
+          <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
+        </button>
+      </div>
+    } @else {
+      <p class="tr-hint">A tradução aparece aqui enquanto você digita.</p>
+    }
+  </div>
+</div>

@@ -147,6 +147,8 @@
 /* ── Pendências dos planos de execução (0037) ── */
 .topbar-icon-btn { position: relative; }
 .topbar-icon-btn--alert { color: #d29922; }
+/* 0119: ferramenta aberta (tradutor). */
+.topbar-icon-btn--open { color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
 .topbar-icon-btn--alert .mat-icon { animation: topbar-ring 1.2s ease-in-out 2; }
 .topbar-badge {
   position: absolute; top: 4px; right: 2px;
