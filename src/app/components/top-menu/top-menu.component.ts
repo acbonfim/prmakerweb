@@ -41,6 +41,7 @@ import {GITHUB_PLUGIN} from '../github-connect/github-connect.logic';
 import {CdkOverlayOrigin} from '@angular/cdk/overlay';
 import {CcPopoverComponent} from '../popover/cc-popover.component';
 import {TranslatorPanelComponent} from '../translator/translator-panel.component';
+import {VpnLauncherComponent} from '../vpn/vpn-launcher.component';
 
 interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -70,7 +71,8 @@ interface AutoCompleteCompleteEvent {
     RouterModule,
     CdkOverlayOrigin,
     CcPopoverComponent,
-    TranslatorPanelComponent
+    TranslatorPanelComponent,
+    VpnLauncherComponent
   ],
   styleUrls: ['./top-menu.component.css']
 })

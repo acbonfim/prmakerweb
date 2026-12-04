@@ -27,6 +27,9 @@
     <app-translator-panel #translator></app-translator-panel>
   </cc-popover>
 
+  <!-- 0121: VPN da máquina do executor (verde conectada, vermelho desconectada) — conecta de qualquer lugar com o código. -->
+  <app-vpn-launcher></app-vpn-launcher>
+
   <button mat-icon-button class="topbar-icon-btn" [class.topbar-icon-btn--alert]="pending.total() > 0"
           [matMenuTriggerFor]="menuPending" (menuOpened)="pending.refresh()"
           [matTooltip]="pending.total() ? pending.total() + ' pendência(s) aguardando você' : 'Nada aguardando você'"
