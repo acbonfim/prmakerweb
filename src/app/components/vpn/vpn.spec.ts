@@ -6,6 +6,8 @@ import { environment } from '../../../environments/environment';
 import { WsService } from '../../services/ws.service';
 import { StorageService } from '../../services/storage.service';
 import { VpnLauncherComponent } from './vpn-launcher.component';
+import { VpnSetupComponent } from './vpn-setup.component';
+import { LocalExecutorService } from '../../services/local-executor.service';
 import {
   VpnWorker, canConnect, canDisconnect, cleanCode, headline, needsSetup, pickWorker, sinceLabel, tone,
 } from './vpn.logic';
@@ -25,7 +27,7 @@ describe('VPN (0121) — lógica', () => {
     expect(tone(W({ pending: { action: 'connect', requestedAt: '', claimed: false } }))).toBe('busy');
     expect(tone(W({ online: false }, { state: 'connected' }))).toBe('idle');
     expect(tone(W({ supported: false }))).toBe('idle');
-    expect(tone(W({}, { configured: false }))).toBe('idle');
+    expect(tone(W({}, { configured: false }))).toBe('off'); // desconectada é vermelho mesmo sem o preparo
     expect(tone(null)).toBe('idle');
   });
 
@@ -148,5 +150,89 @@ describe('VpnLauncherComponent (0121)', () => {
     http.expectOne(url).flush([W({}, { state: 'connected', via: 'openvpn-connect' })]);
     expect(f.componentInstance.tone()).toBe('on');
     f.destroy();
+  });
+});
+
+describe('VpnSetupComponent (0121) — preparar pela tela', () => {
+  let calls: { method: string; action: string; body?: unknown }[];
+  let hello: { hello: unknown; reason: string | null };
+  let job = { running: true, step: 'Instalando o programa da VPN…', ok: false } as { running: boolean; step: string; ok: boolean; error?: string };
+  const info = { workerId: 'W1', configured: false, engineInstalled: false, job: { running: false },
+    profiles: [{ id: 'a.ovpn', name: 'alex.carlos@securityaccess.solvacelabs.com', username: 'alex.carlos', needsPassword: true }] };
+
+  beforeEach(() => {
+    calls = [];
+    hello = { hello: { worker: 'MacBook do Alex', version: '1.14.1', protocol: 1, features: ['vpn'] }, reason: null };
+    job = { running: true, step: 'Instalando o programa da VPN…', ok: false };
+    TestBed.configureTestingModule({
+      imports: [VpnSetupComponent],
+      providers: [provideZonelessChangeDetection(), {
+        provide: LocalExecutorService, useValue: {
+          hello: async () => hello,
+          call: async (_p: string, method: string, action: string, body?: unknown) => {
+            calls.push({ method, action, body });
+            if (action === 'info') return info;
+            if (method === 'POST') return { started: true };
+            return job;
+          },
+        },
+      }],
+    });
+  });
+
+  function create(worker = W({ workerId: 'w1' }, { configured: false })) {
+    const f = TestBed.createComponent(VpnSetupComponent);
+    f.componentRef.setInput('worker', worker);
+    f.detectChanges();
+    return f;
+  }
+
+  it('from another device it explains where to prepare', async () => {
+    hello = { hello: null, reason: 'offline' };
+    const c = create().componentInstance;
+    await c.check();
+    expect(c.phase()).toBe('elsewhere');
+    expect(c.message()).toContain('MacBook do Alex');
+  });
+
+  it('on another executor machine it does not prepare this one', async () => {
+    const c = create(W({ workerId: 'outro' }, { configured: false })).componentInstance;
+    await c.check();
+    expect(c.phase()).toBe('elsewhere');
+    expect(calls.some((x) => x.method === 'POST')).toBeFalse();
+  });
+
+  it('on the executor machine: user from the profile, password straight to the executor, progress until done', async () => {
+    jasmine.clock().install();
+    try {
+      const f = create();
+      const c = f.componentInstance;
+      let prepared = 0;
+      c.prepared.subscribe(() => prepared++);
+      await c.check();
+      expect(c.phase()).toBe('form');
+      expect(c.username()).toBe('alex.carlos');
+      c.password.set('s3nha');
+      await c.start();
+      expect(calls.find((x) => x.method === 'POST')!.body).toEqual({ profileId: 'a.ovpn', username: 'alex.carlos', password: 's3nha' });
+      expect(c.password()).toBe('');
+      expect(c.phase()).toBe('running');
+
+      jasmine.clock().tick(1600); await Promise.resolve(); await Promise.resolve();
+      expect(c.step()).toContain('Instalando');
+      job = { running: false, step: 'Pronto', ok: true };
+      jasmine.clock().tick(1600); await Promise.resolve(); await Promise.resolve();
+      expect(c.phase()).toBe('done');
+      expect(prepared).toBe(1);
+    } finally {
+      jasmine.clock().uninstall();
+    }
+  });
+
+  it('old executor without the button waits for the update', async () => {
+    hello = { hello: { worker: 'MacBook do Alex', version: '1.14.0', protocol: 1, features: ['github'] }, reason: null };
+    const c = create().componentInstance;
+    await c.check();
+    expect(c.message()).toContain('atualizando');
   });
 });

@@ -31,6 +31,20 @@ export interface VpnWorker {
 export type VpnTone = 'on' | 'off' | 'busy' | 'idle';
 
 export const VPN_CHANGED_EVENT = 'vpnChanged';
+/** Propósito do canal local (executor desta máquina) para "Preparar esta máquina". */
+export const VPN_LOCAL_PURPOSE = 'vpn';
+
+export interface VpnLocalProfile { id: string; name: string; username?: string | null; needsPassword: boolean; }
+export interface VpnSetupJob { running: boolean; step?: string; ok?: boolean; error?: string | null; }
+export interface VpnLocalInfo {
+  workerId?: string | null;
+  configured: boolean;
+  profile?: string | null;
+  username?: string | null;
+  engineInstalled: boolean;
+  profiles: VpnLocalProfile[];
+  job?: VpnSetupJob;
+}
 export const SETUP_COMMAND = 'prmake-agent vpn setup';
 
 /** A máquina mostrada: a escolhida (se ainda existe) ou a primeira (o servidor já ordena: online, preparada, recente). */
@@ -47,7 +61,7 @@ export function tone(w: VpnWorker | null): VpnTone {
     case 'connecting':
     case 'needs_code': return 'busy';
     case 'unknown': return 'idle';
-    default: return w.vpn.configured ? 'off' : 'idle';
+    default: return 'off'; // desconectada é vermelho, preparada ou não (o painel explica o preparo)
   }
 }
 

@@ -7,18 +7,19 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Subscription } from 'rxjs';
 import { CcPopoverComponent } from '../popover/cc-popover.component';
+import { VpnSetupComponent } from './vpn-setup.component';
 import { VpnService } from '../../services/vpn.service';
 import { WsService } from '../../services/ws.service';
 import { StorageService } from '../../services/storage.service';
 import { EXECUTION_PENDING_GROUP } from '../execution-plan/execution-plan.model';
 import {
-  SETUP_COMMAND, VPN_CHANGED_EVENT, VpnWorker, canConnect, canDisconnect, cleanCode, headline, needsSetup, pickWorker,
+  VPN_CHANGED_EVENT, VpnWorker, canConnect, canDisconnect, cleanCode, headline, needsSetup, pickWorker,
   sinceLabel, tone,
 } from './vpn.logic';
 
 const CHOSEN_KEY = 'prmake.vpn.worker';
 /** Sem novidade pelo tempo real: confere de vez em quando (executor que desligou não avisa). */
-const IDLE_POLL_MS = 120_000;
+const IDLE_POLL_MS = 60_000;
 /** Pedido em andamento: confere rápido (o tempo real costuma chegar antes). */
 const BUSY_POLL_MS = 4_000;
 
@@ -30,7 +31,7 @@ const BUSY_POLL_MS = 4_000;
 @Component({
   selector: 'app-vpn-launcher',
   standalone: true,
-  imports: [CdkOverlayOrigin, CcPopoverComponent, MatIconModule, MatButtonModule, MatTooltipModule, MatProgressSpinnerModule],
+  imports: [CdkOverlayOrigin, CcPopoverComponent, VpnSetupComponent, MatIconModule, MatButtonModule, MatTooltipModule, MatProgressSpinnerModule],
   template: `
     @if (workers().length > 0) {
       <button type="button" class="vl" [class]="'vl vl--' + tone()" [class.vl--open]="open()"
@@ -72,17 +73,7 @@ const BUSY_POLL_MS = 4_000;
             <div class="vp__note"><mat-icon>update</mat-icon>
               <span>O executor desta máquina vai se atualizar sozinho em alguns minutos para cuidar da VPN.</span></div>
           } @else if (setup()) {
-            <div class="vp__setup">
-              <span>Prepare uma vez no computador <strong>{{ w.name }}</strong>: abra o terminal e rode</span>
-              <div class="vp__cmd">
-                <code>{{ setupCommand }}</code>
-                <button mat-icon-button type="button" class="vp__copy" (click)="copySetup()"
-                        [matTooltip]="copied() ? 'Copiado' : 'Copiar'" aria-label="Copiar o comando">
-                  <mat-icon>{{ copied() ? 'check' : 'content_copy' }}</mat-icon>
-                </button>
-              </div>
-              <span class="vp__hint">Ele usa o perfil do OpenVPN Connect e guarda a senha da VPN só no computador.</span>
-            </div>
+            <app-vpn-setup [worker]="w" (prepared)="load()" />
           }
 
           @if (w.online && w.vpn.message) {
@@ -116,6 +107,10 @@ const BUSY_POLL_MS = 4_000;
             </button>
           } @else if (w.vpn.state === 'connected' && w.vpn.via !== 'prmake' && w.online) {
             <div class="vp__hint">Ligada fora do PRMake: para desligar, use o próprio aplicativo da VPN.</div>
+          }
+
+          @if (w.online && w.supported && !setup() && !w.pending) {
+            <app-vpn-setup [worker]="w" [prominent]="false" (prepared)="load()" />
           }
 
           @if (error(); as e) {
@@ -176,11 +171,6 @@ const BUSY_POLL_MS = 4_000;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 78%, transparent); }
     .vp__note mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; }
     .vp__note--warn { padding: 8px 10px; border-radius: 8px; color: #d29922; background: rgba(210, 153, 34, .10); }
-    .vp__setup { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; padding: 10px;
-      border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); }
-    .vp__cmd { display: flex; align-items: center; gap: 4px; }
-    .vp__cmd code { flex: 1; font-size: 12.5px; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.25); overflow-x: auto; white-space: nowrap; }
-    .vp__copy { flex: none; }
     .vp__hint { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); line-height: 1.45; }
     .vp__busy { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .vp__form { display: flex; flex-direction: column; gap: 6px; }
@@ -208,8 +198,6 @@ export class VpnLauncherComponent implements OnInit {
   readonly code = signal('');
   readonly sending = signal(false);
   readonly error = signal<string | null>(null);
-  readonly copied = signal(false);
-  protected readonly setupCommand = SETUP_COMMAND;
 
   readonly worker = computed(() => pickWorker(this.workers(), this.chosen()));
   readonly tone = computed(() => tone(this.worker()));
@@ -231,6 +219,14 @@ export class VpnLauncherComponent implements OnInit {
     this.ws.addToGroup(EXECUTION_PENDING_GROUP);
     this.ws.on(VPN_CHANGED_EVENT, this.onChanged);
     this.resync = this.ws._resynced.subscribe(() => this.load());
+    // Voltou para a aba: o aviso ao vivo pode ter se perdido (a VPN cair troca a rede do computador).
+    const onVisible = () => { if (document.visibilityState === 'visible') this.load(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    this.destroyRef.onDestroy(() => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    });
     this.destroyRef.onDestroy(() => {
       this.ws.off(VPN_CHANGED_EVENT, this.onChanged);
       this.ws.removeFromGroup(EXECUTION_PENDING_GROUP);
@@ -268,13 +264,6 @@ export class VpnLauncherComponent implements OnInit {
     const w = this.worker();
     if (!w || this.sending()) return;
     this.send(this.api.disconnect(w.workerId));
-  }
-
-  copySetup(): void {
-    void navigator.clipboard?.writeText(SETUP_COMMAND).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 1500);
-    });
   }
 
   /** Recarrega a lista; com pedido em andamento, confere de novo em poucos segundos. */
