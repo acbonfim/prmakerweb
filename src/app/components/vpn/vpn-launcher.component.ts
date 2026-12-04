@@ -103,6 +103,7 @@ const BUSY_POLL_MS = 4_000;
               <div class="vp__row">
                 <input #codeInput id="vpn-code" class="vp__code" type="text" inputmode="numeric" autocomplete="one-time-code"
                        maxlength="9" placeholder="000000" [value]="code()" (input)="code.set($any($event.target).value)"
+                       (keydown.enter)="$event.preventDefault(); code.set($any($event.target).value); connect()"
                        aria-label="Código do autenticador" />
                 <button mat-flat-button type="submit" class="vp__go" [disabled]="!validCode() || sending()">Conectar</button>
               </div>
