@@ -1,6 +1,6 @@
 import { Marked } from 'marked';
 import {
-  badgeKind, findCitations, findReRefs, findWorkRefs, hasCitation, hasReRef, normalizeLegacyEmojis, parseAttachmentHref, parseCitation,
+  badgeKind, findCitations, findReRefs, findWorkRefRanges, findWorkRefs, workRefLabel, workRefSpans, hasCitation, hasReRef, normalizeLegacyEmojis, parseAttachmentHref, parseCitation,
   parseReHref, parseRefHref, parseWorkHref, renderMarkdown,
 } from './markdown-ext';
 
@@ -386,5 +386,15 @@ describe('markdown-ext (0090: #nn = item de trabalho)', () => {
     expect(parseWorkHref('#wi/42')).toBe(42);
     expect(parseWorkHref('#wi/0')).toBeNull();
     expect(parseWorkHref('#re/UC-1')).toBeNull();
+  });
+
+  it('workRefSpans: #n + o título logo depois vira um trecho só', () => {
+    const titles: Record<number, string> = { 1433: 'Conferir o job', 7: 'PR master' };
+    const text = 'veja #1433 Conferir o job e o #7 depois, #99 e abc#5';
+    const spans = workRefSpans(text, (n) => titles[n]);
+    expect(spans.map((s) => [text.slice(s.start, s.end), s.titled])).toEqual([['#1433 Conferir o job', true], ['#7', false], ['#99', false]]);
+    expect(workRefLabel('  a\n b  ')).toBe('a b');
+    expect(workRefLabel('y'.repeat(81))).toBe(`${'y'.repeat(79)}…`);
+    expect(findWorkRefRanges('x #12')).toEqual([{ start: 2, end: 5, number: 12 }]);
   });
 });

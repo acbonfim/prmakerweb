@@ -803,6 +803,36 @@ a.wi-ref.wi-ref[href]:focus-visible {
   background: color-mix(in srgb, #79c0ff 14%, transparent);
   text-decoration-style: solid;
 }
+/* #123 com o título do item ao lado (o número não quebra; o título quebra como texto) */
+a.wi-ref.wi-ref--titled[href] {
+  white-space: normal;
+  padding: 0 3px;
+  background: color-mix(in srgb, #79c0ff 9%, transparent);
+}
+a.wi-ref .wi-ref__title {
+  margin-left: 0.35em;
+  font-weight: 500;
+  font-variant-numeric: normal;
+}
+
+/* #123 destacado dentro do campo da mensagem (camada atrás do textarea — mesmas medidas, texto transparente) */
+.wi-mirror {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: transparent;
+  border-style: solid;
+  border-color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.wi-mirror__ref {
+  color: transparent;
+  border-radius: 4px;
+  background: color-mix(in srgb, #79c0ff 22%, transparent);
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, #79c0ff 85%, transparent);
+}
 
 /* Links de código: [texto](ref:<id>) e citações caminho:linha (o clique abre o popover — F2) */
 a.code-ref.code-ref[href],

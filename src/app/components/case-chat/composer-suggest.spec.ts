@@ -126,6 +126,21 @@ describe('composer-suggest (0090)', () => {
         .toEqual({ kind: 'insert', text: 'cancela o #12 por favor', caret: 14 });
     });
 
+    it('item com título entra como "#n Título" (uma linha, cortado se for longo)', () => {
+      const t = detectTrigger('ver #14', 7)!;
+      const s = { id: 'item:1433', kind: 'item' as const, icon: '', label: '#1433', detail: '', number: 1433, itemTitle: 'Conferir   o job\nde Lima' };
+      expect(applySuggestion('ver #14', t, s)).toEqual({ kind: 'insert', text: 'ver #1433 Conferir o job de Lima ', caret: 33 });
+      const long = applySuggestion('#1', detectTrigger('#1', 2)!, { ...s, itemTitle: 'x'.repeat(200) });
+      expect(long && long.kind === 'insert' ? long.text : '').toBe(`#1433 ${'x'.repeat(79)}… `);
+    });
+
+    it('no /cancelar-item-de-trabalho a escolha insere só o número (o resto é o motivo)', () => {
+      const text = `/${CANCEL_COMMAND} #1`;
+      const t = detectTrigger(text, text.length)!;
+      const r = applySuggestion(text, t, { id: 'item:12', kind: 'item', icon: '', label: '#12', detail: '', number: 12, itemTitle: 'PR master' });
+      expect(r).toEqual({ kind: 'insert', text: `/${CANCEL_COMMAND} #12 `, caret: CANCEL_COMMAND.length + 6 });
+    });
+
     it('comandos e ferramentas viram ação', () => {
       const t = detectTrigger('/c', 2)!;
       expect(applySuggestion('/c', t, { id: 'cmd:clear', kind: 'command', icon: '', label: '', detail: '', command: 'clear' })).toEqual({ kind: 'clear' });
@@ -174,11 +189,11 @@ describe('composer-suggest (0090)', () => {
       expect(res.map((r) => [r.number, r.otherCard, r.parentNumber])).toEqual([[900, '70000', null], [901, '70000', 900]]);
     });
 
-    it('no cancelar só avisa; a escolha troca o ## pelo #n', () => {
+    it('no cancelar só avisa; a escolha troca o ## pelo #n e o título', () => {
       expect(crossCardSuggestions(all('9', 'cancel'), '77988', [])[0].detail).toContain('Só dá para cancelar itens deste card');
       const t = detectTrigger('ver ##90', 8)!;
       const [s] = crossCardSuggestions(t as never, '77988', [{ number: 900, title: 'X', status: 'pending', cardNumber: '70000' }]);
-      expect(applySuggestion('ver ##90', t, s)).toEqual({ kind: 'insert', text: 'ver #900 ', caret: 9 });
+      expect(applySuggestion('ver ##90', t, s)).toEqual({ kind: 'insert', text: 'ver #900 X ', caret: 11 });
     });
   });
 });
