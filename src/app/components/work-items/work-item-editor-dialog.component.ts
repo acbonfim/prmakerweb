@@ -85,6 +85,16 @@ export function toTaskDraft(t: {
 }
 
 /** Rascunho → corpo da API (parâmetros vazios saem). */
+/**
+ * 0122: param do modelo que é só uma pergunta sem resposta (`{ask:grupo}`) fica vazio no editor — a pessoa escolhe no campo
+ * (combobox do grupo, repositório...) em vez de ver o marcador cru.
+ */
+export function withoutOpenAsks(params: Record<string, string> | null | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(params ?? {})) out[k] = /^\{ask:[A-Za-z0-9_-]+\}$/.test(`${v ?? ''}`.trim()) ? '' : `${v ?? ''}`;
+  return out;
+}
+
 export function toTaskInput(d: TaskDraft): WorkTaskInput {
   const params: Record<string, string> = {};
   for (const [k, v] of Object.entries(d.params)) if (`${v ?? ''}`.trim()) params[k] = `${v}`.trim();
@@ -426,7 +436,7 @@ export class WorkItemEditorDialogComponent {
     this.title = t.title;
     this.description = t.description ?? '';
     this.type.set(defaultItemType(t.type, this.catalog()));
-    this.tasks.set(t.tasks.map((x) => toTaskDraft({ ...x, number: null, stepKey: null, kind: `${x.kind}` })));
+    this.tasks.set(t.tasks.map((x) => toTaskDraft({ ...x, params: withoutOpenAsks(x.params), number: null, stepKey: null, kind: `${x.kind}` })));
   }
 
   /** Sinaliza mudança num rascunho mutado no lugar (zoneless: o array novo redesenha). */
