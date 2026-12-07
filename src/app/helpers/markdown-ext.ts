@@ -445,6 +445,43 @@ export function findWorkRefs(text: string | null | undefined): number[] {
   return [...text.matchAll(new RegExp(WI_SEARCH.source, WI_SEARCH.flags))].map(m => Number(m[1])).filter(n => n > 0);
 }
 
+/** Trecho de `#123` num texto puro: `start..end` cobre o `#` e o número. */
+export interface WorkRefRange {
+  start: number;
+  end: number;
+  number: number;
+}
+
+/** Onde estão os `#123` num texto puro (mesma regra do link na conversa). */
+export function findWorkRefRanges(text: string | null | undefined): WorkRefRange[] {
+  if (!text) return [];
+  return [...text.matchAll(new RegExp(WI_SEARCH.source, WI_SEARCH.flags))]
+    .map(m => ({ start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, number: Number(m[1]) }))
+    .filter(r => r.number > 0);
+}
+
+/** Maior título que acompanha o `#123` (no compositor e no link da conversa). */
+export const WORK_REF_TITLE_MAX = 80;
+
+/** Título do item como acompanha o `#123`: uma linha só, cortado com `…` quando passa de {@link WORK_REF_TITLE_MAX}. */
+export function workRefLabel(title: string | null | undefined): string {
+  const t = (title ?? '').replace(/\s+/g, ' ').trim();
+  return t.length > WORK_REF_TITLE_MAX ? `${t.slice(0, WORK_REF_TITLE_MAX - 1).trimEnd()}…` : t;
+}
+
+/**
+ * `#123` + o título logo depois (como a escolha da lista insere: `#123 Título`) — o trecho que o compositor destaca. Sem
+ * título conhecido (ou o texto não traz o título) o trecho é só o `#123`.
+ */
+export function workRefSpans(text: string | null | undefined, titleOf: (n: number) => string | null | undefined): (WorkRefRange & { titled: boolean })[] {
+  const src = text ?? '';
+  return findWorkRefRanges(src).map(r => {
+    const label = workRefLabel(titleOf(r.number));
+    const titled = !!label && src.startsWith(` ${label}`, r.end);
+    return { ...r, end: titled ? r.end + 1 + label.length : r.end, titled };
+  });
+}
+
 /** href interno do item de trabalho: `#wi/123`. */
 export function workRefHref(n: number): string {
   return `#wi/${n}`;

@@ -9,7 +9,8 @@ import {
   CODE_CHANGES, CodeRefHead, CodeRefTarget, changeMeta, citationText, linesLabel, matchCitation, parseCodeHref,
 } from './code-ref.model';
 import type { CodeRefPopoverComponent, CodeRefTab } from './code-ref-popover.component';
-import { parseReHref, parseWorkHref } from '../../helpers/markdown-ext';
+import { parseReHref, parseWorkHref, workRefLabel } from '../../helpers/markdown-ext';
+import { WorkRefTitlesService } from '../work-items/work-ref-titles.service';
 
 const LINK_SELECTOR = 'a.code-ref, a.code-cite';
 const RE_SELECTOR = 'a.re-ref';
@@ -41,7 +42,8 @@ let openPopover: { close: () => void } | null = null;
  *   volta ao link; um popover por vez.
  * - **Clique** em `a.re-ref` (`UC-121`, `modulo#RN-012` — 0076) → popover do item da engenharia
  *   reversa, no mesmo overlay/folha inferior.
- * - **Clique** em `a.wi-ref` (`#123` na conversa do especialista — 0090) → popover do item de trabalho.
+ * - **Clique** em `a.wi-ref` (`#123` na conversa do especialista — 0090) → popover do item de trabalho; o link ganha
+ *   o título do item ao lado do número (o `#123 Título` que o compositor insere vira um link só).
  * - **Decora** os links depois de cada render (MutationObserver): classe `code-ref--<mudança>` e title
  *   "Alterar · caminho:linhas" a partir das cabeças do card (carregadas só quando há link na tela);
  *   citação sem ref ganha `code-cite--missing` — 0115: vira texto de código (sem popover, fora do Tab).
@@ -63,6 +65,7 @@ export class CodeRefHostDirective {
   private overlay = inject(Overlay);
   private injector = inject(Injector);
   private dialog = inject(MatDialog);
+  private workTitles = inject(WorkRefTitlesService);
 
   private observer?: MutationObserver;
   private scheduled = 0;
@@ -116,6 +119,12 @@ export class CodeRefHostDirective {
         if (ch.kind !== 'codeRef') this.retryMissingImages();
         this.schedule();
       });
+    });
+
+    // Títulos dos itens de trabalho chegaram → completa os links `#123`.
+    effect(() => {
+      this.workTitles.changes();
+      untracked(() => this.schedule());
     });
 
     inject(DestroyRef).onDestroy(() => {
@@ -215,6 +224,12 @@ export class CodeRefHostDirective {
     comp.setInput('ref', reRef);
     comp.setInput('mode', sheet ? 'sheet' : 'popover');
     this.track(link, ref, comp, [comp.instance.closed.subscribe(() => this.closePopover(true))]);
+  }
+
+  /** Popover do item de trabalho ancorado em qualquer elemento (o `#123` destacado no compositor). */
+  openWorkItemAt(anchor: HTMLElement, number: number): void {
+    if (this.anchor === anchor && this.overlayRef) { this.closePopover(true); return; }
+    void this.openWorkItem(anchor, number);
   }
 
   /** 0090: popover do item de trabalho (`#123` na conversa do especialista). */
@@ -325,6 +340,34 @@ export class CodeRefHostDirective {
     }
     const imgs = root.querySelectorAll<HTMLImageElement>(IMG_SELECTOR);
     if (imgs.length) this.decorateImages(imgs, card);
+    const works = root.querySelectorAll<HTMLAnchorElement>(`${WI_SELECTOR}:not([data-wi-title])`);
+    if (works.length) this.decorateWorkRefs(works, card);
+  }
+
+  /**
+   * `#123` → `#123 Título` (o título num span ao lado do número). O título que já vem escrito logo depois do link (como o
+   * compositor insere) passa para dentro dele, sem repetir. Sem título ainda: pede e redecora quando chegar.
+   */
+  private decorateWorkRefs(links: NodeListOf<HTMLAnchorElement>, card: string): void {
+    const missing: number[] = [];
+    links.forEach(link => {
+      const n = parseWorkHref(link.getAttribute('href'));
+      if (!n) { link.dataset['wiTitle'] = ''; return; }
+      const title = this.workTitles.title(n);
+      if (title === undefined) { missing.push(n); return; }
+      link.dataset['wiTitle'] = '';
+      const label = workRefLabel(title);
+      if (!label) return;
+      const next = link.nextSibling;
+      if (next?.nodeType === Node.TEXT_NODE && next.textContent?.startsWith(` ${label}`)) next.textContent = next.textContent.slice(label.length + 1);
+      const span = document.createElement('span');
+      span.className = 'wi-ref__title';
+      span.textContent = label;
+      link.append(span);
+      link.classList.add('wi-ref--titled');
+      link.title = `Ver o item de trabalho #${n} — ${title}`;
+    });
+    if (missing.length) void this.workTitles.request(missing, card);
   }
 
   private loadHeads(card: string): void {

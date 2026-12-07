@@ -1,11 +1,13 @@
 import { fold } from '../specialist-tools/specialist-tools.logic';
+import { workRefLabel } from '../../helpers/markdown-ext';
 
 /**
  * 0090 — lógica pura do compositor do Especialista (sem Angular, testada em composer-suggest.spec.ts):
  * - `/` no começo da mensagem → comandos do compositor (`/clear`, `/cancelar-item-de-trabalho`) e as ferramentas do
  *   especialista que se aplicam ao card (nome + o que faz);
  * - `#` + número (ou palavra) no cursor → itens de trabalho e sub-tarefas do card (número de fora busca direto);
- * - `##` + número, palavra ou card → itens e sub-tarefas de OUTROS cards (referência; a escolha insere `#n`);
+ * - `##` + número, palavra ou card → itens e sub-tarefas de OUTROS cards (referência);
+ * - a escolha de um item insere `#n Título` (no `/cancelar-item-de-trabalho`, só `#n` — o resto da linha é o motivo);
  * - ao enviar, `parseCommand` reconhece o comando digitado inteiro.
  */
 
@@ -70,6 +72,8 @@ export interface ComposerSuggestion {
   /** Nome da ferramenta (ao lado da chave). */
   title?: string;
   number?: number;
+  /** Título do item ou da sub-tarefa (entra no texto junto do `#n`). */
+  itemTitle?: string | null;
   /** Estado do item (selo). */
   status?: string;
   /** Item de outro card (só informativo). */
@@ -205,7 +209,7 @@ function itemSuggestion(i: ComposerItem, card: string): ComposerSuggestion {
   const task = !!i.parentNumber;
   return { id: `item:${i.number}`, kind: 'item', icon: task ? 'subdirectory_arrow_right' : 'task_alt', label: `#${i.number}`,
     detail: (i.title || '(sem título)') + (task ? ` — sub-tarefa de #${i.parentNumber}${i.parentTitle ? ` ${i.parentTitle}` : ''}` : ''),
-    number: i.number, status: i.status, otherCard: other ? i.cardNumber : null, parentNumber: task ? i.parentNumber : null };
+    number: i.number, itemTitle: i.title || null, status: i.status, otherCard: other ? i.cardNumber : null, parentNumber: task ? i.parentNumber : null };
 }
 
 /** Dá para cancelar (ainda aberto) ou desfazer (concluído/cancelado com algo feito). */
@@ -220,7 +224,8 @@ export function applySuggestion(text: string, trigger: ComposerTrigger, s: Compo
   if (s.kind === 'info') return null;
   if (s.kind === 'tool' && s.tool) return { kind: 'tool', key: s.tool };
   if (s.kind === 'command' && s.command === 'clear') return { kind: 'clear' };
-  const before = text.slice(0, trigger.start) + (s.kind === 'command' ? `/${CANCEL_COMMAND} #` : `#${s.number} `);
+  const title = trigger.kind === 'hash' && trigger.command !== 'cancel' ? workRefLabel(s.itemTitle) : '';
+  const before = text.slice(0, trigger.start) + (s.kind === 'command' ? `/${CANCEL_COMMAND} #` : `#${s.number} ${title ? `${title} ` : ''}`);
   const after = text.slice(trigger.end).replace(/^\s+/, '');
   // `/cancelar… #` termina no `#` (a lista dos itens abre em seguida); o resto da mensagem, se houver, vem depois de um espaço.
   return { kind: 'insert', text: s.kind === 'command' && after ? `${before} ${after}` : before + after, caret: before.length };

@@ -52,6 +52,7 @@ import { CaseProposalDialogComponent, CaseProposalDialogData } from './case-prop
 import { CaseComposer, CaseComposerService } from './case-composer.service';
 import { ComposerAction, ComposerSuggestion } from './composer-suggest';
 import { ComposerSuggestComponent } from './composer-suggest.component';
+import { WorkRefClick, WorkRefHighlightDirective } from './work-ref-highlight.directive';
 import { StickyScroll, flyToChat } from './chat-motion';
 import { openCaseFile } from './open-case-file';
 import { TokenUsageComponent } from '../token-usage/token-usage.component';
@@ -91,7 +92,8 @@ const TYPING_EVERY_MS = 4000;
   selector: 'app-case-chat-dialog',
   standalone: true,
   imports: [DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
-    PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, SpecialistToolsComponent, ComposerSuggestComponent, TokenUsageComponent, CaseChoiceComponent],
+    PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, SpecialistToolsComponent, ComposerSuggestComponent, TokenUsageComponent, CaseChoiceComponent,
+    WorkRefHighlightDirective],
   templateUrl: './case-chat-dialog.component.html',
   styleUrls: ['./case-chat-dialog.component.css']
 })
@@ -161,6 +163,7 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
   @ViewChild('box') private boxRef?: ElementRef<HTMLTextAreaElement>;
   @ViewChild('picker') private pickerRef?: ElementRef<HTMLInputElement>;
   @ViewChild(SpecialistToolsComponent) private toolsRef?: SpecialistToolsComponent;
+  @ViewChild(CodeRefHostDirective) private refHost?: CodeRefHostDirective;
 
   /** As do servidor e, no fim, as que estão saindo deste navegador (⏱). */
   readonly messages = computed<CaseViewMessage[]>(() => this.room.view());
@@ -407,6 +410,12 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
     if (event && ['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape', 'Shift'].includes(event.key)) return;
     const box = this.boxRef?.nativeElement;
     if (box) this.composer.update(this.draft, box.selectionStart ?? this.draft.length);
+  }
+
+  /** Clique num `#n` destacado no campo: abre o item (o mesmo popover do link na conversa). */
+  openWorkRef(ref: WorkRefClick): void {
+    this.composer.hide();
+    this.refHost?.openWorkItemAt(ref.anchor, ref.number);
   }
 
   pickSuggestion(s: ComposerSuggestion): void {

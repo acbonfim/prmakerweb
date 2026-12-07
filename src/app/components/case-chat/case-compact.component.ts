@@ -23,6 +23,7 @@ import { openCaseFile } from './open-case-file';
 import { CaseComposer, CaseComposerService } from './case-composer.service';
 import { ComposerAction, ComposerSuggestion } from './composer-suggest';
 import { ComposerSuggestComponent } from './composer-suggest.component';
+import { WorkRefClick, WorkRefHighlightDirective } from './work-ref-highlight.directive';
 import { CaseCardType } from '../../helpers/work-item-type-icons';
 import { VoiceRecorder, VoiceResult } from './voice-recorder';
 import { CaseChoiceComponent } from './case-choice.component';
@@ -48,7 +49,7 @@ const TYPING_EVERY_MS = 4000;
   selector: 'app-case-compact',
   standalone: true,
   imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
-    ComposerSuggestComponent],
+    ComposerSuggestComponent, WorkRefHighlightDirective],
   templateUrl: './case-compact.component.html',
   styleUrls: ['./case-compact.component.css']
 })
@@ -117,6 +118,7 @@ export class CaseCompactComponent implements OnDestroy {
   }
   private scrollRef?: ElementRef<HTMLDivElement>;
   @ViewChild('box') private boxRef?: ElementRef<HTMLTextAreaElement>;
+  @ViewChild(CodeRefHostDirective) private refHost?: CodeRefHostDirective;
   @ViewChild('picker') private pickerRef?: ElementRef<HTMLInputElement>;
 
   private injector = inject(Injector);
@@ -589,6 +591,12 @@ export class CaseCompactComponent implements OnDestroy {
 
   seconds(s: number): string {
     return `${Math.floor(s / 60)}:${`${s % 60}`.padStart(2, '0')}`;
+  }
+
+  /** Clique num `#n` destacado no campo: abre o item (o mesmo popover do link na conversa). */
+  openWorkRef(ref: WorkRefClick): void {
+    this.composer.hide();
+    this.refHost?.openWorkItemAt(ref.anchor, ref.number);
   }
 
   pickSuggestion(s: ComposerSuggestion): void {

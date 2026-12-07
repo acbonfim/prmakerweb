@@ -364,6 +364,7 @@
                 </div>
               }
               <textarea #box [(ngModel)]="draft" (keydown)="onKey($event)" (input)="onInput()" (click)="onCaret()" (keyup)="onCaret($event)"
+                        [appWorkRefHighlight]="draft" [workRefCard]="data.card" (workRefClick)="openWorkRef($event)"
                         (blur)="composer.hide()" rows="1"
                         [placeholder]="people().length > 1 ? hint() : (compact ? 'Mensagem — / comandos, # item, @ menciona' : 'Mensagem para o especialista e para quem está no caso — / comandos e ferramentas, # item de trabalho, @ menciona, cole ou arraste arquivos')"
                         aria-label="Mensagem"></textarea>

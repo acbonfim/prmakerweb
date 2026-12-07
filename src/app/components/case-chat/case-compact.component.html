@@ -329,6 +329,7 @@
         <button mat-icon-button (click)="pick()" matTooltip="Anexar arquivo ou imagem (também dá para colar ou arrastar)" aria-label="Anexar"><mat-icon>attach_file</mat-icon></button>
         <input #picker type="file" multiple hidden (change)="onPick($event)">
         <textarea #box class="ck__box" rows="1" [(ngModel)]="draft" (keydown)="onKey($event)" (input)="onInput()"
+                  [appWorkRefHighlight]="draft" [workRefCard]="c" (workRefClick)="openWorkRef($event)"
                   (click)="onCaret()" (keyup)="onCaret($event)" (blur)="composer.hide()"
                   [placeholder]="placeholder()" aria-label="Mensagem para o especialista"></textarea>
         @if (canRecord && !draft.trim() && !pending().length) {

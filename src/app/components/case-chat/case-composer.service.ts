@@ -6,6 +6,7 @@ import { CaseChatService } from '../../services/case-chat.service';
 import { WorkItemSearchHit, WorkItemsService } from '../../services/work-items.service';
 import { planApiError } from '../../services/execution-plan.service';
 import { WorkItemActionsService } from '../work-items/work-item-actions.service';
+import { WorkRefTitlesService } from '../work-items/work-ref-titles.service';
 import { WorkItem, WorkItemError, canCancel, canUndo, formatWorkNumber } from '../work-items/work-item.model';
 import { workDialogConfig } from '../work-items/work-dialog-config';
 import { CancelWorkDialogComponent, CancelWorkDialogData, CancelWorkDialogResult } from '../work-items/cancel-work-dialog.component';
@@ -81,6 +82,8 @@ export class CaseComposerService {
   private chat = inject(CaseChatService);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
+  /** Títulos dos `#n` (o escolhido na lista já fica conhecido para o destaque no campo). */
+  readonly titles = inject(WorkRefTitlesService);
 
   private toolsByCard = new Map<string, WritableSignal<ComposerTool[] | null>>();
   private itemsByCard = new Map<string, { at: number; value: WritableSignal<ComposerItem[] | null>; loading: boolean }>();
@@ -405,6 +408,7 @@ export class CaseComposer {
     const t = this.trigger();
     if (!t) return null;
     const action = applySuggestion(text, t, s);
+    if (s.kind === 'item' && s.number) this.svc.titles.remember(s.number, s.itemTitle);
     if (action && action.kind !== 'insert') this.trigger.set(null);
     return action;
   }
