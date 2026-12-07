@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, computed, input, model } from '@angular/core';
+import { Component, ViewEncapsulation, computed, input, model, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -10,6 +10,8 @@ import { WiRepoPickerComponent } from './wi-repo-picker.component';
 import { WiStatePickerComponent } from './wi-state-picker.component';
 import { WiPrPickerComponent } from './wi-pr-picker.component';
 import { WiEnvironmentsPickerComponent } from './wi-environments-picker.component';
+import { WiTeamsGroupPickerComponent } from './wi-teams-group-picker.component';
+import { WiTeamsTemplatePickerComponent } from './wi-teams-template-picker.component';
 import { PICKER_STYLES } from './picker.styles';
 
 /**
@@ -20,7 +22,8 @@ import { PICKER_STYLES } from './picker.styles';
 @Component({
   selector: 'app-wi-param-field',
   standalone: true,
-  imports: [FormsModule, MatIconModule, MatTooltipModule, WiBranchPickerComponent, WiCommitsPickerComponent, WiRepoPickerComponent, WiStatePickerComponent, WiPrPickerComponent, WiEnvironmentsPickerComponent],
+  imports: [FormsModule, MatIconModule, MatTooltipModule, WiBranchPickerComponent, WiCommitsPickerComponent, WiRepoPickerComponent, WiStatePickerComponent, WiPrPickerComponent, WiEnvironmentsPickerComponent,
+    WiTeamsGroupPickerComponent, WiTeamsTemplatePickerComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <div class="wip__line">
@@ -43,6 +46,15 @@ import { PICKER_STYLES } from './picker.styles';
         @case ('environments') {
           <app-wi-environments-picker [value]="text()" (valueChange)="value.set($event)" [options]="options()" [label]="label()" />
         }
+        @case ('teams-group') {
+          <!-- 0122: grupo do Teams (só os disponíveis); o nome vai junto em groupName -->
+          <app-wi-teams-group-picker [value]="text()" (valueChange)="value.set($event)" (pickedName)="paramSet.emit({ key: 'groupName', value: $event })"
+                                     [label]="label()" [placeholder]="param().placeholder ?? null" />
+        }
+        @case ('teams-template') {
+          <app-wi-teams-template-picker [value]="text()" (valueChange)="value.set($event)" [group]="teamsGroup()" [label]="label()"
+                                        [placeholder]="param().placeholder ?? null" />
+        }
         @case ('select') {
           <select class="wi-select" [ngModel]="text()" (ngModelChange)="value.set($event)" [attr.aria-label]="label()">
             <option value="">—</option>
@@ -62,7 +74,7 @@ import { PICKER_STYLES } from './picker.styles';
       }
     </div>
   `,
-  styles: [PICKER_STYLES, `app-wi-param-field, app-wi-repo-picker, app-wi-branch-picker, app-wi-state-picker, app-wi-commits-picker, app-wi-pr-picker, app-wi-environments-picker { display: block; flex: 1; min-width: 0; }`]
+  styles: [PICKER_STYLES, `app-wi-param-field, app-wi-repo-picker, app-wi-branch-picker, app-wi-state-picker, app-wi-commits-picker, app-wi-pr-picker, app-wi-environments-picker, app-wi-teams-group-picker, app-wi-teams-template-picker { display: block; flex: 1; min-width: 0; }`]
 })
 export class WiParamFieldComponent {
   readonly param = input.required<TaskKindParam>();
@@ -75,6 +87,10 @@ export class WiParamFieldComponent {
   readonly sourceBranch = input<string | null>(null);
   readonly suggest = input<BranchSuggestContext | null>(null);
   readonly githubUrl = input<string | null>(null);
+  /** 0122: grupo do Teams da sub-tarefa (filtra os modelos). */
+  readonly teamsGroup = input<string | null>(null);
+  /** 0122: outro parâmetro que muda junto (ex.: `groupName` ao escolher o grupo). */
+  readonly paramSet = output<{ key: string; value: string }>();
 
   readonly kindOfInput = computed(() => paramInput(this.param(), this.kind()));
   readonly label = computed(() => this.param().label || this.param().key);

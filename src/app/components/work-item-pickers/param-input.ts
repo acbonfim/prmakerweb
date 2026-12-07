@@ -8,7 +8,19 @@ import type { GithubPullRequest } from '../../services/pull-request.service';
  * card, o valor dos commits e os links do GitHub.
  */
 
-export const PARAM_INPUTS: readonly TaskParamInput[] = ['repository', 'branch', 'target-branch', 'state', 'commits', 'text', 'textarea', 'select', 'pull-request', 'environments'];
+export const PARAM_INPUTS: readonly TaskParamInput[] = ['repository', 'branch', 'target-branch', 'state', 'commits', 'text', 'textarea', 'select', 'pull-request', 'environments',
+  'teams-group', 'teams-template'];
+
+/** 0122: kind da mensagem no Teams (`group` = grupo, `template` = modelo, `groupName` acompanha o grupo). */
+export const TEAMS_MESSAGE_KIND = 'teams-message';
+
+/**
+ * 0122: parâmetros que não aparecem como campo — `groupName` da mensagem no Teams é gravado junto com o grupo
+ * (o nome no momento da escolha) e não se edita à mão.
+ */
+export function isHiddenParam(kind: string | null | undefined, key: string | null | undefined): boolean {
+  return kind === TEAMS_MESSAGE_KIND && `${key ?? ''}`.trim().toLowerCase() === 'groupname';
+}
 
 /** Bases do fluxo Solvace (destinos usuais de PR), na ordem em que aparecem nas sugestões. */
 export const BASE_BRANCHES: readonly string[] = ['release-version', 'hotfix-version', 'qa', 'development', 'master', 'edge'];
@@ -57,6 +69,13 @@ export function paramInput(param: Pick<TaskKindParam, 'key' | 'input' | 'options
       return 'textarea';
     case 'draft':
       return 'select';
+    // 0122: na mensagem no Teams, `group` e `template` são escolhas (grupo disponível / modelo do grupo).
+    case 'group':
+    case 'groupid':
+      return kind === TEAMS_MESSAGE_KIND ? 'teams-group' : 'text';
+    case 'template':
+    case 'templateid':
+      return kind === TEAMS_MESSAGE_KIND ? 'teams-template' : 'text';
     default:
       return 'text';
   }
@@ -230,9 +249,18 @@ export function paramLink(input: TaskParamInput, value: string | null | undefine
   return null;
 }
 
-/** Texto do valor para leitura (modal da sub-tarefa). */
-export function paramDisplay(input: TaskParamInput, value: string | null | undefined, options?: ParamOption[]): string {
+/**
+ * Texto do valor para leitura (modal da sub-tarefa). 0122: `names` traduz o id do grupo/modelo do Teams para o nome
+ * (modelo vazio = "Sem modelo"; `pr-approval` = o pedido de aprovação do sistema).
+ */
+export function paramDisplay(input: TaskParamInput, value: string | null | undefined, options?: ParamOption[], names?: Record<string, string> | null): string {
   const v = `${value ?? ''}`.trim();
+  if (input === 'teams-group') return v ? (names?.[v] || `Grupo ${v}`) : '';
+  if (input === 'teams-template') {
+    if (!v) return 'Sem modelo';
+    if (names?.[v]) return names[v];
+    return v === 'pr-approval' ? 'Pedido de aprovação de PR' : `Modelo ${v}`;
+  }
   if (input === 'commits') {
     const c = parseCommits(v);
     return c.all ? 'Todos os commits do card' : c.shas.map((s) => s.slice(0, 7)).join(', ');

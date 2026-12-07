@@ -94,6 +94,13 @@ export const AUTHENTICATED_ROUTES: Routes = [
         loadComponent: () => import('./reverse-engineering/reverse-engineering.component').then(m => m.ReverseEngineeringComponent)
       },
       {
+        // 0122: grupos do Teams (todos) — cadastro com a URL do Workflow, modelos de mensagem e histórico; aba em `?aba=`.
+        path: 'teams-groups',
+        data: { tab: { title: 'Grupos do Teams', icon: 'forum' } },
+        canActivate: [AuthGuard],
+        loadComponent: () => import('./teams-groups/teams-groups-page.component').then(m => m.TeamsGroupsPageComponent)
+      },
+      {
         path: 'promotions',
         // Admin e support promovem (a API exige o mesmo).
         data: { tab: { title: 'Promoção de PRs', icon: 'rocket_launch' }, roles: ['admin', 'support'], message: 'A promoção de PRs é só para admin ou support.' },

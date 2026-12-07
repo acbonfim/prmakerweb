@@ -1,0 +1,184 @@
+<div class="page-header">
+  <mat-icon class="header-icon">forum</mat-icon>
+  <div class="header-titles">
+    <span class="header-title">Grupos do Teams</span>
+    <span class="header-sub">Grupos que recebem mensagens automáticas do PRMake (pedido de aprovação de PR, avisos, lembretes)</span>
+  </div>
+  @if (groups(); as gs) {
+    <span class="stat" matTooltip="Ativos e com a URL do Workflow — os que aparecem nas escolhas"><mat-icon>check_circle</mat-icon>{{ availableCount() }} de {{ gs.length }} prontos</span>
+  }
+  <button mat-icon-button matTooltip="Atualizar" (click)="load()" aria-label="Atualizar"><mat-icon>refresh</mat-icon></button>
+</div>
+
+<nav class="tg-tabs" role="tablist" aria-label="Áreas dos grupos do Teams">
+  @for (t of tabs; track t.key) {
+    <button type="button" role="tab" class="tg-tab" [class.on]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="setTab(t.key)">
+      <mat-icon>{{ t.icon }}</mat-icon><span>{{ t.label }}</span>
+    </button>
+  }
+</nav>
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" /> }
+@if (error()) { <div class="notice"><mat-icon>error_outline</mat-icon>{{ error() }}</div> }
+
+@switch (tab()) {
+  @case ('grupos') {
+    <section class="tg-sec">
+      <div class="tg-bar">
+        <p class="tg-lead">Qualquer pessoa cadastra um grupo e cola a URL do Workflow do Teams. Só os grupos <b>ativos e com a URL</b> aparecem nas escolhas
+          (sub-tarefas, Configurações, especialista e o botão "Pedir aprovação no Teams").</p>
+        <button mat-flat-button color="primary" (click)="newGroup()"><mat-icon>add</mat-icon>Novo grupo</button>
+      </div>
+      <app-teams-webhook-help />
+
+      @if (groups() && !sortedGroups().length) {
+        <div class="tg-empty"><mat-icon>forum</mat-icon><span>Nenhum grupo ainda. Crie o primeiro com <b>Novo grupo</b>.</span></div>
+      }
+      <div class="tg-cards">
+        @for (g of sortedGroups(); track g.id) {
+          <article class="tg-card" [class.tg-card--off]="!g.available">
+            <header class="tg-card__head">
+              <mat-icon class="tg-card__ico">forum</mat-icon>
+              <span class="tg-card__name">{{ g.name }}</span>
+            </header>
+            <div class="tg-chips">
+              @for (c of chips(g); track c.label) {
+                <span class="tg-chip tg-chip--{{ c.tone }}" [matTooltip]="c.tooltip ?? ''"><mat-icon>{{ c.icon }}</mat-icon>{{ c.label }}</span>
+              }
+            </div>
+            @if (g.description) { <p class="tg-card__desc">{{ g.description }}</p> }
+            <dl class="tg-facts">
+              @if (g.webhookMasked) { <div><dt>Workflow</dt><dd><code>{{ g.webhookMasked }}</code></dd></div> }
+              @if (g.defaultTemplateName) { <div><dt>Modelo padrão</dt><dd>{{ g.defaultTemplateName }}</dd></div> }
+              <div><dt>Último envio</dt><dd>{{ g.lastSentAt ? (g.lastSentAt | date:'dd/MM/yy HH:mm') : 'Nenhum ainda' }}</dd></div>
+              @if (g.openTasks) {
+                <div><dt>Sub-tarefas abertas</dt><dd>{{ g.openTasks }} {{ g.openTasks === 1 ? 'mensagem esperando envio' : 'mensagens esperando envio' }}</dd></div>
+              }
+              @if (g.createdByName) { <div><dt>Criado por</dt><dd>{{ g.createdByName }}</dd></div> }
+            </dl>
+            @if (g.lastError) {
+              <div class="tg-err"><mat-icon>error_outline</mat-icon><span><b>Último erro:</b> {{ g.lastError }}</span></div>
+            }
+            <footer class="tg-card__acts">
+              <button mat-stroked-button [disabled]="!g.available" (click)="sendNow(g)"
+                      [matTooltip]="g.available ? 'Mandar uma mensagem agora neste grupo' : 'O grupo precisa estar ativo e com a URL do Workflow'">
+                <mat-icon>send</mat-icon>Enviar mensagem</button>
+              <button mat-button [disabled]="!g.configured || testing() !== null" (click)="testGroup(g)"
+                      [matTooltip]="g.configured ? 'Manda uma mensagem de teste no grupo' : 'Cole a URL do Workflow primeiro'">
+                <mat-icon>{{ testing() === g.id ? 'hourglass_top' : 'science' }}</mat-icon>Testar envio</button>
+              <button mat-button (click)="setTab('envios', '' + g.id)"><mat-icon>history</mat-icon>Envios</button>
+              <span class="tg-spacer"></span>
+              @if (g.canEdit) {
+                <button mat-icon-button (click)="editGroup(g)" matTooltip="Editar" aria-label="Editar o grupo"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button class="tg-danger" (click)="removeGroup(g)" matTooltip="Remover" aria-label="Remover o grupo"><mat-icon>delete</mat-icon></button>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @case ('modelos') {
+    <section class="tg-sec">
+      <div class="tg-bar">
+        <p class="tg-lead">Mensagens prontas para mandar nos grupos — com variáveis do card (<code>{{ '{' }}card{{ '}' }}</code>, <code>{{ '{' }}message{{ '}' }}</code>…).
+          Também dá para mandar mensagem sem modelo nenhum.</p>
+        <button mat-flat-button color="primary" (click)="newTemplate()"><mat-icon>add</mat-icon>Novo modelo</button>
+      </div>
+
+      <div class="tg-cards">
+        @for (t of systemTemplates(); track t.key) {
+          <article class="tg-card tg-card--system">
+            <header class="tg-card__head">
+              <mat-icon class="tg-card__ico">verified</mat-icon>
+              <span class="tg-card__name">{{ t.name }}</span>
+            </header>
+            <div class="tg-chips">
+              <span class="tg-chip tg-chip--accent"><mat-icon>lock</mat-icon>Do sistema</span>
+              <span class="tg-chip tg-chip--ok"><mat-icon>check_circle</mat-icon>Ativo</span>
+            </div>
+            <p class="tg-card__desc">{{ t.description || 'Layout fixo do pedido de aprovação de PR (botão "Pedir aprovação no Teams" e a sub-tarefa automática depois de cada PR).' }}</p>
+            @if (t.title) { <dl class="tg-facts"><div><dt>Título</dt><dd>{{ t.title }}</dd></div></dl> }
+            <footer class="tg-card__acts">
+              @if (isAdmin) {
+                <a mat-stroked-button routerLink="/auth/plugin-manager" [queryParams]="{ section: 'teams' }"><mat-icon>tune</mat-icon>Ajustar em Configurações → Teams</a>
+              } @else {
+                <span class="tg-muted">Só administradores ajustam este layout (Configurações → Teams).</span>
+              }
+            </footer>
+          </article>
+        }
+        @for (t of userTemplates(); track t.id) {
+          <article class="tg-card" [class.tg-card--off]="!t.active">
+            <header class="tg-card__head">
+              <mat-icon class="tg-card__ico">article</mat-icon>
+              <span class="tg-card__name">{{ t.name }}</span>
+            </header>
+            <div class="tg-chips">
+              @if (t.active) { <span class="tg-chip tg-chip--ok"><mat-icon>check_circle</mat-icon>Ativo</span> }
+              @else { <span class="tg-chip tg-chip--off"><mat-icon>pause_circle</mat-icon>Inativo</span> }
+              @if (t.suggested) { <span class="tg-chip tg-chip--info"><mat-icon>lightbulb</mat-icon>Sugestão</span> }
+            </div>
+            @if (t.description) { <p class="tg-card__desc">{{ t.description }}</p> }
+            <dl class="tg-facts">
+              @if (t.title) { <div><dt>Título</dt><dd>{{ t.title }}</dd></div> }
+              <div><dt>Grupos</dt><dd>{{ templateGroups(t) }}</dd></div>
+              @if (t.createdByName) { <div><dt>Criado por</dt><dd>{{ t.createdByName }}</dd></div> }
+            </dl>
+            <footer class="tg-card__acts">
+              <button mat-stroked-button (click)="openTemplate(t)"><mat-icon>{{ t.canEdit ? 'edit' : 'visibility' }}</mat-icon>{{ t.canEdit ? 'Editar' : 'Ver' }}</button>
+              <span class="tg-spacer"></span>
+              @if (t.canEdit) {
+                <button mat-icon-button class="tg-danger" (click)="removeTemplate(t)" matTooltip="Remover" aria-label="Remover o modelo"><mat-icon>delete</mat-icon></button>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+      @if (templates() && !userTemplates().length) {
+        <div class="tg-empty"><mat-icon>article</mat-icon><span>Nenhum modelo seu ainda. Crie um com <b>Novo modelo</b>.</span></div>
+      }
+    </section>
+  }
+
+  @case ('envios') {
+    <section class="tg-sec">
+      <div class="tg-bar">
+        <div class="tg-filter">
+          <span>Grupo</span>
+          <app-pm-combo [options]="logGroupOpts()" [value]="logGroup()" (valueChange)="pickLogGroup($event)" [allowEmpty]="true"
+                        emptyLabel="Todos os grupos" placeholder="Todos os grupos" ariaLabel="Filtrar por grupo" icon="filter_list" />
+        </div>
+        <button mat-icon-button matTooltip="Atualizar" (click)="loadLog()" aria-label="Atualizar os envios"><mat-icon>refresh</mat-icon></button>
+      </div>
+      @if (logError()) { <div class="notice"><mat-icon>error_outline</mat-icon>{{ logError() }}</div> }
+      @if (log(); as rows) {
+        @if (!rows.length) {
+          <div class="tg-empty"><mat-icon>history</mat-icon><span>Nenhum envio{{ logGroup() ? ' neste grupo' : '' }} ainda.</span></div>
+        } @else {
+          <div class="tg-log" role="table" aria-label="Envios">
+            <div class="tg-log__row tg-log__row--head" role="row">
+              <span role="columnheader"></span><span role="columnheader">Quando</span><span role="columnheader">Grupo</span>
+              <span role="columnheader">Mensagem</span><span role="columnheader">Onde</span><span role="columnheader">Por</span>
+            </div>
+            @for (l of rows; track l.id) {
+              <div class="tg-log__row" role="row" [class.tg-log__row--fail]="!l.success">
+                <span role="cell" class="tg-log__ok"><mat-icon [matTooltip]="l.success ? 'Enviada' : 'Falhou'">{{ l.success ? 'check_circle' : 'cancel' }}</mat-icon></span>
+                <span role="cell" class="tg-log__when">{{ l.sentAt ? (l.sentAt | date:'dd/MM/yy HH:mm') : '—' }}</span>
+                <span role="cell" class="tg-log__group">{{ l.groupName || groupName(l.groupId) || '—' }}</span>
+                <span role="cell" class="tg-log__msg">
+                  {{ l.title || l.templateName || 'Mensagem' }}
+                  @if (l.templateName && l.title) { <small class="tg-muted">· {{ l.templateName }}</small> }
+                  @if (!l.success && l.error) { <span class="tg-log__err">{{ l.error }}</span> }
+                </span>
+                <span role="cell" class="tg-log__where">{{ logWhere(l) || '—' }}</span>
+                <span role="cell" class="tg-log__by">{{ l.sentByName || 'PRMake' }}</span>
+              </div>
+            }
+          </div>
+        }
+      }
+    </section>
+  }
+}

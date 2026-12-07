@@ -114,6 +114,10 @@
       @case ('pattern') {
         <app-setting-prompt-editor [field]="f" [value]="value()" (valueChange)="onValue($event)" (invalid)="onInvalid($event)" [disabled]="disabled()" />
       }
+      @case ('teams-group') {
+        <!-- 0122: grupo do Teams (só os disponíveis) -->
+        <app-setting-teams-group-editor [field]="f" [value]="value()" (valueChange)="onValue($event)" (invalid)="onInvalid($event)" [disabled]="disabled()" />
+      }
       @case ('prompt') {
         <app-setting-prompt-editor [field]="f" [value]="value()" (valueChange)="onValue($event)" (invalid)="onInvalid($event)" [disabled]="disabled()" />
       }

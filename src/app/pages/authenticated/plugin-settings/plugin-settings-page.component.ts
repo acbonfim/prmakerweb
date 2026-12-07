@@ -19,6 +19,7 @@ import { PluginComponent } from '../plugin/plugin.component';
 import { GlobalService } from '../../../services/global.service';
 import { TabsService } from '../../../services/tabs.service';
 import { TranslatorUsageComponent } from '../../../components/translator/translator-usage.component';
+import { TeamsSettingsInfoComponent } from './teams-settings-info.component';
 import { FREE_CHARACTERS, LIMIT_KEY as TRANSLATOR_LIMIT_KEY, parseLimit } from '../../../components/translator/translator-usage.logic';
 
 /** Abaixo disso a navegação lateral vira um seletor no topo. */
@@ -33,7 +34,7 @@ const COMPACT_QUERY = '(max-width: 1023px)';
   selector: 'app-plugin-settings-page',
   standalone: true,
   imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatSelectModule, MatSlideToggleModule,
-    MatTooltipModule, SettingFieldComponent, PluginComponent, TranslatorUsageComponent],
+    MatTooltipModule, SettingFieldComponent, PluginComponent, TranslatorUsageComponent, TeamsSettingsInfoComponent],
   providers: [PluginSettingsStore],
   templateUrl: './plugin-settings-page.component.html',
   styleUrls: ['./plugin-settings-page.component.css'],

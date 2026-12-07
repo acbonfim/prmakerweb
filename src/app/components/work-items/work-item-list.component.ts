@@ -333,7 +333,7 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
                         <span class="wil__task-title">{{ t.title }}</span>
                       </button>
                       <span class="wil__task-st-label" [style.color]="taskLook(t, it).color">{{ taskLook(t, it).label }}</span>
-                      <span class="wil__chip wil__chip--exec">{{ executor(t.executor) }}</span>
+                      <span class="wil__chip wil__chip--exec">{{ executor(t.executor, t.kind) }}</span>
                       @if (!readOnly()) {
                         <!-- 0113: o chamado (de quem quer que seja a sub-tarefa) também se marca daqui -->
                         @if (ticketActs(it, t); as ta) {

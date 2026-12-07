@@ -253,7 +253,7 @@ export interface WorkItemDialogData {
                       <mat-icon class="wid__kind" [matTooltip]="kind(t).label">{{ kind(t).icon }}</mat-icon>
                       <span class="wid__task-title">{{ t.title }}</span>
                     </button>
-                    <span class="wi-chip">{{ executor(t.executor) }}</span>
+                    <span class="wi-chip">{{ executor(t.executor, t.kind) }}</span>
                     @for (a of quick(t); track a) {
                       <button mat-icon-button class="wid__qa" [disabled]="busyTask() === t.number" (click)="taskAct(t, a)" [matTooltip]="actionLook(a).label" [attr.aria-label]="actionLook(a).label"><mat-icon>{{ actionLook(a).icon }}</mat-icon></button>
                     }

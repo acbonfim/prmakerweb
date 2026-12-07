@@ -10,6 +10,11 @@ export interface TeamsStatus {
   configured: boolean;
   pluginId: number | null;
   groupName: string;
+  /** 0122: grupo do Teams das Configurações (pedido de aprovação); null = nenhum. */
+  approvalGroupId?: number | null;
+  approvalGroupName?: string | null;
+  /** 0122: quantos grupos do Teams estão prontos (ativos e com a URL) — com algum, o botão pede o grupo. */
+  groupsAvailable?: number | null;
 }
 
 export interface TeamsApprovalResult {
@@ -31,7 +36,7 @@ export class TeamsService {
   private baseUrl = `${environment.apiUrl}Teams`;
 
   readonly status = signal<TeamsStatus | null>(null);
-  readonly ready = computed(() => !!this.status()?.available && !!this.status()?.configured);
+  readonly ready = computed(() => (!!this.status()?.available && !!this.status()?.configured) || (this.status()?.groupsAvailable ?? 0) > 0);
 
   async loadStatus(): Promise<TeamsStatus | null> {
     try {
@@ -45,7 +50,8 @@ export class TeamsService {
     }
   }
 
-  requestApproval(cardNumber: string, pullRequestGithubId: number) {
-    return this.http.post<TeamsApprovalResult>(`${this.baseUrl}/approval`, { cardNumber, pullRequestGithubId });
+  /** 0122: `groupId` = grupo do Teams escolhido (sem ele, o grupo das Configurações; sem grupo, o Workflow pessoal). */
+  requestApproval(cardNumber: string, pullRequestGithubId: number, groupId?: number | null) {
+    return this.http.post<TeamsApprovalResult>(`${this.baseUrl}/approval`, { cardNumber, pullRequestGithubId, groupId: groupId ?? null });
   }
 }

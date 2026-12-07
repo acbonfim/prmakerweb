@@ -308,7 +308,7 @@ const FLASH_MS = 1_600;
                     }
                   </div>
                   <span class="wie__task-label" [style.color]="taskLook(t).color">{{ taskLabel(t) }}</span>
-                  <span class="wie__chip">{{ executor(t.executor) }}</span>
+                  <span class="wie__chip">{{ executor(t.executor, t.kind) }}</span>
                   @if (ticketActs(it, t); as ta) {
                     @if (ta.length === 1 && ta[0] === 'attach') {
                       @if (ticketDraft()?.task !== t.number) {

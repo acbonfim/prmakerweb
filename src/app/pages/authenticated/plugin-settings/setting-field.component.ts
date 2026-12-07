@@ -19,6 +19,7 @@ import { TableEditorComponent } from './editors/table-editor.component';
 import { MapEditorComponent } from './editors/map-editor.component';
 import { JsonEditorComponent } from './editors/json-editor.component';
 import { PromptEditorComponent } from './editors/prompt-editor.component';
+import { SettingTeamsGroupEditorComponent } from './editors/teams-group-editor.component';
 
 /**
  * Um campo da tela de configurações (0086): cabeçalho (rótulo, plugin + chave, quem lê, selos, ações) e o editor do
@@ -30,7 +31,7 @@ import { PromptEditorComponent } from './editors/prompt-editor.component';
   imports: [MatButtonModule, MatIconModule, MatTooltipModule,
     SettingTextEditorComponent, SettingTextareaEditorComponent, SettingSecretEditorComponent, SettingBoolEditorComponent,
     SettingNumberEditorComponent, SettingEnumEditorComponent, SettingListEditorComponent, SettingStepsEditorComponent,
-    TableEditorComponent, MapEditorComponent, JsonEditorComponent, PromptEditorComponent],
+    TableEditorComponent, MapEditorComponent, JsonEditorComponent, PromptEditorComponent, SettingTeamsGroupEditorComponent],
   templateUrl: './setting-field.component.html',
   styleUrls: ['./setting-field.component.css'],
 })
