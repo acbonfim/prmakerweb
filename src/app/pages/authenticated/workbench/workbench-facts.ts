@@ -1,5 +1,5 @@
 import { CardFull } from '../../../components/card-details-dialog/card-full.model';
-import { CardSituation, situationAgo, situationDate, situationMeta } from '../../../components/card-situation/card-situation.service';
+import { CardSituation, shortDateTime, situationAgo, situationDate, situationMeta } from '../../../components/card-situation/card-situation.service';
 import { PlanHeadline } from '../../../components/execution-plan/execution-plan.component';
 import { InfoFact } from '../../../components/pr-info-card/pr-info-card.component';
 
@@ -91,12 +91,14 @@ export function workbenchFacts(input: WorkbenchFactsInput): InfoFact[] {
   const situation = input.situation;
   const meta = situationMeta(situation?.kind);
   if (situation && meta) {
-    const ago = situationAgo(situation.since);
+    // Card 79738: agendado mostra para quando (o "desde" é quando agendaram).
+    const scheduled = situation.kind === 'scheduled';
+    const ago = scheduled ? (situation.scheduledAt ? `para ${shortDateTime(situation.scheduledAt)}` : '') : situationAgo(situation.since);
     facts.push({
       icon: meta.icon, label: 'Situação atual',
       value: `${lowerFirst(situation.title || meta.short)}${ago ? ` · ${ago}` : ''}`,
-      tone: meta.tone === 'pending' ? 'warn' : 'info',
-      tooltip: [situation.stepTitle && `Etapa: ${situation.stepTitle}`, situation.since && `Desde ${situationDate(situation.since)}`,
+      tone: scheduled ? 'scheduled' : meta.tone === 'pending' ? 'warn' : 'info',
+      tooltip: [situation.stepTitle && `${scheduled ? 'Agendado' : 'Etapa'}: ${situation.stepTitle}`, !scheduled && situation.since && `Desde ${situationDate(situation.since)}`,
         'Detalhes no cartão "Situação atual" (aba Itens)'].filter(Boolean).join('\n')
     });
   }

@@ -66,7 +66,7 @@ import {SmartActionsMenuComponent} from '../../../components/smart-actions-menu/
 import {GithubActionsMenuComponent} from '../../../components/github-actions-menu/github-actions-menu.component';
 import {ActionToolbarComponent, ToolbarItemDirective} from '../../../components/action-toolbar/action-toolbar.component';
 import {SummaryDialogComponent, SummaryDialogData} from '../../../components/summary-dialog/summary-dialog.component';
-import {CardSituationService, situationAgo, situationDate, situationMeta} from '../../../components/card-situation/card-situation.service';
+import {CardSituationService, shortDateTime, situationAgo, situationDate, situationMeta} from '../../../components/card-situation/card-situation.service';
 
 /** Evento e grupo do tempo real da configuração de PR (em sincronia com o backend). */
 const PULLREQUEST_CONFIG_GROUP = 'pullrequest-config';
@@ -343,12 +343,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
     const situation = card ? this.situationService.situationOf(card)() : null;
     const meta = situationMeta(situation?.kind);
     if (situation && meta) {
-      const ago = situationAgo(situation.since);
+      const scheduled = situation.kind === 'scheduled';
+      const ago = scheduled ? (situation.scheduledAt ? `para ${shortDateTime(situation.scheduledAt)}` : '') : situationAgo(situation.since);
       facts.push({
         icon: meta.icon, label: 'Situação atual',
         value: `${lowerFirst(situation.title || meta.short)}${ago ? ` · ${ago}` : ''}`,
-        tone: meta.tone === 'pending' ? 'warn' : 'info',
-        tooltip: [situation.stepTitle && `Etapa: ${situation.stepTitle}`, situation.since && `Desde ${situationDate(situation.since)}`,
+        tone: scheduled ? 'scheduled' : meta.tone === 'pending' ? 'warn' : 'info',
+        tooltip: [situation.stepTitle && `${scheduled ? 'Agendado' : 'Etapa'}: ${situation.stepTitle}`, !scheduled && situation.since && `Desde ${situationDate(situation.since)}`,
           'Detalhes no cartão "Situação atual" do plano de execução'].filter(Boolean).join('\n')
       });
     }

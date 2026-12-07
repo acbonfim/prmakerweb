@@ -20,6 +20,8 @@
 .sit--pr-review { --sit-c: #bc8cff; }
 .sit--qa-validation { --sit-c: #3fb950; }
 .sit--answer, .sit--user { --sit-c: var(--plan-warn, #d29922); }
+/* Card 79738: agendado = o relógio lilás do agendamento (0103). */
+.sit--scheduled { --sit-c: #b392f0; }
 
 @keyframes sit-slide {
   from { opacity: 0; transform: translateY(-4px); }

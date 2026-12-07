@@ -6,7 +6,8 @@ import { WsService } from '../../services/ws.service';
 import { EXECUTION_PLAN_EVENT, executionPlanGroup } from '../execution-plan/execution-plan.model';
 
 /** Tipos de "Situação atual" do card (0075/B4) — o que está sendo aguardado. */
-export type CardSituationKind = 'none' | 'ticket' | 'ticket-open' | 'pr-review' | 'qa-validation' | 'answer' | 'user';
+/** `scheduled` (card 79738): nada espera ninguém, o próximo passo tem hora marcada (`scheduledAt`). */
+export type CardSituationKind = 'none' | 'ticket' | 'ticket-open' | 'pr-review' | 'qa-validation' | 'answer' | 'user' | 'scheduled';
 
 export interface CardSituationPullRequest {
   repository: string | null;
@@ -42,6 +43,10 @@ export interface CardSituation {
   title: string;
   icon: string;
   since: string | null;
+  /** Card 79738: horário do próximo passo agendado (tipo `scheduled`). */
+  scheduledAt?: string | null;
+  /** Card 79738: o que está agendado, em ordem ("08/12 às 10:00 — Conferir..."). */
+  scheduled?: string[];
   alsoWaiting: string[];
   planId: string | null;
   phase: 'analysis' | 'correction' | string | null;
@@ -99,13 +104,16 @@ export interface SituationPostSettings {
 
 /** Ícone (`mat-icon` — 0076: o `icon` com emoji que vem do back é ignorado) e rótulo curto de cada
  *  tipo (cartão, chip da Home, fato do topo do card). */
-export const SITUATION_META: Record<string, { icon: string; short: string; tone: 'info' | 'pending' | 'ok' }> = {
+export type SituationTone = 'info' | 'pending' | 'ok' | 'scheduled';
+
+export const SITUATION_META: Record<string, { icon: string; short: string; tone: SituationTone }> = {
   ticket: { icon: 'confirmation_number', short: 'chamado', tone: 'info' },
   'ticket-open': { icon: 'confirmation_number', short: 'abrir chamado', tone: 'pending' },
   'pr-review': { icon: 'call_merge', short: 'aprovação/merge', tone: 'info' },
   'qa-validation': { icon: 'science', short: 'validar em QA', tone: 'pending' },
   answer: { icon: 'help_outline', short: 'resposta', tone: 'pending' },
   user: { icon: 'person', short: 'com você', tone: 'pending' },
+  scheduled: { icon: 'alarm', short: 'agendado', tone: 'scheduled' },
 };
 
 /** Título de cada tipo (o mesmo do back, `CardSituationKind.Title`). */
@@ -116,17 +124,20 @@ export const SITUATION_TITLES: Record<string, string> = {
   'qa-validation': 'Validar em QA',
   answer: 'Aguardando resposta',
   user: 'Aguardando você',
+  scheduled: 'Agendado',
 };
 
-export function situationMeta(kind: string | null | undefined): { icon: string; short: string; tone: 'info' | 'pending' | 'ok' } | null {
+export function situationMeta(kind: string | null | undefined): { icon: string; short: string; tone: SituationTone } | null {
   return kind && kind !== 'none' ? SITUATION_META[kind] ?? null : null;
 }
 
 /** Chip da situação (Home): ícone (`mat-icon`) + "chamado · há 3 d", tom e tooltip; null quando nada é aguardado. */
 export function situationChip(kind: string | null | undefined, at: string | null | undefined, now = Date.now()):
-  { icon: string; label: string; tone: 'info' | 'pending' | 'ok'; tooltip: string } | null {
+  { icon: string; label: string; tone: SituationTone; tooltip: string } | null {
   const meta = situationMeta(kind);
   if (!meta) return null;
+  // Agendado: o "desde" é quando agendaram — o horário fica no cartão.
+  if (kind === 'scheduled') return { icon: meta.icon, label: meta.short, tone: meta.tone, tooltip: 'Situação atual: Agendado — o próximo passo tem hora marcada' };
   const ago = situationAgo(at, now);
   const date = situationDate(at);
   return {
