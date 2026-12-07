@@ -9,8 +9,8 @@ export interface InfoFact {
   icon: string;
   label: string;
   value: string;
-  /** ok (verde), warn (âmbar), info (azul), muted (apagado) — padrão: neutro. */
-  tone?: 'ok' | 'warn' | 'info' | 'muted';
+  /** ok (verde), warn (âmbar), info (azul), muted (apagado), scheduled (lilás, card 79738) — padrão: neutro. */
+  tone?: 'ok' | 'warn' | 'info' | 'muted' | 'scheduled';
   tooltip?: string;
 }
 
@@ -128,6 +128,7 @@ export interface InfoFact {
     .pr-fact--ok { --fact-c: #3fb950; }
     .pr-fact--warn { --fact-c: #d29922; }
     .pr-fact--info { --fact-c: var(--mat-sys-primary); }
+    .pr-fact--scheduled { --fact-c: #b392f0; }
     .pr-fact--muted { --fact-c: color-mix(in srgb, var(--mat-sys-on-surface) 45%, transparent); }
 
     .pr-info__actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }

@@ -3,7 +3,7 @@ import { Component, DestroyRef, ElementRef, computed, effect, inject, input, sig
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CardSituationComponent } from './card-situation.component';
-import { CardSituationService, SITUATION_TITLES, situationAgo, situationMeta } from './card-situation.service';
+import { CardSituationService, SITUATION_TITLES, shortDateTime, situationAgo, situationMeta } from './card-situation.service';
 
 /** A mesma abertura do botão das sugestões: sai do botão e cresce até o tamanho final. */
 const OPEN_ANIMATION: KeyframeAnimationOptions = { duration: 320, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
@@ -23,7 +23,7 @@ const ON_YOU: ReadonlySet<string> = new Set(['user', 'answer', 'ticket-open', 'q
   imports: [MatIconModule, MatTooltipModule, CdkOverlayOrigin, CdkConnectedOverlay, CardSituationComponent],
   template: `
     @if (card()) {
-      <button type="button" class="sl" [class.sl--on]="waiting()" [class.sl--you]="onYou()" [class.sl--open]="open()"
+      <button type="button" class="sl" [class.sl--on]="waiting()" [class.sl--you]="onYou()" [class.sl--scheduled]="scheduled()" [class.sl--open]="open()"
               cdkOverlayOrigin #origin="cdkOverlayOrigin" #button
               [attr.aria-expanded]="open()" aria-haspopup="dialog" [attr.aria-label]="tooltip()"
               [matTooltip]="open() ? '' : tooltip()" (click)="toggle()">
@@ -58,6 +58,8 @@ const ON_YOU: ReadonlySet<string> = new Set(['user', 'answer', 'ticket-open', 'q
     .sl--on { opacity: 1; color: #fff;
       background: linear-gradient(135deg, color-mix(in srgb, #f0883e 75%, transparent), color-mix(in srgb, #d29922 75%, transparent)); }
     .sl--on:hover, .sl--on.sl--open { background: linear-gradient(135deg, #f0883e, #d29922); }
+    .sl--on.sl--scheduled { background: linear-gradient(135deg, color-mix(in srgb, #b392f0 80%, transparent), color-mix(in srgb, #8957e5 80%, transparent)); }
+    .sl--on.sl--scheduled:hover, .sl--on.sl--scheduled.sl--open { background: linear-gradient(135deg, #b392f0, #8957e5); }
     .sl--you .sl__glow { animation: sl-glow 1.4s ease-in-out infinite; }
     .sl--you .sl__glow::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ffa657;
       animation: sl-ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; }
@@ -96,12 +98,16 @@ export class CardSituationLauncherComponent {
   readonly situation = computed(() => (this.card() ? this.svc.situationOf(this.card())() : null));
   readonly waiting = computed(() => !!situationMeta(this.situation()?.kind));
   readonly onYou = computed(() => this.waiting() && ON_YOU.has(this.situation()!.kind));
+  /** Card 79738: próximo passo com hora marcada — relógio lilás, sem chamar atenção. */
+  readonly scheduled = computed(() => this.situation()?.kind === 'scheduled');
   readonly icon = computed(() => situationMeta(this.situation()?.kind)?.icon ?? 'flag');
   /** Relógio do "há X" do tooltip (1 min). */
   private readonly now = signal(Date.now());
   readonly tooltip = computed(() => {
     const s = this.situation();
     if (!s || !this.waiting()) return 'Situação do card (nada aguardando)';
+    if (s.kind === 'scheduled')
+      return `Situação atual: Agendado${s.scheduledAt ? ' para ' + shortDateTime(s.scheduledAt) : ''} — clique para ver`;
     const ago = situationAgo(s.since, this.now());
     return `Situação atual: ${s.title || SITUATION_TITLES[s.kind] || 'aguardando'}${ago ? ' · ' + ago : ''} — clique para ver`;
   });

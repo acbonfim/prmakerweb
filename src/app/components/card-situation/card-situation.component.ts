@@ -113,9 +113,16 @@ export class CardSituationComponent {
   readonly handoffHtml = computed(() => md(this.situation()?.handoff));
   readonly checklistHtml = computed(() => md(this.situation()?.qaChecklist));
   readonly nextHtml = computed(() => md(this.situation()?.next));
-  readonly since = computed(() => situationAgo(this.situation()?.since, this.now()));
+  readonly since = computed(() => {
+    const s = this.situation();
+    // Card 79738: agendado mostra para quando, não desde quando.
+    if (s?.kind === 'scheduled') return s.scheduledAt ? `para ${shortDateTime(s.scheduledAt)}` : '';
+    return situationAgo(s?.since, this.now());
+  });
   readonly sinceTitle = computed(() => {
-    const at = situationDate(this.situation()?.since);
+    const s = this.situation();
+    if (s?.kind === 'scheduled') return s.scheduledAt ? `Agendado para ${situationDate(s.scheduledAt)} — começa sozinho no horário` : '';
+    const at = situationDate(s?.since);
     return at ? `Desde ${at}` : '';
   });
   readonly devOps = computed(() => {

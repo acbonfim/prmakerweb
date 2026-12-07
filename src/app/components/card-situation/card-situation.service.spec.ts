@@ -186,6 +186,8 @@ describe('CardSituationService (0075/F4)', () => {
     expect(situationChip('qa-validation', '2026-11-04T11:00:00Z', now)).toEqual(jasmine.objectContaining({ icon: 'science', label: 'validar em QA · há 1 h', tone: 'pending' }));
     expect(situationChip('answer', null, now)).toEqual(jasmine.objectContaining({ icon: 'help_outline', label: 'resposta' }));
     expect(situationChip('user', null, now)).toEqual(jasmine.objectContaining({ icon: 'person', label: 'com você' }));
+    // Card 79738: agendado = relógio lilás, sem "há X" (o desde é quando agendaram).
+    expect(situationChip('scheduled', '2026-11-04T11:00:00Z', now)).toEqual(jasmine.objectContaining({ icon: 'alarm', label: 'agendado', tone: 'scheduled' }));
     expect(situationChip('qa-validation', null, now)?.tooltip).toContain('Validar em QA');
     expect(situationChip('none', null, now)).toBeNull();
     expect(situationChip(null, null, now)).toBeNull();

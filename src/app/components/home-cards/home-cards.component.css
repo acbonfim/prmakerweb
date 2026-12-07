@@ -89,6 +89,7 @@
 .chip[data-tone="info"] { --tone: var(--tone-info); }
 .chip[data-tone="ok"] { --tone: var(--tone-ok); }
 .chip[data-tone="warn"], .chip[data-tone="pending"] { --tone: var(--tone-warn); }
+.chip[data-tone="scheduled"] { --tone: #b392f0; }
 .chip[data-tone="error"] { --tone: var(--tone-error); }
 .chip-outline { background: transparent; font-weight: 500; }
 /* 0075: situação do plano (emoji + rótulo curto + há X) */
