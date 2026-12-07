@@ -129,6 +129,11 @@
             <app-translator-usage [limit]="translatorLimit()" />
           }
 
+          @if (s.key === 'teams') {
+            <!-- 0122: envio automático nos fluxos + atalho para os Grupos do Teams -->
+            <app-teams-settings-info />
+          }
+
           @for (g of s.groups; track g.key) {
             @if (groupVisible(g)) {
               @let parts = groupFields(g);

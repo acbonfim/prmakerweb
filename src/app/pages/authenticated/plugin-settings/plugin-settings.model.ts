@@ -6,7 +6,9 @@
 /** Tipo de editor de uma chave. */
 export type SettingFieldType =
   | 'text' | 'textarea' | 'secret' | 'bool' | 'number' | 'enum' | 'list' | 'steps'
-  | 'map' | 'table' | 'pattern' | 'prompt' | 'json';
+  | 'map' | 'table' | 'pattern' | 'prompt' | 'json'
+  /** 0122: grupo do Teams (combobox dos grupos disponíveis; valor = id do grupo em texto). */
+  | 'teams-group';
 
 /** Quem lê a chave. */
 export type SettingReader = 'api' | 'skills' | 'front' | 'executor';

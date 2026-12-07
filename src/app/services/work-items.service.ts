@@ -121,6 +121,14 @@ export interface WorkItemSearchHit {
   updatedAt: string;
 }
 
+/** 0122: corpo do `PATCH WorkItems/tasks/{n}/teams` (grupo = id do grupo do Teams em texto). */
+export interface UpdateTeamsTaskRequest {
+  group: string;
+  template?: string | null;
+  title?: string | null;
+  message?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class WorkItemsService {
   private http = inject(HttpClient);
@@ -300,6 +308,19 @@ export class WorkItemsService {
   setTicketStatus(taskNumber: number, req: TicketStatusRequest): Observable<WorkItem> {
     return this.http.put<WorkItem>(`${this.apiUrl}/tasks/${taskNumber}/ticket`, { status: req.status, linkId: req.linkId ?? null })
       .pipe(this.fail(`Não foi possível atualizar o chamado da sub-tarefa ${formatWorkNumber(taskNumber)}.`));
+  }
+
+  /**
+   * 0122: troca o grupo (e, se vier, o modelo/título/mensagem) da sub-tarefa de mensagem no Teams — pendente, pausada,
+   * agendada, aguardando ou com falha. Devolve o item atualizado.
+   */
+  updateTeamsTask(taskNumber: number, req: UpdateTeamsTaskRequest): Observable<WorkItem> {
+    return this.http.patch<WorkItem>(`${this.apiUrl}/tasks/${taskNumber}/teams`, {
+      group: req.group,
+      template: req.template ?? null,
+      title: req.title ?? null,
+      message: req.message ?? null
+    }).pipe(this.fail(`Não foi possível trocar o grupo da sub-tarefa ${formatWorkNumber(taskNumber)}.`));
   }
 
   /** Materializa o item de um plano (cards antigos) — idempotente. */

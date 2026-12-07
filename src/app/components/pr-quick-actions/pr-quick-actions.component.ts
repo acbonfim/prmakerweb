@@ -11,6 +11,9 @@ import { CardPrStateService } from '../../services/card-pr-state.service';
 import { CliipboardService } from '../../services/cliipboard.service';
 import { TEAMS_PLUGIN_NAME, TeamsService } from '../../services/teams.service';
 import { ConfigureNowService } from '../configure-now/configure-now.service';
+import { MatDialog } from '@angular/material/dialog';
+import { approvalNeedsSetup, approvalUnavailable, approvalUsesGroups } from '../../services/teams-groups.logic';
+import { openTeamsApprovalDialog } from './teams-approval-dialog.component';
 
 interface StatusOption {
   value: GithubPrStatusTarget;
@@ -151,6 +154,7 @@ export class PrQuickActionsComponent {
   private state = inject(CardPrStateService);
   private teams = inject(TeamsService);
   private configureNow = inject(ConfigureNowService);
+  private dialog = inject(MatDialog);
   private clipboard = inject(CliipboardService);
   private snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
@@ -313,7 +317,8 @@ export class PrQuickActionsComponent {
   /** Motivo de o pedido de aprovação estar indisponível (null = pode pedir). */
   approvalBlockReason(pr: GithubPullRequest): string | null {
     const status = this.teams.status();
-    if (!status?.available) return 'Integração com o Teams indisponível';
+    // 0122: com grupos do Teams prontos o pedido vai para um grupo, mesmo sem o Workflow pessoal.
+    if (approvalUnavailable(status)) return 'Integração com o Teams indisponível';
     // 0111: sem o Teams configurado o botão fica ativo — o clique abre o passo a passo e, salvo, pede a aprovação.
     if (pr.status === 'LEGACY') return 'Registro legado: abra o PR antes de pedir aprovação';
     if (pr.status !== 'OPEN') return `PR ${pr.status}: só é possível pedir aprovação de PR aberto`;
@@ -327,8 +332,8 @@ export class PrQuickActionsComponent {
 
   /** 0111: o Teams ainda não foi configurado (o clique em "Pedir aprovação" oferece configurar agora). */
   needsTeamsSetup(): boolean {
-    const status = this.teams.status();
-    return !!status?.available && !status.configured;
+    // 0122: com grupos do Teams prontos, o Workflow pessoal não é exigido.
+    return approvalNeedsSetup(this.teams.status());
   }
 
   async requestApproval(pr: GithubPullRequest): Promise<void> {
@@ -341,13 +346,24 @@ export class PrQuickActionsComponent {
       if (this.needsTeamsSetup()) return;
     }
 
+    // 0122: com grupos do Teams, escolhe o grupo (vem o das Configurações) antes de enviar.
+    let groupId: number | null = null;
+    let chosenName: string | null = null;
+    const status = this.teams.status();
+    if (approvalUsesGroups(status)) {
+      const choice = await openTeamsApprovalDialog(this.dialog, { prNumber: pr.number ?? null, prTitle: pr.title ?? null, status });
+      if (!choice) return;
+      groupId = choice.groupId;
+      chosenName = choice.groupName || null;
+    }
+
     this.sendingApproval.update(set => new Set(set).add(pr.id));
     const done = () => this.sendingApproval.update(set => { const next = new Set(set); next.delete(pr.id); return next; });
 
-    this.teams.requestApproval(card, pr.id).subscribe({
+    this.teams.requestApproval(card, pr.id, groupId).subscribe({
       next: (res) => {
         done();
-        const group = res.groupName || this.teams.status()?.groupName;
+        const group = res.groupName || chosenName || this.teams.status()?.groupName;
         this.snackBar.open(`Aprovação do PR #${pr.number} pedida${group ? ' em ' + group : ' no Teams'}`, 'Ok', {
           horizontalPosition: 'right', verticalPosition: 'top', duration: 5000,
         });

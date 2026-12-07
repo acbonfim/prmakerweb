@@ -31,7 +31,7 @@ import { WiTypeChipsComponent, WiTypeIconComponent } from './wi-type-icon.compon
 import { defaultItemType, itemTypeLook } from './work-item-types';
 import { WiParamFieldComponent } from '../work-item-pickers/wi-param-field.component';
 import { WorkItemPickerSource } from '../work-item-pickers/work-item-picker-source.service';
-import { BranchSuggestContext } from '../work-item-pickers/param-input';
+import { BranchSuggestContext, isHiddenParam } from '../work-item-pickers/param-input';
 
 export interface WorkItemEditorDialogData {
   card: string;
@@ -192,10 +192,15 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
                     <mat-option [value]="k.kind"><span class="wie__kind-opt"><mat-icon>{{ k.icon }}</mat-icon>{{ k.label }}</span></mat-option>
                   }
                 </mat-select>
-                <select class="wi-select wie__exec" [(ngModel)]="t.executor" aria-label="Quem executa">
-                  <option ngValue="claude">Claude</option>
-                  <option ngValue="user">Você</option>
-                </select>
+                @if (t.kind === 'teams-message') {
+                  <!-- 0122: a mensagem no Teams é enviada pelo servidor -->
+                  <span class="wie__exec-auto" matTooltip="Enviada pelo servidor quando chegar a vez dela — sem o Claude">PRMake (automático)</span>
+                } @else {
+                  <select class="wi-select wie__exec" [(ngModel)]="t.executor" aria-label="Quem executa">
+                    <option ngValue="claude">Claude</option>
+                    <option ngValue="user">Você</option>
+                  </select>
+                }
                 <span class="wi-dlg__spacer"></span>
                 <button mat-icon-button type="button" [disabled]="first" (click)="move(i, -1)" matTooltip="Subir" aria-label="Subir"><mat-icon>arrow_upward</mat-icon></button>
                 <button mat-icon-button type="button" [disabled]="last" (click)="move(i, 1)" matTooltip="Descer" aria-label="Descer"><mat-icon>arrow_downward</mat-icon></button>
@@ -207,7 +212,8 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
                   <span>{{ p.label }}@if (p.required) { * }</span>
                   <app-wi-param-field [param]="p" [kind]="t.kind" [value]="t.params[p.key]" (valueChange)="setParam(t, p.key, $event)"
                                       [card]="data.card" [repository]="repoOf(t)" [sourceBranch]="sourceOf(t)"
-                                      [suggest]="suggest()" [githubUrl]="githubUrl()" />
+                                      [suggest]="suggest()" [githubUrl]="githubUrl()"
+                                      [teamsGroup]="t.params['group'] || null" (paramSet)="setParam(t, $event.key, $event.value)" />
                 </label>
               }
               @if (t.open) {
@@ -279,6 +285,8 @@ export function toTaskInput(d: TaskDraft): WorkTaskInput {
     .wie__kind-opt mat-icon { font-size: 18px; width: 18px; height: 18px; margin: 0 !important; color: var(--cc-text-2); }
     .wie-kind-panel .mat-mdc-option { min-height: 36px; }
     .wie__exec { width: auto; flex: 0 0 auto; padding: 4px 8px; }
+    .wie__exec-auto { flex: 0 0 auto; font-size: 12px; padding: 3px 8px; border-radius: 8px; color: #7f85f5;
+      border: 1px solid color-mix(in srgb, #7f85f5 40%, transparent); white-space: nowrap; }
     .wie__task-head .mat-mdc-icon-button { width: 32px; height: 32px; padding: 4px; }
     .wie__task-head .mat-mdc-icon-button mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .wie__param { flex-direction: row; align-items: flex-start; gap: 8px; }
@@ -402,7 +410,8 @@ export class WorkItemEditorDialogComponent {
   paramsOf(t: TaskDraft): TaskKindParam[] {
     const known = kindParams(t.kind, this.catalog());
     const extra = Object.keys(t.params).filter((k) => !known.some((p) => p.key === k)).map((k) => ({ key: k, label: k }));
-    return [...known, ...extra];
+    // 0122: `groupName` da mensagem no Teams vai junto com o grupo (não é campo).
+    return [...known, ...extra].filter((p) => !isHiddenParam(t.kind, p.key));
   }
 
   statusLabel(status: string): string {

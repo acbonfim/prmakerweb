@@ -72,6 +72,12 @@ export class SideMenuComponent {
       link: 'auth/reverse-engineering'
     },
     {
+      // 0122: grupos do Teams — todos cadastram e leem (editar/remover = quem criou ou admin, dentro da tela).
+      label: 'Grupos do Teams',
+      icon: 'forum',
+      link: 'auth/teams-groups'
+    },
+    {
       label: 'Gestão de usuários',
       icon: 'manage_accounts',
       link: 'auth/user/manager',

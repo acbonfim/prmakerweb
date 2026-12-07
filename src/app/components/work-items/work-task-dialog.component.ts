@@ -56,7 +56,11 @@ import { WorkDeliverablesComponent } from './work-deliverables.component';
 import { WorkEvidenceGalleryComponent } from './work-evidence-gallery.component';
 import { filesOfTask } from './work-item-files';
 import { WorkItemPickerSource } from '../work-item-pickers/work-item-picker-source.service';
-import { paramDisplay, paramInput, paramLink, paramOptions } from '../work-item-pickers/param-input';
+import { isHiddenParam, paramDisplay, paramInput, paramLink, paramOptions } from '../work-item-pickers/param-input';
+import { PmComboComponent } from '../pm-combo/pm-combo.component';
+import { PmComboOption } from '../pm-combo/pm-combo.logic';
+import { TeamsGroupsService } from '../../services/teams-groups.service';
+import { canEditTeamsTask, groupOptions, templateValue, teamsTaskOutput } from '../../services/teams-groups.logic';
 
 export interface WorkTaskDialogData {
   card: string;
@@ -79,7 +83,7 @@ export interface WorkTaskDialogData {
 @Component({
   selector: 'app-work-task-dialog',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, CodeSnapshotsComponent, TaskPendencyComponent, WorkItemFilesComponent, WorkDeliverablesComponent, WorkEvidenceGalleryComponent],
+  imports: [DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, CodeSnapshotsComponent, TaskPendencyComponent, WorkItemFilesComponent, WorkDeliverablesComponent, WorkEvidenceGalleryComponent, PmComboComponent],
   encapsulation: ViewEncapsulation.None,
   template: `
     <!-- 0087: links de código (ref:) e de itens da engenharia reversa/Base Solvace abrem o popover aqui também -->
@@ -102,7 +106,7 @@ export interface WorkTaskDialogData {
         @if (task(); as t) {
           <div class="wtd__facts">
             <span class="wi-chip"><mat-icon>{{ kind().icon }}</mat-icon>{{ kind().label }}</span>
-            <span class="wi-chip"><mat-icon>{{ t.executor === 'user' ? 'person' : 'smart_toy' }}</mat-icon>{{ executor(t.executor) }}</span>
+            <span class="wi-chip"><mat-icon>{{ isTeams() ? 'bolt' : t.executor === 'user' ? 'person' : 'smart_toy' }}</mat-icon>{{ executor(t.executor, t.kind) }}</span>
             <span class="wi-chip">Ordem {{ t.order }}</span>
             @if (t.stepKey) { <span class="wi-chip" matTooltip="Etapa do plano ligada a esta sub-tarefa"><mat-icon>account_tree</mat-icon>{{ t.stepKey }}</span> }
             @if (t.startedAt) { <span class="wi-muted">Início {{ t.startedAt | date:'dd/MM/yy HH:mm' }}</span> }
@@ -146,6 +150,41 @@ export interface WorkTaskDialogData {
                   </td></tr>
                 }
               </tbody></table>
+            </section>
+          }
+
+          @if (isTeams()) {
+            <!-- 0122: mensagem no Teams — o envio (grupo, quando, PRs) e a troca do grupo antes do envio ou depois da falha -->
+            <section class="wi-sec wtd__teams">
+              <h4 class="wi-sec__title">Mensagem no Teams</h4>
+              @if (teamsSent(); as sent) {
+                <div class="wi-note wtd__teams-ok"><mat-icon>check_circle</mat-icon>
+                  <span>Enviada para <b>{{ sent.groupName || teamsGroupName() || 'o grupo' }}</b>@if (sent.sentAt) { em {{ sent.sentAt | date:'dd/MM/yy HH:mm' }} }.
+                    @if (sent.prs.length) {
+                      <br>PRs: @for (pr of sent.prs; track $index; let last = $last) {
+                        @if (pr.url) { <a class="wi-link" [href]="pr.url" target="_blank" rel="noopener">{{ pr.number ? '#' + pr.number : pr.url }}</a> }
+                        @else { #{{ pr.number }} }{{ last ? '' : ', ' }}
+                      }
+                    }
+                  </span>
+                </div>
+              } @else if (t.status === 'failed') {
+                <div class="wi-note wi-note--warn"><mat-icon>error_outline</mat-icon>
+                  <span>O envio falhou. Troque o grupo abaixo (se a URL do grupo venceu ou ele foi desativado) e use <b>Tentar de novo</b>.</span></div>
+              } @else if (!teamsEditable()) {
+                <p class="wi-muted wtd__small">Enviada pelo servidor quando chegar a vez dela, sem o Claude.</p>
+              }
+              @if (teamsEditable()) {
+                <div class="wtd__teams-form">
+                  <label class="wi-field"><span>Grupo</span>
+                    <app-pm-combo [options]="teamsGroupOpts()" [value]="teamsGroup()" (valueChange)="teamsGroup.set($event)" (picked)="teamsPicked = $event"
+                                  placeholder="Escolha o grupo" ariaLabel="Grupo do Teams" icon="forum" [loading]="teamsLoading()"
+                                  noOptionsText="Nenhum grupo pronto — cadastre em Grupos do Teams" /></label>
+                  <button mat-stroked-button [disabled]="busy() || !teamsGroup() || teamsGroup() === teamsCurrentGroup()" (click)="saveTeamsGroup()">
+                    <mat-icon>save</mat-icon>Trocar o grupo</button>
+                </div>
+                <p class="wi-muted wtd__small">Só aparecem grupos ativos e com a URL do Workflow.</p>
+              }
             </section>
           }
 
@@ -301,6 +340,11 @@ export interface WorkTaskDialogData {
     .wtd__ticket-acts { display: flex; flex-wrap: wrap; gap: 8px; }
     .wtd__ticket-acts .mat-mdc-button-base mat-icon { margin-right: 4px; }
     .wtd__subtitle { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--cc-text-2); }
+    .wtd__teams-ok { background: rgba(63,185,80,.07); border-color: rgba(63,185,80,.3); }
+    .wtd__teams-ok mat-icon { color: #3fb950; }
+    .wtd__teams-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+    .wtd__teams-form .wi-field { flex: 1 1 240px; }
+    .wtd__teams-form .mat-mdc-button-base mat-icon { margin-right: 4px; }
     .wtd__raw { font-size: 12.5px; }
     .wtd__raw summary { cursor: pointer; width: fit-content; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cc-text-3); }
     .wtd__raw[open] summary { margin-bottom: 6px; }
@@ -348,7 +392,9 @@ export class WorkTaskDialogComponent {
     const repo = `${values['repository'] ?? ''}`.trim()
       || (this.item()?.tasks ?? []).map((x) => `${x.params?.['repository'] ?? ''}`.trim()).find(Boolean) || null;
     const base = this.pickers.githubUrl();
-    const keys = [...known.map((p) => p.key).filter((k) => k in values), ...Object.keys(values).filter((k) => !known.some((p) => p.key === k))];
+    const keys = [...known.map((p) => p.key).filter((k) => k in values), ...Object.keys(values).filter((k) => !known.some((p) => p.key === k))]
+      .filter((k) => !isHiddenParam(t.kind, k));
+    const names = this.teamsNames();
     return keys.map((key) => {
       const def = known.find((p) => p.key === key) ?? { key, label: key };
       const input = paramInput(def, t.kind);
@@ -356,7 +402,7 @@ export class WorkTaskDialogComponent {
       return {
         key,
         label: def.label || key,
-        display: paramDisplay(input, value, paramOptions(def)),
+        display: paramDisplay(input, value, paramOptions(def), names),
         url: paramLink(input, value, base, repo),
         long: input === 'textarea' || value.length > 80
       };
@@ -385,6 +431,33 @@ export class WorkTaskDialogComponent {
   readonly showGenerated = computed(() => this.generatedCount() > 0 || this.task()?.status === 'completed');
   readonly undoParams = computed(() => Object.entries(this.task()?.undo?.params ?? {}));
 
+  // ── 0122: mensagem no Teams ────────────────────────────────────────────────────────────────
+  private teams = inject(TeamsGroupsService);
+  readonly isTeams = computed(() => this.task()?.kind === 'teams-message');
+  readonly teamsEditable = computed(() => !this.data.readOnly && canEditTeamsTask(this.task()));
+  readonly teamsSent = computed(() => teamsTaskOutput(this.task()?.output));
+  readonly teamsCurrentGroup = computed(() => `${this.task()?.params?.['group'] ?? ''}`.trim() || null);
+  readonly teamsGroupName = computed(() => this.teamsNames()[this.teamsCurrentGroup() ?? ''] || null);
+  /** Escolha da combobox (começa no grupo atual). */
+  readonly teamsGroup = signal<string | null>(null);
+  teamsPicked: PmComboOption | null = null;
+  readonly teamsLoading = computed(() => this.teams.available() === null);
+  readonly teamsGroupOpts = computed(() => groupOptions(this.teams.available(), {
+    current: this.teamsCurrentGroup(),
+    currentName: this.task()?.params?.['groupName'] || null
+  }));
+  /** Id → nome dos grupos e modelos do Teams (leitura dos parâmetros). */
+  readonly teamsNames = computed<Record<string, string>>(() => {
+    const out: Record<string, string> = {};
+    if (!this.isTeams()) return out;
+    const p = this.task()?.params ?? {};
+    const gid = `${p['group'] ?? ''}`.trim();
+    if (gid && p['groupName']) out[gid] = p['groupName'];
+    for (const g of this.teams.all() ?? this.teams.available() ?? []) out[`${g.id}`] = g.name;
+    for (const tpl of this.teams.templatesCache() ?? []) out[templateValue(tpl)] = tpl.name;
+    return out;
+  });
+
   readonly num = formatWorkNumber;
   readonly executor = executorLabel;
   readonly actionLook = (a: WorkTaskAction) => TASK_ACTION_LABELS[a];
@@ -407,8 +480,35 @@ export class WorkTaskDialogComponent {
 
   reload(): void {
     this.api.get(this.data.itemNumber).subscribe({
-      next: (it) => { this.item.set(it); this.error.set(null); this.loadPlan(); },
+      next: (it) => { this.item.set(it); this.error.set(null); this.loadPlan(); this.loadTeams(); },
       error: (e) => { if (!this.item()) this.error.set(e.message); }
+    });
+  }
+
+  /** 0122: grupos e modelos do Teams só para a sub-tarefa de mensagem (a combobox começa no grupo atual). */
+  private loadTeams(): void {
+    if (!this.isTeams()) return;
+    void this.teams.loadAvailable();
+    void this.teams.loadAll();
+    void this.teams.loadTemplates();
+    if (!this.teamsGroup() || !this.teamsEditable()) this.teamsGroup.set(this.teamsCurrentGroup());
+  }
+
+  /** 0122: troca o grupo da mensagem (mantém modelo, título e mensagem); o nome vai junto no servidor. */
+  saveTeamsGroup(): void {
+    const t = this.task();
+    const group = this.teamsGroup();
+    if (!t || !group || this.busy() || !this.teamsEditable()) return;
+    this.busy.set(true);
+    const p = t.params ?? {};
+    this.api.updateTeamsTask(t.number, { group, template: p['template'] || null, title: p['title'] || null, message: p['message'] || null }).subscribe({
+      next: (it) => {
+        this.busy.set(false);
+        const name = this.teamsPicked?.value === group ? this.teamsPicked.label : (this.teamsNames()[group] || 'o novo grupo');
+        this.snack.open(`${formatWorkNumber(t.number)}: a mensagem vai para ${name}.`, 'Ok', { duration: 3500 });
+        this.applyOrReload(it);
+      },
+      error: (e) => { this.busy.set(false); this.snack.open(e.message, 'Fechar', { duration: 8000 }); }
     });
   }
 

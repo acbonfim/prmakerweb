@@ -25,7 +25,9 @@ export type TaskKind = 'branch' | 'cherry-pick' | 'code' | 'pr' | 'devops-state'
  * `state` = estados do card no DevOps, `commits` = seletor de commits, `select` = `options`. Sem `input` no catálogo,
  * o editor deduz pelo nome do parâmetro (`paramInput` em work-item-pickers).
  */
-export type TaskParamInput = 'repository' | 'branch' | 'target-branch' | 'state' | 'commits' | 'text' | 'textarea' | 'select' | 'pull-request' | 'environments';
+export type TaskParamInput = 'repository' | 'branch' | 'target-branch' | 'state' | 'commits' | 'text' | 'textarea' | 'select' | 'pull-request' | 'environments'
+  /** 0122: grupo do Teams (só os disponíveis) e modelo de mensagem do grupo. */
+  | 'teams-group' | 'teams-template';
 /** Opção de um parâmetro `select` (texto simples ou `{value, label}`). */
 export type TaskParamOption = string | { value: string; label?: string | null };
 export type WorkItemLinkKind = 'pr' | 'branch' | 'commit' | 'doc' | 'attachment' | 'timeline' | (string & {});
@@ -699,7 +701,9 @@ export function originIcon(origin: string | null | undefined): string {
   }
 }
 
-export function executorLabel(executor: string | null | undefined): string {
+export function executorLabel(executor: string | null | undefined, kind?: string | null): string {
+  // 0122: a mensagem no Teams é enviada pelo servidor, sem o Claude nem o executor.
+  if (kind === 'teams-message') return 'PRMake (automático)';
   return executor === 'user' ? 'Você' : 'Claude';
 }
 
@@ -720,7 +724,9 @@ const KIND_DEFAULTS: Record<string, { label: string; icon: string }> = {
   'devops-action': { label: 'Ação no DevOps', icon: 'bolt' },
   'pr-text': { label: 'Texto do PR (PRMake)', icon: 'article' },
   'sql-query': { label: 'Consulta SQL', icon: 'manage_search' },
-  'env-validation': { label: 'Validar no ambiente', icon: 'screenshot_monitor' }
+  'env-validation': { label: 'Validar no ambiente', icon: 'screenshot_monitor' },
+  // 0122: mensagem num grupo do Teams (enviada pelo servidor).
+  'teams-message': { label: 'Mensagem no Teams', icon: 'forum' }
 };
 
 export function kindInfo(kind: string | null | undefined, catalog?: WorkItemCatalog | null): { label: string; icon: string } {

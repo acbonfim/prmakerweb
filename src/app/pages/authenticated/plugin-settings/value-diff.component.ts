@@ -1,6 +1,8 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { JSON_TYPES, collapseDiff, isShortValue, lineDiff, prettyJson } from './plugin-settings.logic';
+import { TeamsGroupsService } from '../../../services/teams-groups.service';
+import { groupNameOf } from '../../../services/teams-groups.logic';
 
 /**
  * Antes → depois de um valor (0086): curto numa linha; longo/JSON em diff por linhas (linhas incluídas/removidas
@@ -69,8 +71,19 @@ export class SettingValueDiffComponent {
     del: this.full().filter(l => l.type === 'del').length,
   }));
 
+  /** 0122: `teams-group` mostra o nome do grupo (o valor gravado é o id). */
+  private teams = inject(TeamsGroupsService);
+
+  constructor() {
+    effect(() => {
+      if (this.type() === 'teams-group') untracked(() => void this.teams.loadAll());
+    });
+  }
+
   show(v: string | null): string {
     if (v === null) return '(não existia)';
-    return v === '' ? '(vazio)' : v;
+    if (v === '') return '(vazio)';
+    if (this.type() === 'teams-group') return `${groupNameOf(this.teams.all(), v)} (${v})`;
+    return v;
   }
 }
