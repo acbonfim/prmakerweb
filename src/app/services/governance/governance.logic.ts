@@ -638,10 +638,22 @@ export function cardTokenUsage(row: Pick<GovernanceCardRow, 'cardNumber' | 'usag
       ? { freshInput: (u.freshInputTokens ?? 0) + unsplit, cacheRead: u.cacheReadTokens ?? 0, cacheWrite: u.cacheWriteTokens ?? 0 }
       : { input: u.inputTokens ?? 0 }),
     output: u.outputTokens ?? 0,
+    models: (u.models ?? []).map((m) => ({ model: m.model, freshInput: m.freshInputTokens, cacheRead: m.cacheReadTokens,
+      cacheWrite: m.cacheWriteTokens, output: m.outputTokens, turns: null })),
+    reads: readsOf(u.reads),
     reportedCostUsd: u.costUsd ?? null,
     reportedBy: 'Claude Code',
     calls: u.runs ?? null,
     title: `Consumo do card ${row.cardNumber}`,
     subtitle: `${u.runs} ${u.runs === 1 ? 'execução' : 'execuções'} do executor (análise, correção, itens e especialista)`,
   };
+}
+
+/** Leituras por origem no formato do painel (fração da engenharia reversa sobre o total lido); null sem leitura. */
+function readsOf(reads: { key: string; calls: number; tokens: number }[] | null | undefined): TokenUsage['reads'] {
+  const sources = (reads ?? []).filter((r) => r.calls > 0 || r.tokens > 0);
+  if (!sources.length) return null;
+  const total = sources.reduce((s, r) => s + r.tokens, 0);
+  const re = sources.filter((r) => r.key === 're').reduce((s, r) => s + r.tokens, 0);
+  return { sources, reverseShare: total > 0 ? re / total : null };
 }

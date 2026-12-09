@@ -225,6 +225,10 @@ export interface GovernanceCardUsage {
   cacheWriteTokens: number;
   totalTokens: number;
   runs: number;
+  /** As mesmas partes por modelo (o custo de cada parte sai do preço de cada modelo). */
+  models?: { model: string; freshInputTokens: number; cacheReadTokens: number; cacheWriteTokens: number; outputTokens: number; runs: number }[];
+  /** De onde as sessões dos planos do card leram (engenharia reversa, base antiga/KC, código, buscas). */
+  reads?: { key: string; calls: number; tokens: number }[];
 }
 
 /**
