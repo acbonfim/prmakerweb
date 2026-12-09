@@ -9,6 +9,7 @@ import {
   RULE_CATEGORIES, RULE_CATEGORY_LABEL, TimelineKind, TimelineRow,
 } from './governance.model';
 import { formatDuration, parseApiDate } from '../usage/usage.model';
+import type { TokenUsage } from '../token-pricing.service';
 
 // ───────────────────────── números e durações ─────────────────────────
 
@@ -622,3 +623,25 @@ export function apiErrorMessage(err: unknown, fallback: string): string {
 
 /** Valor de segredo que a API devolve mascarado; mandado de volta igual, mantém o valor guardado. */
 export const MASKED_SECRET = '***';
+
+/**
+ * Consumo do card no formato do `<app-token-usage>` (custo informado pelo Claude Code + as partes da entrada); null quando
+ * nenhum pedido do executor rodou no card. Pedidos antigos sem as partes entram só como entrada total.
+ */
+export function cardTokenUsage(row: Pick<GovernanceCardRow, 'cardNumber' | 'usage'>): TokenUsage | null {
+  const u = row.usage;
+  if (!u || (!u.runs && !u.totalTokens && !u.costUsd)) return null;
+  const parts = (u.freshInputTokens ?? 0) + (u.cacheReadTokens ?? 0) + (u.cacheWriteTokens ?? 0);
+  const unsplit = Math.max(0, (u.inputTokens ?? 0) - parts);
+  return {
+    ...(parts > 0
+      ? { freshInput: (u.freshInputTokens ?? 0) + unsplit, cacheRead: u.cacheReadTokens ?? 0, cacheWrite: u.cacheWriteTokens ?? 0 }
+      : { input: u.inputTokens ?? 0 }),
+    output: u.outputTokens ?? 0,
+    reportedCostUsd: u.costUsd ?? null,
+    reportedBy: 'Claude Code',
+    calls: u.runs ?? null,
+    title: `Consumo do card ${row.cardNumber}`,
+    subtitle: `${u.runs} ${u.runs === 1 ? 'execução' : 'execuções'} do executor (análise, correção, itens e especialista)`,
+  };
+}

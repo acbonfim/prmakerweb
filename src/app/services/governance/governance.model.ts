@@ -211,6 +211,20 @@ export interface GovernanceCardRow {
   tasksDone: number;
   blocked: number;
   status: string | null;
+  /** Consumo do Claude no card (pedidos do executor: análise, correção, itens, especialista). */
+  usage?: GovernanceCardUsage | null;
+}
+
+/** Soma do consumo dos pedidos do executor do card; entrada = nova + cache lido + cache escrito. */
+export interface GovernanceCardUsage {
+  costUsd: number;
+  inputTokens: number;
+  outputTokens: number;
+  freshInputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  totalTokens: number;
+  runs: number;
 }
 
 /**
