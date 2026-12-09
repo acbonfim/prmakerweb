@@ -1,5 +1,5 @@
 import {
-  apiErrorMessage, buildCardTimeline, decodeWarningHeader, dayKeys, evaluateLocally, fmtMs, globMatch, groupRulesByCategory, median,
+  apiErrorMessage, buildCardTimeline, cardTokenUsage, decodeWarningHeader, dayKeys, evaluateLocally, fmtMs, globMatch, groupRulesByCategory, median,
   moveItem, newHook, newRule, normalizeRule, normalizeUserDetail, parseBlockedBody, percentile, perDayStack, periodRange, renumber, ruleMatches,
   slugify, sortRows, toggleSort, validateGlob, validateHook, validateKey, validateMilestones, validateRegex, validateRule,
 } from './governance.logic';
@@ -336,6 +336,30 @@ describe('governance.logic (0098)', () => {
     it('embutida não pode ser apagada', (done) => {
       const api = new GovernanceDemoApi();
       api.deleteRule('r-no-merge').subscribe({ error: (e) => { expect(e.status).toBe(409); done(); } });
+    });
+  });
+
+  describe('cardTokenUsage', () => {
+    const usage = { costUsd: 1.75, inputTokens: 140_000, outputTokens: 3_000, freshInputTokens: 10_000, cacheReadTokens: 85_000,
+      cacheWriteTokens: 5_000, totalTokens: 143_000, runs: 2 };
+
+    it('sem execução não mostra nada', () => {
+      expect(cardTokenUsage({ cardNumber: 1, usage: null })).toBeNull();
+      expect(cardTokenUsage({ cardNumber: 1, usage: { ...usage, costUsd: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, runs: 0 } })).toBeNull();
+    });
+
+    it('custo informado + partes; entrada antiga sem partes conta como nova', () => {
+      const u = cardTokenUsage({ cardNumber: 79924, usage })!;
+      expect(u.reportedCostUsd).toBe(1.75);
+      expect([u.freshInput, u.cacheRead, u.cacheWrite, u.output]).toEqual([50_000, 85_000, 5_000, 3_000]);
+      expect(u.subtitle).toContain('2 execuções');
+    });
+
+    it('só a entrada total quando nenhum pedido trouxe as partes', () => {
+      const u = cardTokenUsage({ cardNumber: 1, usage: { ...usage, freshInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, runs: 1 } })!;
+      expect(u.input).toBe(140_000);
+      expect(u.freshInput).toBeUndefined();
+      expect(u.subtitle).toContain('1 execução');
     });
   });
 });

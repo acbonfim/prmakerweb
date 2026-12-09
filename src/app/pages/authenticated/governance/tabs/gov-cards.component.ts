@@ -5,7 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GovernanceCardRow, statusLabel } from '../../../../services/governance/governance.model';
-import { fmtMs, fmtNum } from '../../../../services/governance/governance.logic';
+import { cardTokenUsage, fmtMs, fmtNum } from '../../../../services/governance/governance.logic';
+import { TokenUsageComponent } from '../../../../components/token-usage/token-usage.component';
 import { formatDateTime } from '../../../../services/usage/usage.model';
 import { GovernanceStore } from '../governance.store';
 import { GovCardTimelineComponent } from './gov-card-timeline.component';
@@ -16,7 +17,7 @@ const PAGE_SIZE = 20;
 @Component({
   selector: 'app-gov-cards',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, GovCardTimelineComponent],
+  imports: [FormsModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, GovCardTimelineComponent, TokenUsageComponent],
   templateUrl: './gov-cards.component.html',
   styleUrls: ['../governance-shared.css'],
 })
@@ -32,6 +33,8 @@ export class GovCardsComponent {
   readonly search = signal('');
   readonly user = signal('');
 
+  /** Consumo de cada card da página (o mesmo objeto entre renders — o popover não reabre a cada ciclo). */
+  readonly usages = computed(() => new Map(this.rows().map((r) => [r.cardNumber, cardTokenUsage(r)])));
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / PAGE_SIZE)));
 
   constructor() {

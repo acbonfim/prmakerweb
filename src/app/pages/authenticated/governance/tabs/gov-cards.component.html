@@ -28,6 +28,7 @@
             <th class="num" matTooltip="Duração do plano de correção">Correção</th>
             <th class="num" matTooltip="Da primeira à última atividade">Lead time</th>
             <th class="num">Itens</th><th class="num">Sub-tarefas</th><th class="num">Barradas</th>
+            <th matTooltip="Tokens e custo em dólar do Claude no card (análise, correção, itens e especialista) — clique para ver as partes">Consumo</th>
             <th>Marcos</th><th>Situação</th><th>Última</th>
           </tr>
         </thead>
@@ -46,6 +47,9 @@
               <td class="num">{{ num(c.tasksDone) }}</td>
               <td class="num" [class.bad]="c.blocked > 0">{{ num(c.blocked) }}</td>
               <td>
+                @if (usages().get(c.cardNumber); as u) { <app-token-usage [usage]="u" [plain]="true" xPosition="before" /> } @else { <span class="muted">—</span> }
+              </td>
+              <td>
                 <span class="dots" [matTooltip]="milestoneText(c)">
                   @for (m of c.milestones; track m.key) { <i></i> }
                   <small>{{ c.milestones.length }}</small>
@@ -55,7 +59,7 @@
               <td>{{ dt(c.lastActivityAt) }}</td>
             </tr>
           } @empty {
-            <tr><td colspan="14" class="muted">{{ loading() ? 'Carregando…' : 'Nenhum card com atividade no período.' }}</td></tr>
+            <tr><td colspan="15" class="muted">{{ loading() ? 'Carregando…' : 'Nenhum card com atividade no período.' }}</td></tr>
           }
         </tbody>
       </table>
