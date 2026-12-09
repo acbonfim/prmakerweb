@@ -355,6 +355,16 @@ describe('governance.logic (0098)', () => {
       expect(u.subtitle).toContain('2 execuções');
     });
 
+    it('modelos e leituras por origem vão para o painel', () => {
+      const u = cardTokenUsage({ cardNumber: 1, usage: { ...usage,
+        models: [{ model: 'claude-sonnet-5-5', freshInputTokens: 10, cacheReadTokens: 20, cacheWriteTokens: 30, outputTokens: 40, runs: 2 }],
+        reads: [{ key: 're', calls: 3, tokens: 7_500 }, { key: 'code-explore', calls: 1, tokens: 2_500 }, { key: 'base', calls: 0, tokens: 0 }] } })!;
+      expect(u.models).toEqual([{ model: 'claude-sonnet-5-5', freshInput: 10, cacheRead: 20, cacheWrite: 30, output: 40, turns: null }]);
+      expect(u.reads?.sources.map((s) => s.key)).toEqual(['re', 'code-explore']);
+      expect(u.reads?.reverseShare).toBe(0.75);
+      expect(cardTokenUsage({ cardNumber: 1, usage })!.reads).toBeNull();
+    });
+
     it('só a entrada total quando nenhum pedido trouxe as partes', () => {
       const u = cardTokenUsage({ cardNumber: 1, usage: { ...usage, freshInputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0, runs: 1 } })!;
       expect(u.input).toBe(140_000);
