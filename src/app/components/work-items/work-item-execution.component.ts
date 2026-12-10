@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -128,7 +128,7 @@ const FLASH_MS = 1_600;
 @Component({
   selector: 'app-work-item-execution',
   standalone: true,
-  imports: [WorkItemFlowComponent, DatePipe, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PlanMarkdownPipe, TaskPendencyComponent, WiTypeIconComponent, WorkItemQuestionsComponent,
+  imports: [WorkItemFlowComponent, DatePipe, NgTemplateOutlet, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PlanMarkdownPipe, TaskPendencyComponent, WiTypeIconComponent, WorkItemQuestionsComponent,
     WorkTaskControlsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -258,18 +258,8 @@ const FLASH_MS = 1_600;
                         }
                       </span>
                     }
-                    @if (ticketDraft()?.task === t.number) {
-                      <div class="wie__ticket-form" role="group" [attr.aria-label]="'Anexar chamado em ' + num(t.number)">
-                        <input class="wie__input" type="url" required [value]="ticketDraft()!.url" (input)="draftField('url', $any($event.target).value)"
-                               (keydown.enter)="saveTicket(t)" (keydown.escape)="ticketDraft.set(null)" placeholder="Link do chamado (obrigatório)" aria-label="Link do chamado" />
-                        <input class="wie__input wie__input--short" [value]="ticketDraft()!.title" (input)="draftField('title', $any($event.target).value)"
-                               (keydown.enter)="saveTicket(t)" (keydown.escape)="ticketDraft.set(null)" placeholder="Título ou número (opcional)" aria-label="Título ou número do chamado" />
-                        <button mat-button (click)="ticketDraft.set(null)" [disabled]="busyTask() === t.number">Cancelar</button>
-                        <button mat-flat-button color="primary" (click)="saveTicket(t)" [disabled]="!ticketDraft()!.url.trim() || busyTask() === t.number">Anexar</button>
-                      </div>
-                    }
-                    @if (ticketDraft()?.task === t.number) {
-                      <small class="wie__ticket-help">A sub-tarefa conclui sozinha quando o chamado for marcado como resolvido.</small>
+                    @if (ticketDraft()?.task === t.number && sideTurn()?.number !== t.number) {
+                      <ng-container [ngTemplateOutlet]="ticketForm" [ngTemplateOutletContext]="{ $implicit: t }" />
                     }
                   </div>
                   <span class="wie__task-label" [style.color]="taskLook(t).color">{{ taskLabel(t) }}</span>
@@ -303,13 +293,6 @@ const FLASH_MS = 1_600;
                 </li>
               }
             </ol>
-            <mat-menu #ticketMenu="matMenu">
-              <ng-template matMenuContent let-t="t" let-acts="acts">
-                @for (a of acts; track a) {
-                  <button mat-menu-item (click)="ticketAct(t, a)"><mat-icon>{{ ticketLook(a).icon }}</mat-icon>{{ a === 'attach' ? 'Anexar outro chamado' : ticketLook(a).label }}</button>
-                }
-              </ng-template>
-            </mat-menu>
           } @else if (!error()) {
             <p class="wie__muted">Carregando…</p>
           }
@@ -398,13 +381,34 @@ const FLASH_MS = 1_600;
                   <span>É a sua vez em <b>{{ num(pt.number) }}</b> — {{ pt.title }}.</span>
                 </div>
                 @if (pt.description) { <div class="wie__unblock-why wie__md-block" [innerHTML]="pt.description | planMarkdown"></div> }
-                <div class="wie__unblock-actions">
-                  <button mat-button (click)="openTask(item()!, pt)">Ver a sub-tarefa</button>
-                  @for (a of readOnly() || openTicket(pt) ? [] : userActions(pt); track a) {
-                    <button mat-stroked-button (click)="taskAct(pt, a)" [disabled]="busyTask() === pt.number">
-                      <mat-icon>{{ actionLook(a).icon }}</mat-icon>{{ actionLook(a).label }}
-                    </button>
+                @if (ticketDraft()?.task === pt.number) {
+                  <ng-container [ngTemplateOutlet]="ticketForm" [ngTemplateOutletContext]="{ $implicit: pt }" />
+                }
+                <!-- Ação principal em largura cheia; as outras numa grade que se distribui pela largura da coluna -->
+                <div class="wie__turn-actions">
+                  @if (turnActions(); as ta) {
+                    @if (ta.attach && ticketDraft()?.task !== pt.number) {
+                      <button mat-flat-button color="primary" class="wie__turn-main" (click)="startTicket(pt)" [disabled]="busyTask() === pt.number"
+                              matTooltip="Informe o link do chamado aberto — a sub-tarefa aguarda o chamado ser resolvido">
+                        <mat-icon>add_link</mat-icon>Anexar chamado
+                      </button>
+                    } @else if (ta.menu.length) {
+                      <button mat-flat-button color="primary" class="wie__turn-main" [matMenuTriggerFor]="ticketMenu" [matMenuTriggerData]="{ t: pt, acts: ta.menu }"
+                              [disabled]="busyTask() === pt.number" matTooltip="Marcar o status do chamado — resolvido conclui a sub-tarefa sozinha">
+                        <mat-icon>confirmation_number</mat-icon>Status do chamado<mat-icon class="wie__ticket-caret">arrow_drop_down</mat-icon>
+                      </button>
+                    } @else if (ta.primary; as a) {
+                      <button mat-flat-button color="primary" class="wie__turn-main" (click)="taskAct(pt, a)" [disabled]="busyTask() === pt.number">
+                        <mat-icon>{{ actionLook(a).icon }}</mat-icon>{{ actionLook(a).label }}
+                      </button>
+                    }
+                    @for (a of ta.rest; track a) {
+                      <button mat-stroked-button class="wie__turn-act" (click)="taskAct(pt, a)" [disabled]="busyTask() === pt.number">
+                        <mat-icon>{{ actionLook(a).icon }}</mat-icon>{{ actionLook(a).label }}
+                      </button>
+                    }
                   }
+                  <button mat-button class="wie__turn-open" (click)="openTask(item()!, pt)"><mat-icon>open_in_new</mat-icon>Ver a sub-tarefa</button>
                 </div>
               </div>
             } @else if (mergeWait(); as mw) {
@@ -415,6 +419,27 @@ const FLASH_MS = 1_600;
           </aside>
         }
       </div>
+
+      <mat-menu #ticketMenu="matMenu">
+        <ng-template matMenuContent let-t="t" let-acts="acts">
+          @for (a of acts; track a) {
+            <button mat-menu-item (click)="ticketAct(t, a)"><mat-icon>{{ ticketLook(a).icon }}</mat-icon>{{ a === 'attach' ? 'Anexar outro chamado' : ticketLook(a).label }}</button>
+          }
+        </ng-template>
+      </mat-menu>
+
+      <!-- Anexar chamado: na linha da sub-tarefa ou, quando é a vez da pessoa, no quadro da direita -->
+      <ng-template #ticketForm let-t>
+        <div class="wie__ticket-form" role="group" [attr.aria-label]="'Anexar chamado em ' + num(t.number)">
+          <input class="wie__input" type="url" required [value]="ticketDraft()!.url" (input)="draftField('url', $any($event.target).value)"
+                 (keydown.enter)="saveTicket(t)" (keydown.escape)="ticketDraft.set(null)" placeholder="Link do chamado (obrigatório)" aria-label="Link do chamado" />
+          <input class="wie__input wie__input--short" [value]="ticketDraft()!.title" (input)="draftField('title', $any($event.target).value)"
+                 (keydown.enter)="saveTicket(t)" (keydown.escape)="ticketDraft.set(null)" placeholder="Título ou número (opcional)" aria-label="Título ou número do chamado" />
+          <button mat-button (click)="ticketDraft.set(null)" [disabled]="busyTask() === t.number">Cancelar</button>
+          <button mat-flat-button color="primary" (click)="saveTicket(t)" [disabled]="!ticketDraft()!.url.trim() || busyTask() === t.number">Anexar</button>
+        </div>
+        <small class="wie__ticket-help">A sub-tarefa conclui sozinha quando o chamado for marcado como resolvido.</small>
+      </ng-template>
 
       @if (item(); as it) {
         @if (!readOnly()) {
@@ -502,6 +527,15 @@ const FLASH_MS = 1_600;
     .wie__unblock-grow.mat-mdc-icon-button:hover { color: var(--cc-text-1, inherit); }
     .wie__unblock-grow mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .wie__unblock-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    /* Cada botão no tamanho do texto; o que não cabe quebra de linha e estica para ocupar a largura (nada cortado). */
+    .wie__turn-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wie__turn-actions .mat-mdc-button-base { margin: 0; white-space: nowrap; }
+    .wie__turn-actions mat-icon { margin-right: 4px; flex: none; }
+    .wie__turn-act { flex: 1 1 auto; }
+    .wie__turn-main, .wie__turn-open { flex: 1 1 100%; }
+    .wie__turn-open.mat-mdc-button-base { justify-content: center; height: 32px; }
+    .wie__side .wie__ticket-form { padding: 0; justify-content: flex-end; }
+    .wie__side .wie__ticket-form .wie__input { flex-basis: 100%; }
     .wie__unblock-actions mat-icon { margin-right: 4px; }
     .wie__now { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, #58a6ff 9%, transparent);
       border: 1px solid color-mix(in srgb, #58a6ff 28%, transparent); }
@@ -717,6 +751,23 @@ export class WorkItemExecutionComponent {
   readonly mergeWait = computed(() => {
     const t = this.item()?.status === 'waiting' ? mergeWaitTask(this.item()) : null;
     return t ? openPrTitles(t).join(', ') : '';
+  });
+  /** A vez da pessoa que aparece no quadro da direita (sem perguntas nem "Já resolvi" na frente). */
+  readonly sideTurn = computed(() =>
+    this.questionsShown().length && this.item()?.planId ? null : this.resolvable() ? null : this.personTurn());
+  /**
+   * Ações do quadro "É a sua vez": a principal (anexar/status do chamado ou a primeira ação da pessoa) e as outras.
+   * Chamado aberto: o status vai pelo menu — concluir/falhar/pular ficam no detalhe da sub-tarefa (como na linha).
+   */
+  readonly turnActions = computed(() => {
+    const it = this.item(), pt = this.sideTurn();
+    if (!it || !pt || this.readOnly()) return null;
+    const ticket = ticketTaskActions(it, pt);
+    const attach = ticket.length === 1 && ticket[0] === 'attach';
+    const menu = attach ? [] : ticket;
+    const acts = this.openTicket(pt) ? [] : this.userActions(pt);
+    const primary = attach || menu.length ? null : acts[0] ?? null;
+    return { attach, menu, primary, rest: primary ? acts.slice(1) : acts };
   });
   /** Coluna da direita: o que precisa da pessoa (perguntas, destravar, a vez dela, o merge). */
   readonly sideShown = computed(() =>
