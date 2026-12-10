@@ -168,7 +168,8 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
         </div>
       }
 
-      <div class="wil__layout" [class.wil__layout--split]="sessionVisible()" [class.wil__layout--side]="wide()" [class.wil__layout--fill]="wide()">
+      <div class="wil__layout" [class.wil__layout--split]="sessionVisible()" [class.wil__layout--side]="wide()" [class.wil__layout--fill]="wide()"
+           [class.wil__layout--focus]="sessionFocus()">
       @if (sessionVisible()) {
         <aside class="wil__session" aria-label="Sessão de execução">
           <div class="wil__session-bar">
@@ -194,7 +195,7 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
           }
           @if (activeTab(); as n) {
             <app-work-item-execution class="wil__exec" [number]="n" [card]="card() ?? null" [catalog]="catalog()" [readOnly]="readOnly()"
-                                     (openDetails)="openItemDialog($event)" (itemChange)="mergeItem($event)" (needsYou)="needsYou.emit($event)" />
+                                     (openDetails)="openItemDialog($event)" (itemChange)="mergeItem($event)" (needsYou)="needsYou.emit($event)" (sideChange)="sessionFocus.set($event)" />
           }
         </aside>
       }
@@ -466,7 +467,7 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
     .wil__qa.mat-mdc-icon-button { width: 26px; height: 26px; padding: 1px; }
     .wil__qa mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .wil__spin { animation: wil-spin 1.1s linear infinite; }
-    @media (prefers-reduced-motion: reduce) { .wil__spin { animation: none; } .wil__bar-fill { transition: none; } .wil__livebar { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .wil__spin { animation: none; } .wil__bar-fill, .wil__layout { transition: none !important; } .wil__livebar { display: none; } }
 
     /* Modo execução: lista + sessão (empilhadas por padrão; lado a lado em tela larga com espaço). */
     .wil__layout { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -479,7 +480,10 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
     .wil__layout--fill.wil__layout--split .wil__session { flex: 0 1 auto; max-height: 58%; min-height: 220px; }
     .wil__layout--fill.wil__layout--split .wil__main { min-height: 140px; }
     @container wilhost (min-width: 760px) {
-      .wil__layout--split.wil__layout--side { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(360px, 7fr); grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+      .wil__layout--split.wil__layout--side { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(360px, 7fr); grid-template-rows: minmax(0, 1fr); align-items: stretch;
+        transition: grid-template-columns .3s ease; }
+      /* Pendências na sessão (perguntas, decisão, a vez da pessoa): a lista estreita e a sessão fica com o espaço. */
+      .wil__layout--split.wil__layout--side.wil__layout--focus { grid-template-columns: minmax(260px, 3fr) minmax(360px, 9fr); }
       .wil__layout--split.wil__layout--side .wil__main { grid-column: 1; grid-row: 1; min-height: 0; }
       .wil__layout--split.wil__layout--side .wil__session { grid-column: 2; grid-row: 1; max-height: none; min-height: 0; }
     }
@@ -559,6 +563,8 @@ export class WorkItemListComponent {
   readonly claudeChange = output<ClaudeItems>();
   /** Chegou pergunta/decisão para a pessoa na sessão de execução aberta (número do item) — a Bancada abre espaço. */
   readonly needsYou = output<number>();
+  /** A sessão aberta mostra a coluna do que precisa da pessoa: a lista encolhe e a sessão ganha a largura. */
+  readonly sessionFocus = signal(false);
 
   private api = inject(WorkItemsService);
   private plans = inject(ExecutionPlanService);
