@@ -246,6 +246,7 @@
             <article class="mk-tpl" [class.on]="c.enabled">
               <span class="mk-tpl__icon"><mat-icon>{{ c.icon }}</mat-icon></span>
               <div class="mk-tpl__text"><b>{{ c.name }}</b><span>{{ c.description }}</span>
+                @if (c.detail) { <small class="mk-live" [class.warn]="c.status === 'needs-permission'"><mat-icon>{{ c.status === 'on' ? 'sensors' : 'info' }}</mat-icon>{{ c.detail }}@if (c.syncedAt) { · conferida {{ age(c.syncedAt) === 'agora' ? 'agora' : 'há ' + age(c.syncedAt) }} }</small> }
                 <small [class.warn]="c.status === 'needs-permission'">{{ connectorStatus(c) }}
                   @if (c.status === 'needs-permission') { · <a (click)="askMachineCheck()">pedir ao Mako para conferir</a> }</small></div>
               <mat-slide-toggle [checked]="c.enabled" (change)="setConnector(c, $event.checked)" [attr.aria-label]="'Ligar ' + c.name"></mat-slide-toggle>
