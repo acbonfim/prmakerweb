@@ -88,3 +88,56 @@
     margin: 0 auto;
   }
 }
+
+// 0125 — sessão encerrada por inatividade e entrar com biometria.
+.login-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -8px 0 18px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(79, 156, 249, 0.12);
+  border: 1px solid rgba(79, 156, 249, 0.3);
+  color: #cfe3fd;
+  font-size: 13px;
+  line-height: 1.4;
+
+  mat-icon { font-size: 18px; width: 18px; height: 18px; flex-shrink: 0; color: #4f9cf9; }
+}
+
+.login-passkey {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 4px;
+}
+
+.login-passkey__in,
+.login-passkey__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  mat-icon { margin: 0; }
+}
+
+.login-passkey__btn { height: 52px; font-size: 16px; }
+.login-passkey__in mat-icon { font-size: 24px; width: 24px; height: 24px; }
+
+.login-passkey__alt {
+  font-size: 13px;
+  color: #4f9cf9;
+  cursor: pointer;
+
+  &:hover { color: #7db8fb; text-decoration: underline; }
+}
+
+.login-passkey__secondary {
+  width: 100%;
+  height: 44px;
+  margin-top: 12px;
+  color: #cfd6df;
+}

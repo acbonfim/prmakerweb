@@ -120,6 +120,12 @@
                   [disabled]="emailingId() === user.id" (click)="resetPassword(user)">
             <mat-icon>lock_reset</mat-icon>
           </button>
+          @if (user.passkeys > 0) {
+            <button mat-icon-button [matTooltip]="'Remover a biometria (' + user.passkeys + (user.passkeys === 1 ? ' aparelho)' : ' aparelhos)')"
+                    [disabled]="emailingId() === user.id" (click)="removePasskeys(user)">
+              <mat-icon>fingerprint</mat-icon>
+            </button>
+          }
 
           <span class="toggle-area">
             @if (togglingId() === user.id) {

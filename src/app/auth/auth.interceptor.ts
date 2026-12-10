@@ -53,7 +53,8 @@ export class AuthInterceptor implements HttpInterceptor {
       // Endpoints de autenticação (login/refresh) NÃO devem disparar o fluxo de
       // "sessão expirada": um 401 aqui significa credencial inválida, tratado na
       // própria tela de login. Sem isso, a senha errada mostrava "Sessão encerrada".
-      const isAuthEndpoint = /oauth\/login|user\/refreshtoken/i.test(req.url);
+      // 0125: o login por biometria (passkeys/login*) também — passkey desconhecida volta 401.
+      const isAuthEndpoint = /oauth\/login|user\/refreshtoken|passkeys\/login/i.test(req.url);
 
       if (token && !isAuthEndpoint) {
         const cloneReq = req.clone({

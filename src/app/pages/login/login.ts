@@ -1,4 +1,5 @@
-import {Component, HostListener, signal, type OnInit} from '@angular/core';
+import {Component, HostListener, inject, signal, type OnInit} from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
@@ -17,7 +18,9 @@ import {MatSliderModule} from '@angular/material/slider';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {MatButtonModule} from '@angular/material/button';
 import {MatInputModule} from '@angular/material/input';
-import {JsonPipe} from '@angular/common';
+import { PasskeyService } from '../../services/passkey/passkey.service';
+import { PasskeyOfferDialogComponent } from '../../components/passkey/passkey-offer-dialog.component';
+import { IdleService } from '../../services/session/idle.service';
 
 @Component({
     selector: 'login-login',
@@ -53,6 +56,19 @@ export class Login implements OnInit {
 
     salvarLogin = false;
 
+    // 0125 — entrar com biometria (passkey) e volta depois da inatividade.
+    private readonly passkeys = inject(PasskeyService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly idle = inject(IdleService);
+    /** 'passkey' = o aparelho tem a biometria ativa: a ação principal é ela; 'password' = formulário de sempre. */
+    readonly mode = signal<'passkey' | 'password'>('password');
+    readonly passkeyBusy = signal(false);
+    /** O aparelho tem biometria (mostra "Entrar com <recurso>" também no modo senha — passkey de outro aparelho). */
+    readonly passkeySupported = signal(false);
+    readonly notice = signal<string | null>(null);
+    readonly passkeyLabel = this.passkeys.label;
+    private returnUrl: string | null = null;
+
     constructor(
         private _globalService: GlobalService
         , private _authService: AuthService
@@ -73,6 +89,8 @@ export class Login implements OnInit {
     ngOnInit(): void {
         this.getLoginCreds();
         this.getAccess();
+        this.readReturn();
+        void this.preparePasskey();
 
         const token = this._storageService.getAccess().accessToken;
 
@@ -98,32 +116,15 @@ export class Login implements OnInit {
             this.load.set(false);
             this._globalService.log(_retorno, "LOGUEI")
             if (_retorno.success) {
-                this._storageService.setAccess(_retorno.object);
-
-              this._authService.scheduleTokenRefresh();
-
-                this._authService.generateApiKey().subscribe(
-                  (retApiKey: any) => {
-                    this._storageService.setItem("apiKey", retApiKey.object.apiKey);
-                    // 0079: sessão de uso nova nesta aba, com o evento de login.
-                    UsageTrackerService.markLogin();
-
-                    this._globalService.navigateTo('/auth/dashboard');
-                    this._wsService.startConnection();
-                    this._globalService.sendAlert(_retorno.message, 'Ok');
-
+                const userName = _retorno.object?.user?.userName || this.creds?.username || '';
+                this.completeLogin(_retorno, () => {
                     if (this.salvarLogin) {
                       this._storageService.setItem("loginAccess", this.creds);
                     } else {
                       this.clearAccess()
                     }
-
-                  }, error => {
-
-                  });
-
-
-
+                    void this.offerPasskey(userName);
+                });
             }
             }, error => {
             this.load.set(false);
@@ -133,6 +134,89 @@ export class Login implements OnInit {
         }
 
     }
+
+  /**
+   * Depois do login (senha ou biometria): guarda o acesso, gera a api-key, abre o tempo real e vai para a tela de
+   * antes da inatividade (ou o painel). `after` roda já com a api-key gravada.
+   */
+  private completeLogin(retorno: any, after?: () => void): void {
+    this._storageService.setAccess(retorno.object);
+    this._authService.scheduleTokenRefresh();
+    this._authService.generateApiKey().subscribe(
+      (retApiKey: any) => {
+        this._storageService.setItem("apiKey", retApiKey.object.apiKey);
+        // 0079: sessão de uso nova nesta aba, com o evento de login.
+        UsageTrackerService.markLogin();
+        // 0125: entrar conta como uso (o login por biometria pode não ter clique nem tecla).
+        this.idle.markActive();
+
+        if (this.returnUrl) this._globalService.navigateToByUrl(this.returnUrl);
+        else this._globalService.navigateTo('/auth/dashboard');
+        this._wsService.startConnection();
+        this._globalService.sendAlert(retorno.message, 'Ok');
+        after?.();
+      }, () => {
+        this.load.set(false);
+        this.passkeyBusy.set(false);
+        this._globalService.sendAlertError('Não foi possível concluir o login. Tente novamente.', 'OK');
+      });
+  }
+
+  /** `?reason=idle&returnUrl=/auth/...` (sessão encerrada por inatividade). Só volta para telas internas. */
+  private readReturn(): void {
+    const q = this.route.snapshot.queryParamMap;
+    if (q.get('reason') === 'idle') {
+      this.notice.set('Sua sessão foi encerrada por inatividade. Entre de novo para continuar de onde parou.');
+    }
+    const url = q.get('returnUrl');
+    this.returnUrl = url && url.startsWith('/auth/') ? url : null;
+  }
+
+  /** Com a biometria ativa neste aparelho, a tela abre pedindo só ela (onde o navegador deixa, já dispara). */
+  private async preparePasskey(): Promise<void> {
+    const supported = await this.passkeys.isSupported();
+    this.passkeySupported.set(supported);
+    if (supported && this.passkeys.getMark()) {
+      this.mode.set('passkey');
+      void this.passkeyLogin();
+    }
+  }
+
+  /** Entrar com a biometria (botão ou disparo ao abrir a tela). Cancelado/sem gesto não mostra erro. */
+  async passkeyLogin(): Promise<void> {
+    if (this.passkeyBusy()) return;
+    this.passkeyBusy.set(true);
+    const r = await this.passkeys.login();
+    if (r.kind === 'ok') {
+      this.completeLogin(r.retorno);
+      return;
+    }
+    this.passkeyBusy.set(false);
+    if (r.kind === 'unknown') {
+      this.mode.set('password');
+      this._globalService.sendAlertError('A biometria deste aparelho não vale mais. Entre com a senha e ative de novo.', 'OK');
+    } else if (r.kind === 'error') {
+      this._globalService.sendAlertError(this.getLoginErrorMessage({ error: { message: r.message } }), 'OK');
+    }
+    // cancelled: a pessoa fechou o pedido do sistema (ou o navegador exigiu um toque) — o botão continua ali.
+  }
+
+  usePassword(): void {
+    this.mode.set('password');
+  }
+
+  /** Depois do login com senha: oferece a biometria se o aparelho tem, a pessoa não recusou e a configuração deixa. */
+  private async offerPasskey(userName: string): Promise<void> {
+    if (!this.idle.settings().passkeyOfferEnabled) return;
+    if (!(await this.passkeys.shouldOffer(userName))) return;
+    this.dialog.open(PasskeyOfferDialogComponent, {
+      data: { userName },
+      width: '420px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: false,
+      closeOnNavigation: false,
+    });
+  }
 
   // Traduz o erro do backend para uma mensagem clara do motivo da falha de login.
   private getLoginErrorMessage(error: any): string {
