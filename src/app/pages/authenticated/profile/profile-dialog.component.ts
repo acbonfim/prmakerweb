@@ -10,6 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RoundImageCropperComponent } from '../../../components/round-image-cropper/round-image-cropper.component';
 import { UserAvatarComponent } from '../../../components/user-avatar/user-avatar.component';
+import { PasskeyDevicesComponent } from '../../../components/passkey/passkey-devices.component';
 import { AuthService } from '../../../services/auth.service';
 import { GdsService } from '../../../services/gds.service';
 import { GlobalService } from '../../../services/global.service';
@@ -31,7 +32,8 @@ export const PROFILE_PHOTO_KEY = 'prform_profile_photo';
     MatTabsModule,
     MatProgressSpinnerModule,
     RoundImageCropperComponent,
-    UserAvatarComponent
+    UserAvatarComponent,
+    PasskeyDevicesComponent
   ],
   template: `
     <h2 mat-dialog-title>
@@ -102,6 +104,12 @@ export const PROFILE_PHOTO_KEY = 'prform_profile_photo';
               }
             </button>
           </div>
+        </mat-tab>
+
+        <mat-tab label="Biometria">
+          <ng-template matTabContent>
+            <app-passkey-devices [userName]="user?.userName ?? ''"></app-passkey-devices>
+          </ng-template>
         </mat-tab>
       </mat-tab-group>
     </mat-dialog-content>

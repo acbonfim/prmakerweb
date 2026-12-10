@@ -1,4 +1,5 @@
 import { Component, ElementRef, OnDestroy, OnInit, computed, inject, signal, ViewChild } from '@angular/core';
+import { PasskeyService } from '../../../../services/passkey/passkey.service';
 import { RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '../../../../services/auth.service';
@@ -47,6 +48,7 @@ export class ManagerComponent implements OnInit, OnDestroy {
   // 0079: quem está online agora (hub, ao vivo) e o "visto por último" dos demais (API, sob demanda).
   readonly presence = inject(PresenceService);
   private readonly usageApi = inject(UsageApiService);
+  private readonly passkeys = inject(PasskeyService);
   private readonly unwatchPresence = this.presence.watch();
   readonly lastSeen = signal<Map<string, UsageLastSeen>>(new Map());
   readonly onlyOnline = signal(false);
@@ -286,6 +288,20 @@ export class ManagerComponent implements OnInit, OnDestroy {
         this._globalService.sendAlertError(msg, 'OK');
       }
     });
+  }
+
+  /** Remove todas as passkeys do usuário (aparelho perdido) — ele volta a entrar com a senha e pode ativar de novo. */
+  async removePasskeys(user: any) {
+    this.emailingId.set(user.id);
+    try {
+      const r = await this.passkeys.removeAllOfUser(user.externalId);
+      this.users.update((list) => list.map((u) => (u.id === user.id ? { ...u, passkeys: 0 } : u)));
+      this._globalService.sendAlert(r.removed ? `Biometria removida de ${user.userName}` : r.message, 'OK');
+    } catch (err: any) {
+      this._globalService.sendAlertError(err?.error?.message || 'Erro ao remover a biometria', 'OK');
+    } finally {
+      this.emailingId.set(null);
+    }
   }
 
   activeToogle(user: any) {

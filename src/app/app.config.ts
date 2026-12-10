@@ -1,4 +1,5 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, inject, isDevMode, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { IdleService } from './services/session/idle.service';
 import { RouteReuseStrategy, provideRouter } from '@angular/router';
 import {TabRouteReuseStrategy} from './services/tab-route-reuse.strategy';
 
@@ -20,6 +21,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
+    // 0125: ouvintes de atividade desde o início (entrar na tela de login também é uso); a contagem só roda na área logada.
+    provideAppInitializer(() => { inject(IdleService); }),
     provideRouter(routes),
     // Abas internas (0065): guarda/reanexa a tela de cada aba.
     { provide: RouteReuseStrategy, useClass: TabRouteReuseStrategy },

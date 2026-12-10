@@ -9,6 +9,7 @@ import {TabsService} from '../../services/tabs.service';
 import {TabBarComponent} from '../tab-bar/tab-bar.component';
 import {UsageTrackerService} from '../../services/usage/usage-tracker.service';
 import {MakoLauncherComponent} from '../mako/mako-launcher.component';
+import {IdleService} from '../../services/session/idle.service';
 
 /** Até aqui o menu é uma gaveta por cima do conteúdo (0043); acima, a coluna lateral de sempre. */
 const COMPACT_QUERY = '(max-width: 768px)';
@@ -44,6 +45,8 @@ export class PageContainerComponent {
     this.tabs.start(inject(DestroyRef));
     // Dados de uso (0079): telas, ações e presença enquanto estiver na área logada.
     inject(UsageTrackerService).start(inject(DestroyRef));
+    // 0125: sessão encerrada por inatividade (Configurações → Sessão e acesso).
+    inject(IdleService).start(inject(DestroyRef));
     afterNextRender(() => this.tabs.registerScrollHost(this.contentArea()?.nativeElement));
 
     const onMedia = (e: MediaQueryListEvent) => {

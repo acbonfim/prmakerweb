@@ -7,6 +7,26 @@
     <h1>Entrar</h1>
     <p class="login-sub">Acesse sua conta para continuar.</p>
 
+    @if (notice()) {
+      <div class="login-notice" role="status"><mat-icon>schedule</mat-icon><span>{{ notice() }}</span></div>
+    }
+
+    @if (mode() === 'passkey') {
+    <div class="login-passkey">
+      <button mat-raised-button color="primary" class="login-submit login-passkey__btn"
+              [disabled]="passkeyBusy()" (click)="passkeyLogin()">
+        <span class="login-passkey__in">
+          @if (passkeyBusy()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <mat-icon>fingerprint</mat-icon><span>Entrar com {{ passkeyLabel }}</span>
+          }
+        </span>
+      </button>
+      <a class="login-passkey__alt" (click)="usePassword()">Usar senha</a>
+    </div>
+    } @else {
+
     <mat-form-field appearance="outline" class="login-field">
       <mat-label>Usuário</mat-label>
       <input matInput [(ngModel)]="creds!.username" (keydown.enter)="login()" autocomplete="username">
@@ -38,5 +58,13 @@
         <span>Entrar</span>
       }
     </button>
+
+    @if (passkeySupported()) {
+      <button mat-stroked-button type="button" class="login-passkey__secondary"
+              [disabled]="passkeyBusy() || load()" (click)="passkeyLogin()">
+        <mat-icon>fingerprint</mat-icon><span>Entrar com {{ passkeyLabel }}</span>
+      </button>
+    }
+    }
   </div>
 </div>
