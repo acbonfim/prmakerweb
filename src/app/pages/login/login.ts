@@ -1,5 +1,6 @@
 import {Component, HostListener, inject, signal, type OnInit} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatCardModule } from '@angular/material/card';
@@ -209,6 +210,9 @@ export class Login implements OnInit {
   private async offerPasskey(userName: string): Promise<void> {
     if (!this.idle.settings().passkeyOfferEnabled) return;
     if (!(await this.passkeys.shouldOffer(userName))) return;
+    // Outra janela já aberta (ex.: "Primeiros passos"): a oferta espera ela fechar para não empilhar. O guia, por sua
+    // vez, espera a oferta quando ela abre antes.
+    if (this.dialog.openDialogs.length) await firstValueFrom(this.dialog.afterAllClosed);
     this.dialog.open(PasskeyOfferDialogComponent, {
       data: { userName },
       width: '420px',
