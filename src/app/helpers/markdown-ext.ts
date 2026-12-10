@@ -521,6 +521,54 @@ const workRefExtension: TokenizerAndRendererExtension = {
   },
 };
 
+/**
+ * 0124: card do DevOps citado no texto — `card #78123`, `cards 78123`, `AB#78123` → link do card (`#card/78123`, o modal do card
+ * pela `appCodeRefHost`). Vem antes do `#123` de item de trabalho: o número de um card não é item.
+ */
+const CARD_BODY = '(card(?:s)?[ \\t\\u00A0]+#?|AB#)(\\d{4,7})(?![\\p{L}\\p{N}])';
+const CARD_SEARCH = new RegExp(`(?<![\\p{L}\\p{N}])${CARD_BODY}`, 'iu');
+const CARD_AT_START = new RegExp(`^${CARD_BODY}`, 'iu');
+
+/** href interno do card: `#card/78123`. */
+export function cardRefHref(n: number | string): string {
+  return `#card/${n}`;
+}
+
+/** `#card/78123` → "78123", ou null. */
+export function parseCardHref(href: string | null | undefined): string | null {
+  const m = /^#card\/(\d{1,9})$/.exec((href ?? '').trim());
+  return m ? m[1] : null;
+}
+
+interface CardRefToken extends Tokens.Generic {
+  type: 'cardRef';
+  prefix: string;
+  card: string;
+}
+
+const cardRefExtension: TokenizerAndRendererExtension = {
+  name: 'cardRef',
+  level: 'inline',
+  start(src) {
+    if (this.lexer.state.inLink) return undefined;
+    const m = CARD_SEARCH.exec(src);
+    return m ? m.index : undefined;
+  },
+  tokenizer(src) {
+    if (this.lexer.state.inLink) return undefined;
+    const m = CARD_AT_START.exec(src);
+    if (!m) return undefined;
+    const token: CardRefToken = { type: 'cardRef', raw: m[0], prefix: m[1], card: m[2] };
+    return token;
+  },
+  renderer(token) {
+    const t = token as CardRefToken;
+    const ab = /^AB#$/i.test(t.prefix);
+    const label = ab ? `AB#${t.card}` : `#${t.card}`;
+    return `${ab ? '' : escapeHtml(t.prefix.replace(/#$/, ''))}<a class="card-ref" href="${cardRefHref(t.card)}" title="Abrir o card ${t.card}">${label}</a>`;
+  },
+};
+
 /** Primeira coluna só de números (`1`, `2.`, `#3`) → coluna estreita e esmaecida. */
 const NUMERIC_CELL = /^\s*#?\d{1,4}[.)º]?\s*$/;
 
@@ -620,7 +668,7 @@ function markedFor(codeRefs: boolean, reRefs: boolean, workRefs: boolean): Marke
     const extensions: TokenizerAndRendererExtension[] = [calloutExtension];
     if (codeRefs) extensions.push(citeExtension);
     if (reRefs) extensions.push(reRefExtension);
-    if (workRefs) extensions.push(workRefExtension);
+    if (workRefs) extensions.push(cardRefExtension, workRefExtension);
     md = new Marked({ gfm: true, breaks: true, async: false }, { extensions }, rendererExtension(codeRefs));
     instances.set(key, md);
   }

@@ -59,6 +59,19 @@ export interface CaseRoom {
   readonly keys: Map<string, string>;
   /** Mensagens na tela: as do servidor e, no fim, as que estão saindo. */
   readonly view: Signal<CaseViewMessage[]>;
+  /** 0124: rascunho da resposta chegando em tempo real (o "digitando"); a mensagem gravada substitui. */
+  readonly live: WritableSignal<CaseLiveDraft | null>;
+}
+
+/** 0124: o texto que o especialista/Mako está escrevendo agora (não gravado). */
+export interface CaseLiveDraft {
+  requestId: string;
+  text: string;
+  done: boolean;
+  /** Quando chegou o primeiro pedaço (no relógio deste navegador). */
+  at: number;
+  /** Última mensagem da conversa quando o rascunho começou — a resposta gravada vem depois dela e o substitui. */
+  base: number;
 }
 
 export interface CaseChatStatus {
@@ -133,6 +146,7 @@ export class CaseChatStore {
       scrollTop: null,
       outbox,
       keys,
+      live: signal<CaseLiveDraft | null>(null),
       view: computed<CaseViewMessage[]>(() => {
         const server = (chat()?.messages ?? []).map((m) => ({ ...m, key: keys.get(m.id) ?? m.id }));
         return [...server, ...outbox().map((e) => this.localMessage(e))];
@@ -369,6 +383,9 @@ export class CaseChatStore {
         room.loadError.set(false);
         room.chat.set(c);
         this.reconcile(room);
+        // 0124: a resposta gravada chegou — sai o rascunho ("digitando").
+        const live = room.live();
+        if (live && c.messages.some((m) => m.number > live.base && m.authorKind === 'specialist')) room.live.set(null);
       },
       error: () => {
         this.inflight.delete(card);
@@ -387,6 +404,16 @@ export class CaseChatStore {
       if (p.by) room.typing.update((t) => ({ ...t, [p.by!]: Date.now() }));
       return;
     }
+    if (p.action === 'draft') {
+      // 0124: o texto chegando — só tela; não recarrega a conversa.
+      if (!p.requestId) return;
+      const cur = room.live();
+      const same = cur?.requestId === p.requestId;
+      room.live.set({ requestId: p.requestId, text: p.text ?? '', done: !!p.done, at: same ? cur!.at : Date.now(),
+        base: same ? cur!.base : (room.chat()?.messages.at(-1)?.number ?? 0) });
+      return;
+    }
+    if (p.action === 'run' && p.status && !['queued', 'claimed', 'running'].includes(p.status)) room.live.set(null);
     if (p.action === 'activity') {
       const c = room.chat();
       if (c?.run && c.run.id === p.requestId) {

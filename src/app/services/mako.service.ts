@@ -7,7 +7,7 @@ import { executionPlanGroup } from '../components/execution-plan/execution-plan.
 import { HomeCard } from './home-cards.service';
 import {
   MAKO_EVENT, MakoConnector, MakoFeed, MakoFeedItem, MakoMemory, MakoPermissions, MakoRun, MakoState, MakoSuggestions,
-  MakoTask, MakoTaskInput, MakoTracking
+  MakoTask, MakoTaskInput, MakoTracking, MakoUsage, MakoPrAuthor
 } from './mako.logic';
 import { WsService } from './ws.service';
 
@@ -83,6 +83,7 @@ export class MakoService {
   }
 
   private setState(s: MakoState): void {
+    this.notifyIfNew(this.state(), s);
     this.state.set(s);
     const group = executionPlanGroup(s.key);
     if (group !== this.group) {
@@ -90,6 +91,24 @@ export class MakoService {
       this.ws.addToGroup(group);
       this.group = group;
     }
+  }
+
+  /**
+   * 0124: novidade com o PRMake em segundo plano e notificações permitidas → aviso do sistema (o clique traz a aba de volta).
+   * Só o número — o conteúdo fica no PRMake.
+   */
+  private notifyIfNew(prev: MakoState | null, next: MakoState): void {
+    if (!prev || typeof Notification === 'undefined' || Notification.permission !== 'granted' || document.visibilityState === 'visible') return;
+    const msgs = next.unread - prev.unread;
+    const feed = next.feedUnread - prev.feedUnread;
+    if (msgs <= 0 && feed <= 0) return;
+    const body = msgs > 0
+      ? (msgs === 1 ? 'Respondi a sua mensagem.' : `${msgs} mensagens novas.`)
+      : (feed === 1 ? 'Tenho uma novidade para você.' : `Tenho ${feed} novidades para você.`);
+    try {
+      const n = new Notification('Mako', { body, icon: '/icons/icon-192x192.png', tag: 'prmake-mako' });
+      n.onclick = () => { window.focus(); n.close(); };
+    } catch { /* navegador sem suporte (ex.: iOS fora do app instalado) */ }
   }
 
   private scheduleRefresh(): void {
@@ -190,6 +209,15 @@ export class MakoService {
 
   tracking(days = 7): Observable<MakoTracking> {
     return this.http.get<MakoTracking>(`${this.baseUrl}/tracking`, { params: new HttpParams().set('days', days) });
+  }
+
+  // ── Consumo e opções (0124) ───────────────────────────────────────────────────────────────────
+
+  usage(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage`, { params: new HttpParams().set('days', days) }); }
+  usageAll(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage/all`, { params: new HttpParams().set('days', days) }); }
+  prAuthors(): Observable<MakoPrAuthor[]> { return this.http.get<MakoPrAuthor[]>(`${this.baseUrl}/prs/authors`); }
+  setTaskOptions(id: string, options: { prAuthors: string[] }): Observable<MakoTask> {
+    return this.http.put<MakoTask>(`${this.baseUrl}/tasks/${id}/options`, options);
   }
 
   // ── PRs para revisar ─────────────────────────────────────────────────────────────────────────

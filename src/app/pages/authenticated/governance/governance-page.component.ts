@@ -15,6 +15,7 @@ import { GovAuditComponent } from './tabs/gov-audit.component';
 import { GovRulesComponent } from './tabs/gov-rules.component';
 import { GovHooksComponent } from './tabs/gov-hooks.component';
 import { GovSettingsComponent } from './tabs/gov-settings.component';
+import { GovMakoComponent } from './tabs/gov-mako.component';
 import { GovStandardsComponent } from './tabs/gov-standards.component';
 import { GovLessonsComponent } from './tabs/gov-lessons.component';
 import { GovSkillsComponent } from './tabs/gov-skills.component';
@@ -43,7 +44,7 @@ function writeFlag(key: string, on: boolean): void {
   standalone: true,
   imports: [FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, GovOverviewComponent, GovUsersComponent, GovCardsComponent, GovTasksComponent,
     GovAuditComponent, GovRulesComponent, GovStandardsComponent, GovLessonsComponent, GovSkillsComponent, GovSmartComponent, GovHooksComponent,
-    GovSettingsComponent, CaseCompactComponent],
+    GovSettingsComponent, CaseCompactComponent, GovMakoComponent],
   providers: [GovernanceStore],
   templateUrl: './governance-page.component.html',
   styleUrls: ['./governance-shared.css', './governance-page.component.css'],

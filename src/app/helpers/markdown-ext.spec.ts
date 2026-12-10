@@ -1,7 +1,7 @@
 import { Marked } from 'marked';
 import {
   badgeKind, findCitations, findReRefs, findWorkRefRanges, findWorkRefs, workRefLabel, workRefSpans, hasCitation, hasReRef, normalizeLegacyEmojis, parseAttachmentHref, parseCitation,
-  parseReHref, parseRefHref, parseWorkHref, renderMarkdown,
+  parseCardHref, parseReHref, parseRefHref, parseWorkHref, renderMarkdown,
 } from './markdown-ext';
 
 const on = (t: string) => renderMarkdown(t, { codeRefs: true });
@@ -396,5 +396,30 @@ describe('markdown-ext (0090: #nn = item de trabalho)', () => {
     expect(workRefLabel('  a\n b  ')).toBe('a b');
     expect(workRefLabel('y'.repeat(81))).toBe(`${'y'.repeat(79)}…`);
     expect(findWorkRefRanges('x #12')).toEqual([{ start: 2, end: 5, number: 12 }]);
+  });
+});
+
+describe('markdown-ext (0124: card #nn = card do DevOps)', () => {
+  const chat = (t: string) => renderMarkdown(t, { codeRefs: true, reRefs: true, workRefs: true });
+  const refs = (html: string, sel: string) => {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    return [...d.querySelectorAll(sel)].map(a => [a.getAttribute('href'), a.textContent]);
+  };
+
+  it('"card #78680", "card 78680" e "AB#78680" viram link do card; o item #950 segue item', () => {
+    const html = chat('Você está aguardando no card #78680 desde 19/11 (item #950, sub-tarefa #951). Veja AB#79807 e o Card 80001.');
+    expect(refs(html, 'a.card-ref')).toEqual([['#card/78680', '#78680'], ['#card/79807', 'AB#79807'], ['#card/80001', '#80001']]);
+    expect(refs(html, 'a.wi-ref')).toEqual([['#wi/950', '#950'], ['#wi/951', '#951']]);
+    expect(html).toContain('no card <a class="card-ref"');
+  });
+
+  it('"cartão" ou número curto não viram card', () => {
+    expect(refs(chat('cardápio 12345 e card #12'), 'a.card-ref')).toEqual([]);
+  });
+
+  it('parseCardHref', () => {
+    expect(parseCardHref('#card/78680')).toBe('78680');
+    expect(parseCardHref('#wi/12')).toBeNull();
   });
 });

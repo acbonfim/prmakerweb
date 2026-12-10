@@ -1,11 +1,12 @@
 import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CaseCompactComponent } from '../../../components/case-chat/case-compact.component';
@@ -17,9 +18,14 @@ import { HomeCard, HomeCardsService, DevOpsCardSummary } from '../../../services
 import { MakoService } from '../../../services/mako.service';
 import {
   LEVEL_LABEL, MAKO_TABS, MAKO_TAB_LABELS, MEMORY_KIND_LABEL, MEMORY_SOURCE_LABEL, MakoConnector, MakoFeedItem, MakoMemory,
-  MakoPermissions, MakoPermissionState, MakoRun, MakoSuggestions, MakoTab, MakoTask, MakoTaskInput, MakoTracking,
-  PERMISSION_STATE_LABEL, RUN_STATUS_LABEL, ageText, browserState, deviceLabel, stateLabel
+  MakoPermissions, MakoPermissionState, MakoPrAuthor, MakoRun, MakoSuggestions, MakoTab, MakoTask, MakoTaskInput, MakoTracking,
+  MakoUsage, PERMISSION_STATE_LABEL, RUN_STATUS_LABEL, ageText, browserState, deviceLabel, stateLabel, tokens, usd
 } from '../../../services/mako.logic';
+
+/** 0124: a visão expandida (painel grande por cima da tela, sem mudar a rota). */
+export interface MakoExpandedData {
+  tab?: MakoTab;
+}
 
 const DEVICE_KEY = 'prmake.mako.device';
 
@@ -43,7 +49,7 @@ interface TaskDraft {
 @Component({
   selector: 'app-mako-page',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, MatSlideToggleModule, CaseCompactComponent, MakoAvatarComponent,
+  imports: [DatePipe, NgTemplateOutlet, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, MatSlideToggleModule, CaseCompactComponent, MakoAvatarComponent,
     MakoFeedItemComponent],
   templateUrl: './mako-page.component.html',
   styleUrls: ['./mako-page.component.css']
@@ -55,6 +61,19 @@ export class MakoPageComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private snack = inject(MatSnackBar);
+  private dialog = inject(MatDialog);
+  /** 0124: aberta como painel (visão expandida) — as abas não mexem na rota; "Ir para a tela" leva à rota. */
+  private readonly dialogRef = inject(MatDialogRef<MakoPageComponent>, { optional: true });
+  private readonly dialogData = inject<MakoExpandedData | null>(MAT_DIALOG_DATA, { optional: true });
+  readonly embedded = !!this.dialogRef;
+  readonly usdText = usd;
+  readonly tokensText = tokens;
+  readonly usage = signal<MakoUsage | null>(null);
+  readonly usageDays = signal(30);
+  readonly prAuthors = signal<MakoPrAuthor[] | null>(null);
+  readonly authorsTask = signal<string | null>(null);
+  readonly authorsPicked = signal<string[]>([]);
+  readonly tasksList = signal<MakoTask[] | null>(null);
 
   readonly tabs = MAKO_TABS;
   readonly tabLabels = MAKO_TAB_LABELS;
@@ -111,6 +130,12 @@ export class MakoPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.embedded) {
+      const t = this.dialogData?.tab ?? 'feed';
+      this.tab.set(t);
+      this.load(t);
+      return;
+    }
     this.route.queryParamMap.subscribe((q) => {
       const aba = q.get('aba') as MakoTab | null;
       const t = aba && (MAKO_TABS as readonly string[]).includes(aba) ? aba : 'conversa';
@@ -120,7 +145,23 @@ export class MakoPageComponent implements OnInit {
   }
 
   select(t: MakoTab): void {
+    if (this.embedded) {
+      this.tab.set(t);
+      this.load(t);
+      return;
+    }
     void this.router.navigate([], { relativeTo: this.route, queryParams: { aba: t === 'conversa' ? null : t }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  /** 0124: da visão expandida para a tela (aqui sim muda a rota). */
+  goToPage(): void {
+    const t = this.tab();
+    this.dialogRef?.close();
+    void this.router.navigate(['/auth/mako'], { queryParams: t === 'conversa' ? {} : { aba: t } });
+  }
+
+  close(): void {
+    this.dialogRef?.close();
   }
 
   private load(t: MakoTab, quiet = false): void {
@@ -131,9 +172,10 @@ export class MakoPageComponent implements OnInit {
         break;
       case 'sugestoes':
         this.mako.suggestions().subscribe({ next: (s) => this.suggestions.set(s), error: () => !quiet && this.fail('as sugestões') });
+        this.mako.tasks().subscribe({ next: (t) => this.tasksList.set(t), error: () => undefined });
         break;
       case 'rastreamento':
-        this.mako.tracking(7).subscribe({ next: (t) => this.tracking.set(t), error: () => !quiet && this.fail('o rastreamento') });
+        this.mako.tracking(7).subscribe({ next: (t) => { this.tracking.set(t); this.tasksList.set(t.tasks); }, error: () => !quiet && this.fail('o rastreamento') });
         break;
       case 'conectores':
         this.mako.connectors().subscribe({ next: (c) => this.connectors.set(c), error: () => !quiet && this.fail('os conectores') });
@@ -141,6 +183,9 @@ export class MakoPageComponent implements OnInit {
         break;
       case 'memoria':
         this.mako.memory().subscribe({ next: (m) => this.memories.set(m), error: () => !quiet && this.fail('a memória') });
+        break;
+      case 'consumo':
+        this.mako.usage(this.usageDays()).subscribe({ next: (u) => this.usage.set(u), error: () => !quiet && this.fail('o consumo') });
         break;
       case 'permissoes':
         this.mako.permissions().subscribe({ next: (p) => { this.permissions.set(p); if (!quiet) void this.checkBrowser(false); }, error: () => !quiet && this.fail('as permissões') });
@@ -171,8 +216,53 @@ export class MakoPageComponent implements OnInit {
     return c.lastActivity?.text ?? 'Sem atividade recente';
   }
 
-  openCard(card: string): void {
-    void this.router.navigate(['/auth/workbench'], { queryParams: { card } });
+  /** 0124: o card abre no modal do card (sem sair da tela). */
+  async openCard(card: string): Promise<void> {
+    const { openDevOpsCardDialog } = await import('../../../components/devops/devops-card-dialog.component');
+    openDevOpsCardDialog(this.dialog, { cardId: card, context: 'workbench' });
+  }
+
+  setUsageDays(d: number): void {
+    this.usageDays.set(d);
+    this.load('consumo');
+  }
+
+  /** Barra do gráfico de consumo por dia (proporção do maior dia). */
+  barHeight(v: number): number {
+    const max = Math.max(...(this.usage()?.byDay ?? []).map((d) => d.usd), 0.0001);
+    return Math.max(4, Math.round((v / max) * 100));
+  }
+
+  // ── PRs para revisar: de quem receber (0124) ──────────────────────────────────────────────────
+
+  editAuthors(taskId: string | null | undefined, current: string[] | null | undefined): void {
+    if (!taskId) return;
+    this.authorsTask.set(this.authorsTask() === taskId ? null : taskId);
+    this.authorsPicked.set([...(current ?? [])]);
+    if (!this.prAuthors()) this.mako.prAuthors().subscribe({ next: (a) => this.prAuthors.set(a), error: () => this.prAuthors.set([]) });
+  }
+
+  toggleAuthor(id: string): void {
+    const cur = this.authorsPicked();
+    this.authorsPicked.set(cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]);
+  }
+
+  saveAuthors(): void {
+    const id = this.authorsTask();
+    if (!id) return;
+    this.mako.setTaskOptions(id, { prAuthors: this.authorsPicked() }).subscribe({
+      next: () => {
+        this.authorsTask.set(null);
+        this.snack.open(this.authorsPicked().length ? `Só PRs de ${this.authorsPicked().length} ${this.authorsPicked().length === 1 ? 'pessoa' : 'pessoas'}.` : 'PRs de todo mundo.', 'Ok', { duration: 4000 });
+        this.load('sugestoes', true);
+        this.load('rastreamento', true);
+      },
+      error: () => this.snack.open('Não consegui salvar agora.', 'Ok', { duration: 4000 })
+    });
+  }
+
+  templateTask(key: string): MakoTask | null {
+    return (this.tasksList() ?? this.tracking()?.tasks ?? []).find((t) => t.templateKey === key) ?? null;
   }
 
   async loadMore(): Promise<void> {
@@ -363,6 +453,11 @@ export class MakoPageComponent implements OnInit {
     this.mako.reportPermissions(this.thisDevice(), this.deviceName, [{ key, state }]).subscribe({ next: (p) => this.permissions.set(p) });
     if (state === 'denied')
       this.snack.open('O navegador negou. Para liberar, use o cadeado ao lado do endereço do site.', 'Ok', { duration: 6000 });
+    // 0124: notificações liberadas — um aviso de teste na hora (a pessoa vê que funciona).
+    if (key === 'notifications' && state === 'granted') {
+      try { new Notification('Mako', { body: 'Pronto! Quando eu tiver novidade e o PRMake estiver em outra aba, aviso por aqui.', icon: '/icons/icon-192x192.png' }); }
+      catch { /* sem suporte */ }
+    }
   }
 
   private deviceId(): string {
