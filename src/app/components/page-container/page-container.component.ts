@@ -1,3 +1,4 @@
+import { SelectionMenuComponent } from '../selection-menu/selection-menu.component';
 import {afterNextRender, Component, DestroyRef, ElementRef, HostListener, inject, signal, viewChild} from '@angular/core';
 import {SideMenuComponent} from '../side-menu/side-menu.component';
 import {NavigationEnd, Router, RouterModule, RouterOutlet} from '@angular/router';
@@ -26,6 +27,7 @@ const COMPACT_QUERY = '(max-width: 768px)';
     CommonModule,
     TabBarComponent,
     MakoLauncherComponent,
+    SelectionMenuComponent,
   ]
 })
 export class PageContainerComponent {
