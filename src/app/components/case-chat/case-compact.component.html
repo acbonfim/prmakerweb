@@ -54,9 +54,11 @@
           <mat-icon>add</mat-icon>
         </button>
       }
+      @if (!mako()) {
       <button mat-icon-button class="ck__expand" (click)="expand()" matTooltip="Abrir a conversa grande (voz, contexto, ferramentas)" aria-label="Abrir a conversa grande">
         <mat-icon>open_in_full</mat-icon>
       </button>
+      }
       @if (collapsible()) {
         <button mat-icon-button class="ck__expand" (click)="collapse.emit()" matTooltip="Recolher o especialista para a direita" aria-label="Recolher o especialista">
           <mat-icon>chevron_right</mat-icon>
@@ -97,12 +99,12 @@
     @if (chat(); as ch) {
       @if (agreed().length || files().length || ch.knows.length) {
         <div class="ck__strip">
-          @if (agreed().length) {
+          @if (agreed().length && !mako()) {
             <button type="button" class="ck__chip" (click)="expand()" [matTooltip]="agreedText()" matTooltipClass="ck-tooltip">
               <mat-icon>check_circle</mat-icon>{{ agreed().length }} {{ agreed().length === 1 ? 'ponto combinado' : 'pontos combinados' }}
             </button>
           }
-          @if (files().length) {
+          @if (files().length && !mako()) {
             <button type="button" class="ck__chip" (click)="expand()" matTooltip="Arquivos da conversa (abre a conversa grande)">
               <mat-icon>attach_file</mat-icon>{{ files().length }} {{ files().length === 1 ? 'arquivo' : 'arquivos' }}
             </button>
@@ -186,7 +188,7 @@
           </div>
         </div>
       } @else {
-        @if (chat()?.hasMore) { <button type="button" class="ck__more" (click)="expand()">Mensagens anteriores na conversa grande</button> }
+        @if (chat()?.hasMore && !mako()) { <button type="button" class="ck__more" (click)="expand()">Mensagens anteriores na conversa grande</button> }
         @for (m of messages(); track m.key; let i = $index) {
           @if (newDay(i)) { <div class="ck__day">{{ m.createdAt | date: 'dd/MM' }}</div> }
           @if (m.authorKind === 'system') {

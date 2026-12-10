@@ -209,9 +209,11 @@ export class MakoLauncherComponent {
 
   /** 0124: visão expandida (painel grande com as abas, sem mudar a rota) — cresce do botão. */
   async expand(tab: MakoTab = this.tab() === 'chat' ? 'conversa' : 'feed'): Promise<void> {
-    const origin = this.button()?.nativeElement;
-    await this.close();
-    await openMakoExpanded(this.dialog, origin, tab);
+    // O próprio popover cresce até o tamanho grande (sem fechar e reabrir); ao fechar, o painel volta para o botão.
+    const panel = this.panel()?.nativeElement ?? this.button()?.nativeElement;
+    await openMakoExpanded(this.dialog, panel, tab, () => this.button()?.nativeElement);
+    // O popover some por baixo depois que o painel terminou de crescer (sem a animação de recolher).
+    setTimeout(() => this.open.set(false), 360);
   }
 
   async openPage(tab?: string): Promise<void> {
