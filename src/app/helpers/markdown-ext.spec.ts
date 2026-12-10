@@ -431,3 +431,20 @@ describe('markdown-ext (0124: card #nn = card do DevOps)', () => {
     expect(parseCardHref('#wi/12')).toBeNull();
   });
 });
+
+describe('0129: bloco de código com Copiar', () => {
+  it('cabeçalho "Código" + botão Copiar e o texto escapado', () => {
+    const html = renderMarkdown('Copie:\n\n```text\n## Seção <b>x</b>\n- item\n```', { codeRefs: true, workRefs: true });
+    expect(html).toContain('<div class="md-code"><div class="md-code__head"><span class="md-code__lang">Código</span>');
+    expect(html).toContain('class="md-code__copy" role="button" tabindex="0" title="Copiar"');
+    expect(html).toContain('<pre><code>## Seção &lt;b&gt;x&lt;/b&gt;\n- item</code></pre>');
+  });
+
+  it('linguagem conhecida vira o rótulo', () => {
+    expect(renderMarkdown('```sql\nselect 1\n```', { codeRefs: true, workRefs: true })).toContain('<span class="md-code__lang">sql</span>');
+  });
+
+  it('fora da conversa o bloco segue puro', () => {
+    expect(renderMarkdown('```sql\nselect 1\n```', { codeRefs: true })).not.toContain('md-code');
+  });
+});

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
+import { CaseIntent } from '../../../components/case-chat/case-chat.model';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,7 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { CaseCompactComponent } from '../../../components/case-chat/case-compact.component';
 import { MakoAvatarComponent } from '../../../components/mako/mako-avatar.component';
 import { MakoFeedItemComponent } from '../../../components/mako/mako-feed-item.component';
-import { discussText } from '../../../components/mako/mako-launcher.component';
+import { discussRequest, goRequest } from '../../../components/mako/mako-launcher.component';
 import { CaseChatStore } from '../../../services/case-chat-store.service';
 import { HomeCard, HomeCardsService, DevOpsCardSummary } from '../../../services/home-cards.service';
 import { MakoService } from '../../../services/mako.service';
@@ -282,24 +283,27 @@ export class MakoPageComponent implements OnInit {
   }
 
   discuss(item: MakoFeedItem): void {
-    this.sendToChat(item.widget?.type === 'pr' && item.action ? item.action : discussText(item));
+    const r = discussRequest(item);
+    this.sendToChat(r.text, r.intent);
   }
 
   go(item: MakoFeedItem): void {
     if (!item.action) return;
     if (item.kind === 'suggestion' && item.status === 'open') this.mako.decide(item.id, true).subscribe({ error: () => undefined });
-    this.sendToChat(item.action);
+    const r = goRequest(item);
+    this.sendToChat(r.text, r.intent);
   }
 
   dismissSuggestion(item: MakoFeedItem): void {
     this.mako.decide(item.id, false).subscribe({ next: () => this.load('sugestoes', true), error: () => undefined });
   }
 
-  sendToChat(text: string): void {
+  /** 0129: pedido por botão — a conversa mostra o cartão do pedido e a fala curta; a IA recebe o pedido completo. */
+  sendToChat(text: string, intent?: CaseIntent): void {
     const k = this.key();
     if (!k) return;
     this.select('conversa');
-    this.store.send(k, text);
+    this.store.send(k, text, undefined, intent);
   }
 
   markAllRead(): void {
@@ -400,7 +404,27 @@ export class MakoPageComponent implements OnInit {
   }
 
   askMachineCheck(): void {
-    this.sendToChat('Confira nesta máquina as permissões do Calendário, Contatos, Outlook, pastas e Chrome (só leitura) e registre o que encontrar.');
+    this.sendToChat('Vamos lá!', {
+      key: 'machine-check', icon: 'admin_panel_settings', title: 'Conferir as permissões desta máquina',
+      subtitle: 'Calendário, Contatos, e-mail, pastas e Chrome — só leitura.',
+      prompt: 'Confira nesta máquina as permissões do Calendário, Contatos, Outlook, pastas e Chrome (só leitura) e registre o que encontrar.'
+    });
+  }
+
+  /** 0129: Importar memória — o pedido e o comando para a outra IA entram na conversa na hora (sem IA); vai para a Conversa. */
+  readonly importing = signal(false);
+  importMemory(): void {
+    const k = this.key();
+    if (!k || this.importing()) return;
+    this.importing.set(true);
+    this.mako.importMemory().subscribe({
+      next: () => {
+        this.importing.set(false);
+        this.select('conversa');
+        this.store.reload(k, 0);
+      },
+      error: () => this.importing.set(false)
+    });
   }
 
   // ── Memória ───────────────────────────────────────────────────────────────────────────────────

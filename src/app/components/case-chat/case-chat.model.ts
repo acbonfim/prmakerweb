@@ -42,6 +42,20 @@ export interface CaseMessage {
   files: CaseFile[];
   /** 0107: escolha clicável do especialista (com a resposta, quando já houve). */
   choice?: CaseChoice | null;
+  /** 0129: pedido feito por um botão — o cartão (ícone, título, subtítulo) acima da fala curta ("Vamos lá!"). */
+  intent?: CaseIntent | null;
+}
+
+/**
+ * 0129: o "cartão do pedido". Na tela: ícone, título e subtítulo. `prompt` (só no envio) é o pedido completo para a IA — não
+ * aparece na conversa.
+ */
+export interface CaseIntent {
+  key?: string | null;
+  icon: string;
+  title: string;
+  subtitle?: string | null;
+  prompt?: string | null;
 }
 
 /** 0107: botões (cada um responde na hora), escolha única, checklist ou lista suspensa. */

@@ -280,8 +280,16 @@
       <!-- ── Memória ──────────────────────────────────────────────── -->
       @case ('memoria') {
         <div class="mk-mem">
-          <h2>O que o Mako sabe de você</h2>
-          <p class="mk-hint">Ele grava uma frase por coisa que aprende (e você pode ensinar). 📌 = vale sempre, entra em todo pedido.</p>
+          <div class="mk-mem__top">
+            <div>
+              <h2>O que o Mako sabe de você</h2>
+              <p class="mk-hint">Ele grava uma frase por coisa que aprende (e você pode ensinar). 📌 = vale sempre, entra em todo pedido.</p>
+            </div>
+            <button mat-stroked-button type="button" class="mk-mem__import" (click)="importMemory()" [disabled]="importing()"
+                    matTooltip="Traga o que a sua outra IA (ChatGPT, Gemini, Copilot…) já sabe sobre o seu trabalho">
+              <mat-icon>download</mat-icon>Importar memória
+            </button>
+          </div>
           <form class="mk-mem__add" (ngSubmit)="addMemory()">
             <input name="text" [(ngModel)]="memoryText" placeholder="Ex.: Minha daily é às 10:30" maxlength="500">
             <select name="kind" [(ngModel)]="memoryKind">

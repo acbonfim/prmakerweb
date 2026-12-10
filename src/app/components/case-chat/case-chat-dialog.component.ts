@@ -1,4 +1,5 @@
 import { SpecialistAvatarComponent, SpecialistKind } from './specialist-avatar.component';
+import { CaseIntentComponent } from './case-intent.component';
 import { CaseLiveComponent } from './case-live.component';
 import {
   AfterViewInit,
@@ -93,7 +94,7 @@ const TYPING_EVERY_MS = 4000;
 @Component({
   selector: 'app-case-chat-dialog',
   standalone: true,
-  imports: [SpecialistAvatarComponent, DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
+  imports: [CaseIntentComponent, SpecialistAvatarComponent, DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
     PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, SpecialistToolsComponent, ComposerSuggestComponent, TokenUsageComponent, CaseChoiceComponent,
     WorkRefHighlightDirective, CaseLiveComponent],
   templateUrl: './case-chat-dialog.component.html',

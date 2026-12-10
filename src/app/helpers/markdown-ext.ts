@@ -591,7 +591,7 @@ function isGallerySeparator(t: Tokens.Generic): boolean {
   return t.type === 'br' || (t.type === 'text' && !(t as Tokens.Text).text.trim());
 }
 
-function rendererExtension(codeRefs: boolean): MarkedExtension {
+function rendererExtension(codeRefs: boolean, copyCode = false): MarkedExtension {
   return {
     renderer: {
       link(token) {
@@ -649,6 +649,17 @@ function rendererExtension(codeRefs: boolean): MarkedExtension {
         const kind = badgeKind(text);
         return kind ? badgeHtml(kind, badgeLabel(text)) : false;
       },
+      // 0129: na conversa (`workRefs`), bloco de código com cabeçalho ("Código" ou a linguagem) e o botão Copiar (clique
+      // tratado por installCodeCopy). Planos e análises seguem com o <pre> puro.
+      code(token) {
+        if (!copyCode) return false;
+        const lang = (token.lang ?? '').trim().split(/\s+/)[0] ?? '';
+        const label = lang && !/^(text|txt|plain|plaintext|markdown|md)$/i.test(lang) ? escapeHtml(lang) : 'Código';
+        const body = escapeHtml(token.text.replace(/\n$/, ''));
+        return `<div class="md-code"><div class="md-code__head"><span class="md-code__lang">${label}</span>`
+          + `<span class="md-code__copy" role="button" tabindex="0" title="Copiar"><span class="material-icons" aria-hidden="true">content_copy</span>`
+          + `<span class="md-code__done">Copiado</span></span></div><pre><code>${body}</code></pre></div>\n`;
+      },
       // 0076: tabela dentro de um contêiner (rolagem própria, cantos, coluna numérica).
       table(token) {
         const head = this.tablerow({ text: token.header.map(c => this.tablecell(c)).join('') });
@@ -674,7 +685,7 @@ function markedFor(codeRefs: boolean, reRefs: boolean, workRefs: boolean): Marke
     if (codeRefs) extensions.push(citeExtension);
     if (reRefs) extensions.push(reRefExtension);
     if (workRefs) extensions.push(cardRefExtension, workRefExtension);
-    md = new Marked({ gfm: true, breaks: true, async: false }, { extensions }, rendererExtension(codeRefs));
+    md = new Marked({ gfm: true, breaks: true, async: false }, { extensions }, rendererExtension(codeRefs, workRefs));
     instances.set(key, md);
   }
   return md;

@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CaseAction, CaseChat, CaseChoicePick, CaseFile, CaseMessage, CasePoint, CaseProposal } from '../components/case-chat/case-chat.model';
+import { CaseAction, CaseChat, CaseChoicePick, CaseFile, CaseIntent, CaseMessage, CasePoint, CaseProposal } from '../components/case-chat/case-chat.model';
 import { ExecutionRequest } from '../components/execution-plan/execution-queue.model';
 import { WorkItem } from '../components/work-items/work-item.model';
 import { CaseThread } from '../components/case-chat/case-threads';
@@ -15,6 +15,8 @@ export interface PostCaseMessage {
   deep?: boolean;
   replyTo?: number | null;
   files?: File[];
+  /** 0129: pedido feito por um botão (cartão + pedido completo para a IA). */
+  intent?: CaseIntent | null;
 }
 
 /** 0080: API do Especialista do caso (`api/v1/CaseChat`). */
@@ -39,6 +41,7 @@ export class CaseChatService {
     if (m.peopleOnly) form.append('peopleOnly', 'true');
     if (m.deep) form.append('deep', 'true');
     if (m.replyTo) form.append('replyTo', `${m.replyTo}`);
+    if (m.intent) form.append('intent', JSON.stringify(m.intent));
     for (const f of m.files ?? []) form.append('files', f, f.name);
     return this.http.post<CaseMessage>(this.url(card, '/messages'), form);
   }

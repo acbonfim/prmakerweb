@@ -275,3 +275,7 @@
 .msg--spec .msg__bubble { background: linear-gradient(160deg, color-mix(in srgb, var(--ds-accent) 12%, var(--ds-surface-2)), var(--ds-surface-1) 75%); border-color: color-mix(in srgb, var(--ds-accent) 24%, var(--ds-border)); }
 .msg--mine .msg__bubble { border-radius: 20px 6px 20px 20px; background: linear-gradient(150deg, color-mix(in srgb, var(--ds-accent-strong) 42%, var(--ds-surface-2)), color-mix(in srgb, var(--ds-blue) 22%, var(--ds-surface-2))); border-color: color-mix(in srgb, var(--ds-accent) 36%, transparent); }
 :root[data-theme="light"] .msg--mine .msg__bubble { background: linear-gradient(150deg, color-mix(in srgb, var(--ds-accent) 22%, var(--ds-surface-2)), color-mix(in srgb, var(--ds-blue) 12%, var(--ds-surface-2))); }
+
+/* 0129: pedido feito por um botão — o cartão em cima e a fala curta ("Vamos lá!") encostada embaixo, à direita. */
+.msg__intent { display: flex; justify-content: flex-end; margin: 2px 0 0; }
+.msg__bubble--said { position: relative; z-index: 1; align-self: flex-end; margin-top: -12px; }

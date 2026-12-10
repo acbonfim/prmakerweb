@@ -1159,3 +1159,22 @@ img.md-attachment.md-attachment--loading {
 .sp-avatar--thinking .spv__dots circle:nth-child(3) { animation-delay: .3s; }
 .sp-avatar--still .spv__body, .sp-avatar--still .spv__eye, .sp-avatar--still .spv__halo { animation: none; }
 @media (prefers-reduced-motion: reduce) { .sp-avatar * { animation: none !important; } }
+
+/* 0129: cartão do pedido na conversa (app-case-intent) */
+@keyframes case-intent-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* 0129: bloco de código do markdown — cabeçalho com o rótulo e o Copiar (helpers/code-copy.ts) */
+.md-code { margin: 8px 0; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(0, 0, 0, 0.22); }
+.md-code__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(255, 255, 255, 0.03); }
+.md-code__lang { font-weight: 700; font-size: 13px; }
+.md-code__copy { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 8px; cursor: pointer; opacity: 0.75;
+  transition: background-color 0.15s ease, opacity 0.15s ease; }
+.md-code__copy:hover, .md-code__copy:focus-visible { opacity: 1; background: rgba(255, 255, 255, 0.08); outline: none; }
+.md-code__copy .material-icons { font-size: 18px; }
+.md-code__done { display: none; font-size: 12px; }
+.md-code__copy--done { opacity: 1; color: #56d364; }
+.md-code__copy--done .md-code__done { display: inline; }
+.md-code > pre { margin: 0 !important; padding: 12px 14px; overflow-x: auto; white-space: pre; background: none !important; border: 0 !important;
+  border-radius: 0 !important; font-size: 12.5px; line-height: 1.55; scrollbar-width: thin; }
+.md-code > pre > code { background: none !important; padding: 0 !important; white-space: pre; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
