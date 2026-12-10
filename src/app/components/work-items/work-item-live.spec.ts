@@ -1,7 +1,9 @@
 import {
   WorkItem,
   WorkTask,
+  activityIcon,
   buildLiveFeed,
+  mergeActivities,
   changedTaskNumbers,
   executingNumbers,
   formatElapsed,
@@ -69,6 +71,30 @@ describe('sessão de execução — regras puras (0085 ajustes)', () => {
     expect(feed[2].taskNumber).toBe(4);
     expect(feed[1].source).toBe('activity');
     expect(buildLiveFeed(null)).toEqual([]);
+  });
+
+  it('histórico da sessão guarda as atividades que saem da janela do /live, sem repetir', () => {
+    const a = { label: 'Lendo Foo.cs', tool: 'Read', at: '2026-11-05T10:00:01Z' };
+    const b = { label: 'Vou confirmar no código.', tool: 'Say', detail: 'Depois publico.', at: '2026-11-05T10:00:02Z' };
+    const c = { label: 'Consultando o banco', tool: 'Bash', at: '2026-11-05T10:00:03Z' };
+    let h = mergeActivities([], { recent: [b, a], activity: b });
+    expect(h.map((x) => x.label)).toEqual(['Lendo Foo.cs', 'Vou confirmar no código.']);
+    // o /live seguinte já não traz "a" (saiu da janela): continua no histórico
+    h = mergeActivities(h, { recent: [c, b], activity: c });
+    expect(h.map((x) => x.label)).toEqual(['Lendo Foo.cs', 'Vou confirmar no código.', 'Consultando o banco']);
+    // nada novo: a mesma lista (o feed não recalcula)
+    expect(mergeActivities(h, { recent: [c], activity: null })).toBe(h);
+    // limite
+    expect(mergeActivities(h, { recent: [c], activity: null }, 2).length).toBe(3);
+    expect(mergeActivities([], { recent: [a, b, c], activity: null }, 2).map((x) => x.label)).toEqual(['Vou confirmar no código.', 'Consultando o banco']);
+  });
+
+  it('feed leva o complemento e as ferramentas virtuais têm ícone próprio', () => {
+    const feed = buildLiveFeed({ activity: null, recent: [{ label: 'Consultando o banco', tool: 'Bash', detail: 'Conta as MOCs abertas', at: '2026-11-05T10:00:03Z' }], logs: [] });
+    expect(feed[0].detail).toBe('Conta as MOCs abertas');
+    expect(activityIcon('Say')).toBe('chat_bubble_outline');
+    expect(activityIcon('TodoWrite')).toBe('checklist_rtl');
+    expect(activityIcon('Error')).toBe('error_outline');
   });
 
   it('duração legível', () => {

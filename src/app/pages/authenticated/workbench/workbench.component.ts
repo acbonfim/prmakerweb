@@ -895,6 +895,14 @@ export class WorkbenchComponent implements OnInit, OnDestroy {
     this.claudeItems.set(busy ?? { running: [], queued: [] });
   }
 
+  /**
+   * Chegaram perguntas/decisões na sessão de execução: o Especialista recolhe para dar espaço à coluna do que precisa
+   * da pessoa (só no desktop e com a aba Itens à vista; ela reabre pela seta quando quiser).
+   */
+  onNeedsYou(): void {
+    if (!this.narrow() && this.visibleMain() === 'items') this.setChatCollapsed(true);
+  }
+
   // ── Robô / conexão ──────────────────────────────────────────────────────────────────────────
 
   /**

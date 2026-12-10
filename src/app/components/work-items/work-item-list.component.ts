@@ -194,7 +194,7 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
           }
           @if (activeTab(); as n) {
             <app-work-item-execution class="wil__exec" [number]="n" [card]="card() ?? null" [catalog]="catalog()" [readOnly]="readOnly()"
-                                     (openDetails)="openItemDialog($event)" (itemChange)="mergeItem($event)" />
+                                     (openDetails)="openItemDialog($event)" (itemChange)="mergeItem($event)" (needsYou)="needsYou.emit($event)" />
           }
         </aside>
       }
@@ -466,7 +466,6 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
     .wil__qa.mat-mdc-icon-button { width: 26px; height: 26px; padding: 1px; }
     .wil__qa mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .wil__spin { animation: wil-spin 1.1s linear infinite; }
-    @keyframes wil-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .wil__spin { animation: none; } .wil__bar-fill { transition: none; } .wil__livebar { display: none; } }
 
     /* Modo execução: lista + sessão (empilhadas por padrão; lado a lado em tela larga com espaço). */
@@ -512,9 +511,6 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
       .wil__livebar { animation: wil-slide 1.5s ease-in-out infinite; }
       .wil__bot { animation: wil-bob 1.4s ease-in-out infinite; }
     }
-    @keyframes wil-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,0); } 50% { box-shadow: 0 0 0 3px rgba(88,166,255,.16); } }
-    @keyframes wil-slide { 0% { background-position: -35% 0; } 100% { background-position: 135% 0; } }
-    @keyframes wil-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-8deg); } 75% { transform: translateY(-1px) rotate(8deg); } }
     /* 0094: aba Relatado — adicionar manual, selo de origem, card de origem, remover. */
     .wil__addrel { display: flex; flex-direction: column; gap: 4px; }
     .wil__addrel-field { width: 100%; max-width: 420px; }
@@ -561,6 +557,8 @@ export class WorkItemListComponent {
   readonly executingChange = output<number[]>();
   /** Card 79047: itens em que o Claude está mexendo (rodando/desfazendo) e os na fila dele — o robô da Bancada. */
   readonly claudeChange = output<ClaudeItems>();
+  /** Chegou pergunta/decisão para a pessoa na sessão de execução aberta (número do item) — a Bancada abre espaço. */
+  readonly needsYou = output<number>();
 
   private api = inject(WorkItemsService);
   private plans = inject(ExecutionPlanService);
