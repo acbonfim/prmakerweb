@@ -11,7 +11,7 @@ import { SkillsGovernanceService } from '../../../services/governance/skills-gov
 import { SkillSummary } from '../../../services/governance/skills-governance.model';
 
 export type GovTab = 'visao-geral' | 'usuarios' | 'cards' | 'tarefas' | 'auditoria' | 'regras' | 'padroes' | 'licoes' | 'skills' | 'acoes' | 'hooks'
-  | 'configuracoes';
+  | 'configuracoes' | 'mako';
 
 /** 0101: vistas da aba Padrões (na query `?vista=`). */
 export type StandardsView = 'catalogo' | 'importar' | 'aderencia';
@@ -49,6 +49,8 @@ export const GOV_TABS: { key: GovTab; label: string; icon: string; usesPeriod: b
   { key: 'acoes', label: 'Ações inteligentes', icon: 'auto_awesome', usesPeriod: false },
   { key: 'hooks', label: 'Hooks', icon: 'webhook', usesPeriod: false },
   { key: 'configuracoes', label: 'Configurações', icon: 'settings', usesPeriod: false },
+  // 0124: quanto o Mako (assistente pessoal) gastou, por pessoa.
+  { key: 'mako', label: 'Mako', icon: 'smart_toy', usesPeriod: false },
 ];
 
 /** Filtros da auditoria vindos de outra aba (ex.: "ver eventos deste card"). */

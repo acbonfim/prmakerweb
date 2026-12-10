@@ -7,7 +7,9 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CaseChatStore } from '../../services/case-chat-store.service';
 import { MakoService } from '../../services/mako.service';
-import { MakoFeedItem, hasNews, stateLabel } from '../../services/mako.logic';
+import { MakoFeedItem, MakoTab, hasNews, stateLabel } from '../../services/mako.logic';
+import { MatDialog } from '@angular/material/dialog';
+import { openMakoExpanded } from './open-mako';
 import { CaseCompactComponent } from '../case-chat/case-compact.component';
 import { MakoAvatarComponent, MakoMood } from './mako-avatar.component';
 import { MakoFeedItemComponent } from './mako-feed-item.component';
@@ -46,7 +48,8 @@ const RADIUS = 20;
           <header class="mlp__head">
             <app-mako-avatar [size]="40" [mood]="mood()" [followPointer]="false"></app-mako-avatar>
             <div class="mlp__titles"><b>Mako</b><small>{{ label() }}</small></div>
-            <button type="button" class="mlp__icon" (click)="openPage()" matTooltip="Abrir na tela" aria-label="Abrir o Mako na tela"><mat-icon>open_in_full</mat-icon></button>
+            <button type="button" class="mlp__icon" (click)="expand()" matTooltip="Abrir maior (com as abas)" aria-label="Abrir o Mako maior"><mat-icon>open_in_full</mat-icon></button>
+            <button type="button" class="mlp__icon" (click)="openPage()" matTooltip="Ir para a tela do Mako" aria-label="Ir para a tela do Mako"><mat-icon>open_in_new</mat-icon></button>
             <button type="button" class="mlp__icon" (click)="close()" matTooltip="Fechar" aria-label="Fechar"><mat-icon>close</mat-icon></button>
           </header>
           <nav class="mlp__tabs" role="tablist">
@@ -67,7 +70,7 @@ const RADIUS = 20;
                     <div class="mlp__empty"><app-mako-avatar [size]="72" mood="happy" [followPointer]="false"></app-mako-avatar>
                       <b>Tudo em dia por aqui.</b><span>Quando algo precisar de você, eu aviso — e o que continuar importante volta para a frente.</span></div>
                   }
-                  <button type="button" class="mlp__all" (click)="openPage('feed')">Ver o feed completo <mat-icon>arrow_forward</mat-icon></button>
+                  <button type="button" class="mlp__all" (click)="expand('feed')">Ver o feed completo <mat-icon>arrow_forward</mat-icon></button>
                 } @else { <div class="mlp__empty"><span>Abrindo as novidades…</span></div> }
               </div>
             } @else if (key(); as k) {
@@ -127,6 +130,7 @@ export class MakoLauncherComponent {
   private mako = inject(MakoService);
   private store = inject(CaseChatStore);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   private readonly button = viewChild<ElementRef<HTMLElement>>('button');
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
@@ -201,6 +205,15 @@ export class MakoLauncherComponent {
     this.closing = false;
     this.open.set(false);
     this.button()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  /** 0124: visão expandida (painel grande com as abas, sem mudar a rota) — cresce do botão. */
+  async expand(tab: MakoTab = this.tab() === 'chat' ? 'conversa' : 'feed'): Promise<void> {
+    // O próprio popover cresce até o tamanho grande (sem fechar e reabrir); ao fechar, o painel volta para o botão.
+    const panel = this.panel()?.nativeElement ?? this.button()?.nativeElement;
+    await openMakoExpanded(this.dialog, panel, tab, () => this.button()?.nativeElement);
+    // O popover some por baixo depois que o painel terminou de crescer (sem a animação de recolher).
+    setTimeout(() => this.open.set(false), 360);
   }
 
   async openPage(tab?: string): Promise<void> {

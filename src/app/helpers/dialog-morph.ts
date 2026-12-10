@@ -20,7 +20,8 @@ export function canMorphFrom(origin: HTMLElement | null | undefined): origin is 
  * `MORPH_PANEL_CLASS` no `panelClass`. `hideOrigin`: a origem some enquanto o modal está aberto (o painel compacto do
  * Especialista "vira" o modal); para um botão, deixe visível.
  */
-export function morphDialogFromOrigin<T>(ref: MatDialogRef<T>, origin: HTMLElement, opts: { hideOrigin?: boolean } = {}): void {
+export function morphDialogFromOrigin<T>(ref: MatDialogRef<T>, origin: HTMLElement,
+  opts: { hideOrigin?: boolean; closeTo?: () => HTMLElement | null | undefined } = {}): void {
   const pane = (ref.componentRef?.location.nativeElement as HTMLElement | undefined)?.closest<HTMLElement>('.cdk-overlay-pane');
   if (!pane) return;
   const backdrop = pane.parentElement?.previousElementSibling as HTMLElement | null;
@@ -57,12 +58,14 @@ export function morphDialogFromOrigin<T>(ref: MatDialogRef<T>, origin: HTMLEleme
     if (closing) return;
     closing = true;
     if (opts.hideOrigin) origin.style.visibility = '';
-    if (!origin.isConnected || !isShown(origin)) {
+    // A origem pode não existir mais (ex.: o popover que virou o painel) — encolhe para onde o chamador indicar (o botão).
+    const target = origin.isConnected && isShown(origin) ? origin : opts.closeTo?.() ?? null;
+    if (!target || !isShown(target)) {
       close(result as never);
       return;
     }
     const from = rectOf(pane);
-    const anim = animate([frame(from, 1), { offset: 0.65, opacity: 1 }, frame(rectOf(origin), 0)], { ...ANIMATION, fill: 'forwards' });
+    const anim = animate([frame(from, 1), { offset: 0.65, opacity: 1 }, frame(rectOf(target), 0)], { ...ANIMATION, fill: 'forwards' });
     fade?.animate([{ opacity: 1 }, { opacity: 0 }], { ...ANIMATION, fill: 'forwards' });
     anim.finished.catch(() => {}).then(() => close(result as never));
   };

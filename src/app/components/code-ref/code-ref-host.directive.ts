@@ -9,12 +9,14 @@ import {
   CODE_CHANGES, CodeRefHead, CodeRefTarget, changeMeta, citationText, linesLabel, matchCitation, parseCodeHref,
 } from './code-ref.model';
 import type { CodeRefPopoverComponent, CodeRefTab } from './code-ref-popover.component';
-import { parseReHref, parseWorkHref, workRefLabel } from '../../helpers/markdown-ext';
+import { parseCardHref, parseReHref, parseWorkHref, workRefLabel } from '../../helpers/markdown-ext';
 import { WorkRefTitlesService } from '../work-items/work-ref-titles.service';
 
 const LINK_SELECTOR = 'a.code-ref, a.code-cite';
 const RE_SELECTOR = 'a.re-ref';
 const WI_SELECTOR = 'a.wi-ref';
+/** 0124: card do DevOps citado no texto (`card #78123`) — abre o modal do card. */
+const CARD_SELECTOR = 'a.card-ref';
 const IMG_SELECTOR = 'img.md-attachment';
 const CHANGE_CLASSES = [...CODE_CHANGES.map(c => `code-ref--${c}`), 'code-ref--missing', 'code-cite--missing'];
 const SHEET_MAX_WIDTH = 600;
@@ -147,6 +149,15 @@ export class CodeRefHostDirective {
   onClick(event: MouseEvent): void {
     if ((event as MouseEvent & { __codeRef?: boolean }).__codeRef) return; // diretiva aninhada já tratou
     const el = event.target as HTMLElement | null;
+    const cardLink = el?.closest<HTMLAnchorElement>(CARD_SELECTOR);
+    if (cardLink && this.host.nativeElement.contains(cardLink)) {
+      const card = parseCardHref(cardLink.getAttribute('href'));
+      if (!card) return;
+      (event as MouseEvent & { __codeRef?: boolean }).__codeRef = true;
+      event.preventDefault();
+      void this.openCard(card);
+      return;
+    }
     const wiLink = el?.closest<HTMLAnchorElement>(WI_SELECTOR);
     if (wiLink && this.host.nativeElement.contains(wiLink)) {
       const n = parseWorkHref(wiLink.getAttribute('href'));
@@ -224,6 +235,14 @@ export class CodeRefHostDirective {
     comp.setInput('ref', reRef);
     comp.setInput('mode', sheet ? 'sheet' : 'popover');
     this.track(link, ref, comp, [comp.instance.closed.subscribe(() => this.closePopover(true))]);
+  }
+
+  /** 0124: modal do card do DevOps (o mesmo da Bancada e da Mesa). */
+  private async openCard(card: string): Promise<void> {
+    openPopover?.close();
+    const { openDevOpsCardDialog } = await import('../devops/devops-card-dialog.component');
+    if (this.destroyed) return;
+    openDevOpsCardDialog(this.dialog, { cardId: card, context: 'workbench' });
   }
 
   /** Popover do item de trabalho ancorado em qualquer elemento (o `#123` destacado no compositor). */

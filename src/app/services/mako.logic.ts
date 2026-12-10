@@ -83,6 +83,8 @@ export interface MakoTask {
   serverSide: boolean;
   scheduleText: string;
   createdAt: string;
+  /** 0124: opções (PRs para revisar: de quem). */
+  options?: { prAuthors?: string[] | null } | null;
 }
 
 export interface MakoTaskInput {
@@ -190,7 +192,7 @@ export interface MakoTracking {
 }
 
 export const MAKO_EVENT = 'makoUpdated';
-export const MAKO_TABS = ['conversa', 'feed', 'sugestoes', 'rastreamento', 'conectores', 'memoria', 'permissoes'] as const;
+export const MAKO_TABS = ['conversa', 'feed', 'sugestoes', 'rastreamento', 'conectores', 'memoria', 'permissoes', 'consumo'] as const;
 export type MakoTab = (typeof MAKO_TABS)[number];
 
 export const MAKO_TAB_LABELS: Record<MakoTab, { label: string; icon: string }> = {
@@ -200,8 +202,41 @@ export const MAKO_TAB_LABELS: Record<MakoTab, { label: string; icon: string }> =
   rastreamento: { label: 'Rastreamento', icon: 'track_changes' },
   conectores: { label: 'Conectores', icon: 'cable' },
   memoria: { label: 'Memória', icon: 'psychology' },
-  permissoes: { label: 'Permissões', icon: 'admin_panel_settings' }
+  permissoes: { label: 'Permissões', icon: 'admin_panel_settings' },
+  consumo: { label: 'Consumo', icon: 'paid' }
 };
+
+/** 0124: consumo do Mako (`GET Mako/usage`, e `usage/all` na Governança). */
+export interface MakoUsageBucket { key: string; usd: number; requests: number; inputTokens: number; outputTokens: number; }
+export interface MakoUsagePerson { userId: string; name: string; usd: number; requests: number; inputTokens: number; outputTokens: number; lastAt: string; }
+export interface MakoUsage {
+  days: number;
+  totalUsd: number;
+  requests: number;
+  inputTokens: number;
+  outputTokens: number;
+  byDay: MakoUsageBucket[];
+  byLevel: MakoUsageBucket[];
+  byModel: MakoUsageBucket[];
+  people: MakoUsagePerson[];
+}
+
+/** 0124: quem abriu PRs pelo PRMake (de quem receber os PRs para revisar). */
+export interface MakoPrAuthor { userId: string; name: string; prs: number; lastAt: string; }
+
+/** "US$ 0,42" (centavos abaixo de 1 dólar com 3 casas). */
+export function usd(v: number | null | undefined): string {
+  const n = v ?? 0;
+  return 'US$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: n > 0 && n < 1 ? 3 : 2, maximumFractionDigits: n > 0 && n < 1 ? 3 : 2 });
+}
+
+/** "12,3 mil" / "1,2 mi" tokens. */
+export function tokens(v: number | null | undefined): string {
+  const n = v ?? 0;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`;
+  if (n >= 1000) return `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`;
+  return String(n);
+}
 
 export const PRIORITY_LABEL: Record<number, string> = { 0: 'Baixa', 1: 'Normal', 2: 'Alta', 3: 'Urgente' };
 export const MEMORY_KIND_LABEL: Record<string, string> = {

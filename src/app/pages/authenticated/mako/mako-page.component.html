@@ -1,28 +1,36 @@
-<div class="mk-page">
-  <header class="mk-hero">
-    <app-mako-avatar class="mk-hero__avatar" [size]="88" [mood]="mood()"></app-mako-avatar>
-    <div class="mk-hero__text">
-      <h1>Mako</h1>
-      <span class="mk-hero__status" [class.on]="state()?.working">{{ label() }}</span>
-      @if (state(); as s) {
-        <span class="mk-hero__chips">
-          <span><mat-icon>schedule</mat-icon>{{ s.activeTasks }} {{ s.activeTasks === 1 ? 'tarefa ligada' : 'tarefas ligadas' }}</span>
-          <span><mat-icon>person</mat-icon>perfil {{ s.profile === 'gestao' ? 'gestão' : 'desenvolvimento' }}</span>
-        </span>
+<div class="mk-page" [class.mk-page--embedded]="embedded">
+  <!-- 0124: cabeçalho único — o Mako e as abas num cartão só (continuidade: tudo fala da mesma coisa). -->
+  <header class="mk-head">
+    <div class="mk-hero">
+      <app-mako-avatar class="mk-hero__avatar" [size]="embedded ? 64 : 80" [mood]="mood()"></app-mako-avatar>
+      <div class="mk-hero__text">
+        <h1>Mako</h1>
+        <span class="mk-hero__status" [class.on]="state()?.working">@if (state()?.working) { <i class="mk-hero__pulse"></i> }{{ label() }}</span>
+        @if (state(); as s) {
+          <span class="mk-hero__chips">
+            <span><mat-icon>schedule</mat-icon>{{ s.activeTasks }} {{ s.activeTasks === 1 ? 'tarefa ligada' : 'tarefas ligadas' }}</span>
+            <span><mat-icon>person</mat-icon>perfil {{ s.profile === 'gestao' ? 'gestão' : 'desenvolvimento' }}</span>
+          </span>
+        }
+      </div>
+      @if (embedded) {
+        <div class="mk-hero__actions">
+          <button mat-stroked-button (click)="goToPage()"><mat-icon>open_in_new</mat-icon>Ir para a tela</button>
+          <button mat-icon-button (click)="close()" matTooltip="Fechar" aria-label="Fechar"><mat-icon>close</mat-icon></button>
+        </div>
       }
     </div>
+    <nav class="mk-tabs" role="tablist" aria-label="Mako">
+      @for (t of tabs; track t) {
+        <button type="button" role="tab" class="mk-tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="select(t)">
+          <mat-icon>{{ tabLabels[t].icon }}</mat-icon><span>{{ tabLabels[t].label }}</span>
+          @if (t === 'feed' && state()?.feedUnread) { <i class="mk-tab__n">{{ state()?.feedUnread }}</i> }
+          @if (t === 'conversa' && state()?.unread) { <i class="mk-tab__n">{{ state()?.unread }}</i> }
+          @if (t === 'sugestoes' && state()?.suggestionsOpen) { <i class="mk-tab__n">{{ state()?.suggestionsOpen }}</i> }
+        </button>
+      }
+    </nav>
   </header>
-
-  <nav class="mk-tabs" role="tablist" aria-label="Mako">
-    @for (t of tabs; track t) {
-      <button type="button" role="tab" class="mk-tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="select(t)">
-        <mat-icon>{{ tabLabels[t].icon }}</mat-icon><span>{{ tabLabels[t].label }}</span>
-        @if (t === 'feed' && state()?.feedUnread) { <i class="mk-tab__n">{{ state()?.feedUnread }}</i> }
-        @if (t === 'conversa' && state()?.unread) { <i class="mk-tab__n">{{ state()?.unread }}</i> }
-        @if (t === 'sugestoes' && state()?.suggestionsOpen) { <i class="mk-tab__n">{{ state()?.suggestionsOpen }}</i> }
-      </button>
-    }
-  </nav>
 
   <section class="mk-body">
     @switch (tab()) {
@@ -109,12 +117,18 @@
                     <span>{{ t.description }}</span>
                     <small><mat-icon>schedule</mat-icon>{{ t.scheduleText }} · @if (t.kind === 'monitor') { sem IA } @else { <mat-icon>auto_awesome</mat-icon>{{ levelLabels[t.level] }} }</small>
                   </div>
+                  @if (t.key === 'prs-para-revisar' && t.taskId) {
+                    <button mat-button class="mk-tpl__cfg" (click)="editAuthors(t.taskId, templateTask(t.key)?.options?.prAuthors)">
+                      <mat-icon>group</mat-icon>{{ (templateTask(t.key)?.options?.prAuthors?.length) ? 'De ' + templateTask(t.key)!.options!.prAuthors!.length + ' pessoa(s)' : 'De todo mundo' }}
+                    </button>
+                  }
                   @if (t.taskId) {
                     <mat-slide-toggle [checked]="t.active" (change)="toggleTemplate(t.taskId, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
                   } @else {
                     <button mat-flat-button class="mk-tpl__go" (click)="activate(t.key)" [disabled]="busy()">Ligar</button>
                   }
                 </article>
+                @if (t.taskId && authorsTask() === t.taskId) { <ng-container *ngTemplateOutlet="authorsPicker"></ng-container> }
               }
             </div>
           } @else { <p class="mk-loading">Abrindo as sugestões…</p> }
@@ -186,10 +200,12 @@
                     <button mat-icon-button (click)="runTask(t)" matTooltip="Rodar agora" [disabled]="t.running"><mat-icon>play_arrow</mat-icon></button>
                     @if (t.kind !== 'once') { <button mat-icon-button (click)="skipTask(t)" matTooltip="Pular a próxima"><mat-icon>skip_next</mat-icon></button> }
                     @if (!t.templateKey || t.templateKey === 'lembrete') { <button mat-icon-button (click)="editTask(t)" matTooltip="Editar"><mat-icon>edit</mat-icon></button> }
+                    @if (t.templateKey === 'prs-para-revisar') { <button mat-icon-button (click)="editAuthors(t.id, t.options?.prAuthors)" matTooltip="De quem receber os PRs"><mat-icon>group</mat-icon></button> }
                     <button mat-icon-button (click)="deleteTask(t)" matTooltip="Apagar"><mat-icon>delete_outline</mat-icon></button>
                     <mat-slide-toggle [checked]="t.enabled" (change)="toggleTask(t, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
                   </div>
                 </article>
+                @if (authorsTask() === t.id) { <ng-container *ngTemplateOutlet="authorsPicker"></ng-container> }
               } @empty { <p class="mk-hint">Nenhuma tarefa. Crie uma aqui, ligue uma em Sugestões ou peça na conversa ("me lembra amanhã às 9h de…").</p> }
             </div>
 
@@ -301,6 +317,65 @@
           <button mat-stroked-button (click)="askMachineCheck()"><mat-icon>fact_check</mat-icon>Pedir ao Mako para conferir esta máquina</button>
         </div>
       }
+      <!-- ── Consumo (0124) ───────────────────────────────────────── -->
+      @case ('consumo') {
+        <div class="mk-usage-tab">
+          <div class="mk-feed__head">
+            <h2>Quanto o Mako gastou</h2>
+            <span class="mk-days-pick">
+              @for (d of [7, 30, 90]; track d) { <button type="button" [class.on]="usageDays() === d" (click)="setUsageDays(d)">{{ d }} dias</button> }
+            </span>
+          </div>
+          <p class="mk-hint">Cada pedido roda no executor da sua máquina, no modelo certo para o tamanho do pedido (leve, padrão, pesado). Os monitores do feed não usam IA.</p>
+          @if (usage(); as u) {
+            <div class="mk-kpis">
+              <div class="mk-kpi"><span>Total</span><b>{{ usdText(u.totalUsd) }}</b></div>
+              <div class="mk-kpi"><span>Pedidos</span><b>{{ u.requests }}</b></div>
+              <div class="mk-kpi"><span>Tokens de entrada</span><b>{{ tokensText(u.inputTokens) }}</b></div>
+              <div class="mk-kpi"><span>Tokens de saída</span><b>{{ tokensText(u.outputTokens) }}</b></div>
+            </div>
+            @if (u.byDay.length) {
+              <div class="mk-bars" role="img" [attr.aria-label]="'Consumo por dia nos últimos ' + u.days + ' dias'">
+                @for (d of u.byDay; track d.key) {
+                  <div class="mk-bar" [matTooltip]="d.key + ' · ' + usdText(d.usd) + ' · ' + d.requests + ' pedido(s)'"><i [style.height.%]="barHeight(d.usd)"></i><small>{{ d.key.slice(8, 10) }}</small></div>
+                }
+              </div>
+            }
+            <div class="mk-split">
+              <div><h3 class="mk-sec">Por nível</h3>
+                @for (b of u.byLevel; track b.key) { <div class="mk-row"><span>{{ nameOf(levelLabels, b.key) }}</span><b>{{ usdText(b.usd) }}</b><small>{{ b.requests }} pedido(s)</small></div> }
+              </div>
+              <div><h3 class="mk-sec">Por modelo</h3>
+                @for (b of u.byModel; track b.key) { <div class="mk-row"><span>{{ b.key }}</span><b>{{ usdText(b.usd) }}</b><small>{{ b.requests }} pedido(s)</small></div> }
+              </div>
+            </div>
+            @if (!u.requests) { <p class="mk-hint">Nenhum pedido nesse período.</p> }
+          } @else { <p class="mk-loading">Abrindo o consumo…</p> }
+        </div>
+      }
     }
   </section>
 </div>
+
+<!-- 0124: de quem receber os PRs para revisar (vazio = todo mundo). -->
+<ng-template #authorsPicker>
+  <div class="mk-authors">
+    <b>De quem receber os PRs para revisar</b>
+    <span class="mk-hint">Sem ninguém marcado, vêm os PRs de todo mundo (abertos pelo PRMake nos últimos dias).</span>
+    @if (prAuthors(); as list) {
+      <div class="mk-authors__list">
+        @for (a of list; track a.userId) {
+          <label class="mk-authors__item" [class.on]="authorsPicked().includes(a.userId)">
+            <input type="checkbox" [checked]="authorsPicked().includes(a.userId)" (change)="toggleAuthor(a.userId)">
+            <span>{{ a.name }}</span><small>{{ a.prs }} PR(s)</small>
+          </label>
+        } @empty { <span class="mk-hint">Ninguém abriu PR pelo PRMake nos últimos 90 dias.</span> }
+      </div>
+    } @else { <span class="mk-hint">Carregando as pessoas…</span> }
+    <div class="mk-form__actions">
+      <button mat-button type="button" (click)="authorsPicked.set([])">Todo mundo</button>
+      <button mat-button type="button" (click)="authorsTask.set(null)">Cancelar</button>
+      <button mat-flat-button type="button" (click)="saveAuthors()">Salvar</button>
+    </div>
+  </div>
+</ng-template>

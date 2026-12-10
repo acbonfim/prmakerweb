@@ -300,6 +300,10 @@
             </div>
           }
 
+          @if (runLabel() || liveDraft()) {
+            <!-- 0124: ele "do outro lado" — passos, há quanto tempo e o texto chegando. -->
+            <app-case-live [run]="run()" [draft]="liveDraft()" [name]="liveName" [mako]="data.cardType === 'mako'"></app-case-live>
+          }
           @if (typingNames().length) {
             <div class="cc__typing">{{ typingNames().join(', ') }} {{ typingNames().length === 1 ? 'está' : 'estão' }} digitando<span class="dots"><i></i><i></i><i></i></span></div>
           }
