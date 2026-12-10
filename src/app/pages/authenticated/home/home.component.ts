@@ -66,7 +66,8 @@ export class HomeComponent implements OnInit {
   ngOnInit() {
     this.currentUser = this.storageService.getAccess()?.user;
     this.buildGreeting();
-    this.mako.loadFeed().catch(() => undefined);
+    // Na Início o feed só é mostrado: não zera as novidades do botão (elas ficam até abrir o Mako ou marcar como lido).
+    this.mako.loadFeed(false).catch(() => undefined);
   }
 
   discuss(item: MakoFeedItem): void {

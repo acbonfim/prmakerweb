@@ -75,6 +75,8 @@ export class MakoPageComponent implements OnInit {
   readonly authorsTask = signal<string | null>(null);
   readonly authorsPicked = signal<string[]>([]);
   readonly tasksList = signal<MakoTask[] | null>(null);
+  /** Tarefas criadas pela pessoa ou pelo Mako (fora do catálogo de prontas). */
+  readonly ownTasks = computed(() => (this.tasksList() ?? []).filter((t) => !t.templateKey || t.templateKey === 'lembrete'));
 
   readonly tabs = MAKO_TABS;
   readonly tabLabels = MAKO_TAB_LABELS;
@@ -168,7 +170,7 @@ export class MakoPageComponent implements OnInit {
   private load(t: MakoTab, quiet = false): void {
     switch (t) {
       case 'feed':
-        this.mako.loadFeed().catch(() => !quiet && this.fail('o feed'));
+        this.mako.loadFeed(!quiet).catch(() => !quiet && this.fail('o feed'));
         if (!quiet || !this.cards()) this.mako.loadCards().then((c) => this.loadCardInfo(c)).catch(() => undefined);
         break;
       case 'sugestoes':

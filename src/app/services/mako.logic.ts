@@ -83,8 +83,10 @@ export interface MakoTask {
   serverSide: boolean;
   scheduleText: string;
   createdAt: string;
-  /** 0124: opções (PRs para revisar: de quem). */
-  options?: { prAuthors?: string[] | null } | null;
+  /** 0124: opções (PRs para revisar: de quem; monitores de card: área, lane, coluna, tags). */
+  options?: { prAuthors?: string[] | null; areaPath?: string | null; boardLane?: string | null; boardColumn?: string | null; tags?: string[] | null } | null;
+  /** Os filtros em uma linha ("lane squad sustain · tags x"), quando há. */
+  filters?: string | null;
 }
 
 export interface MakoTaskInput {

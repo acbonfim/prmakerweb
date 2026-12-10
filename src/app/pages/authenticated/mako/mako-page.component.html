@@ -105,6 +105,24 @@
                 }
               </div>
             }
+            @if (ownTasks().length) {
+              <!-- As tarefas que você (ou o Mako, a seu pedido) criou — antes só apareciam em Rastreamento -->
+              <h2>Suas tarefas</h2>
+              <div class="mk-templates">
+                @for (t of ownTasks(); track t.id) {
+                  <article class="mk-tpl" [class.on]="t.enabled">
+                    <span class="mk-tpl__icon"><mat-icon>{{ t.kind === 'monitor' ? 'notifications' : t.kind === 'once' ? 'event' : 'autorenew' }}</mat-icon></span>
+                    <div class="mk-tpl__text">
+                      <b>{{ t.title }}</b>
+                      <span>{{ t.instruction }}</span>
+                      <small><mat-icon>schedule</mat-icon>{{ t.scheduleText }} · @if (t.kind === 'monitor') { sem IA } @else { <mat-icon>auto_awesome</mat-icon>{{ levelLabels[t.level] }} }</small>
+                    </div>
+                    <button mat-icon-button (click)="select('rastreamento'); editTask(t)" matTooltip="Editar" aria-label="Editar a tarefa"><mat-icon>edit</mat-icon></button>
+                    <mat-slide-toggle [checked]="t.enabled" (change)="toggleTemplate(t.id, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
+                  </article>
+                }
+              </div>
+            }
             <h2>O que eu posso fazer por você</h2>
             <p class="mk-hint">Liga e pronto: os monitores rodam sem IA (só avisam quando há algo novo); as tarefas com <mat-icon inline>auto_awesome</mat-icon> usam o
               modelo mais barato que dá conta. Peça qualquer outra coisa na conversa — eu crio a tarefa.</p>
@@ -116,6 +134,10 @@
                     <b>{{ t.title }} @if (t.recommended) { <em>para o seu perfil</em> }</b>
                     <span>{{ t.description }}</span>
                     <small><mat-icon>schedule</mat-icon>{{ t.scheduleText }} · @if (t.kind === 'monitor') { sem IA } @else { <mat-icon>auto_awesome</mat-icon>{{ levelLabels[t.level] }} }</small>
+                    @if (templateTask(t.key)?.filters; as f) {
+                      <!-- Filtro do monitor (área, lane, coluna, tags) — o Mako ajusta a pedido, sem desligar -->
+                      <small class="mk-tpl__filter"><mat-icon>filter_alt</mat-icon>Só {{ f }}</small>
+                    }
                   </div>
                   @if (t.key === 'prs-para-revisar' && t.taskId) {
                     <button mat-button class="mk-tpl__cfg" (click)="editAuthors(t.taskId, templateTask(t.key)?.options?.prAuthors)">
