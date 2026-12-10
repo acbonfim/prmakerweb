@@ -142,6 +142,9 @@ export interface MakoConnector {
   status: 'off' | 'on' | 'needs-permission' | 'unavailable' | string;
   needs: string[];
   lastUsedAt?: string | null;
+  /** 0126: Calendário — "Agenda ao vivo: N compromissos…" ou o que falta para ler. */
+  detail?: string | null;
+  syncedAt?: string | null;
 }
 
 export interface MakoMemory {
