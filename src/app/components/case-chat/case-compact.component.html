@@ -1,5 +1,5 @@
 @if (card(); as c) {
-  <section class="ck" [attr.aria-label]="prmake() ? 'Especialista do PRMake' : epic() ? 'Especialista de gestão' : 'Especialista do caso'" data-tour="case-compact"
+  <section class="ck" [attr.aria-label]="headName()" data-tour="case-compact"
            (paste)="onPaste($event)" (dragover)="onDragOver($event)" (dragleave)="dropping.set(false)" (drop)="onDrop($event)">
     @if (dropping()) { <div class="ck__drop"><mat-icon>upload_file</mat-icon>Solte para anexar</div> }
 
@@ -8,7 +8,8 @@
         <!-- 0116: voltar para a lista das conversas (só com mais de uma) -->
         <button mat-icon-button class="ck__back" (click)="showList()" matTooltip="Conversas" aria-label="Ver as conversas"><mat-icon>arrow_back</mat-icon></button>
       }
-      <span class="sp-av" aria-hidden="true"><mat-icon>{{ listing() ? 'forum' : 'psychology' }}</mat-icon></span>
+      @if (mako()) { <app-mako-avatar class="ck__mako" [size]="34" [mood]="runLabel() ? 'thinking' : 'idle'"></app-mako-avatar> }
+      @else { <span class="sp-av" aria-hidden="true"><mat-icon>{{ listing() ? 'forum' : 'psychology' }}</mat-icon></span> }
       @if (listing()) {
         <div class="ck__titles">
           <b>Conversas</b>
@@ -31,9 +32,10 @@
         </div>
       } @else {
       <div class="ck__titles">
-        <b>{{ prmake() ? 'Especialista do PRMake' : epic() ? 'Especialista de gestão' : 'Especialista do caso' }}</b>
+        <b>{{ headName() }}</b>
         <small>
           @if (runLabel(); as label) { <span class="ck__live"><span class="ck__dot"></span>{{ label }}</span> }
+          @else if (mako()) { seu parceiro no PRMake · cada pedido no modelo certo }
           @else if (prmake()) { {{ people().length > 1 ? people().length + ' admins na conversa · ' : '' }}ajusta skills e ações sem deploy, confirmando antes }
           @else if (people().length) { {{ people().length }} {{ people().length === 1 ? 'pessoa' : 'pessoas' }} na conversa · não altera o plano sem você }
           @else if (epic()) { conhece o épico, os cards e o board · cria, edita e move cards por você }
@@ -137,6 +139,18 @@
         <div class="ck__state"><span class="ck__spin"></span>Abrindo a conversa…</div>
       } @else if (loadError()) {
         <div class="ck__state"><mat-icon>error_outline</mat-icon>Não foi possível abrir a conversa.<button mat-button (click)="expand()">Abrir</button></div>
+      } @else if (!messages().length && mako()) {
+        <div class="ck__empty">
+          <app-mako-avatar [size]="96"></app-mako-avatar>
+          <b>Oi! Eu sou o Mako.</b>
+          <span>Fico do seu lado no PRMake: tiro dúvidas, faço por você o que você faria aqui, agendo para depois e fico de olho no que importa.
+            Pode mandar texto, áudio, print ou arquivo.</span>
+          <div class="ck__starters">
+            @for (q of starters(); track q.label) {
+              <button type="button" (click)="send(q.text)" [matTooltip]="q.short ? q.label : ''"><mat-icon>{{ q.icon }}</mat-icon>{{ q.short ?? q.label }}</button>
+            }
+          </div>
+        </div>
       } @else if (!messages().length && prmake()) {
         <div class="ck__empty">
           <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
@@ -180,7 +194,10 @@
           } @else {
             <article class="km" [class.km--mine]="isMine(m)" [class.km--spec]="m.authorKind === 'specialist'" [attr.data-key]="m.key"
                      [class.km--in]="fresh.has(m.key)" [class.km--out]="!!m.outgoing" [class.km--failed]="m.outgoing === 'failed'">
-              @if (m.authorKind === 'specialist') { <span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span> }
+              @if (m.authorKind === 'specialist') {
+                @if (mako()) { <app-mako-avatar [size]="22" [animated]="false"></app-mako-avatar> }
+                @else { <span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span> }
+              }
               @else { <app-user-avatar [name]="m.authorName" [imageUrl]="photos.photo(m.authorUserId)" [size]="24"></app-user-avatar> }
               <div class="km__col">
                 <div class="km__who">
@@ -266,7 +283,7 @@
         }
       }
       @if (runLabel(); as label) {
-        <div class="ck__work" role="status" aria-live="polite"><span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span><span class="ck__spin"></span>{{ label }}</div>
+        <div class="ck__work" role="status" aria-live="polite">@if (mako()) { <app-mako-avatar [size]="22" mood="thinking" [followPointer]="false"></app-mako-avatar> } @else { <span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span> }<span class="ck__spin"></span>{{ label }}</div>
       }
       @if (typingNames().length) {
         <div class="ck__typing">{{ typingNames().join(', ') }} {{ typingNames().length === 1 ? 'está' : 'estão' }} digitando<span class="ck__dots"><i></i><i></i><i></i></span></div>

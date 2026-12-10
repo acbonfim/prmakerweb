@@ -1,0 +1,204 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, firstValueFrom, tap } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { CASE_CHAT_EVENT } from '../components/case-chat/case-chat.model';
+import { executionPlanGroup } from '../components/execution-plan/execution-plan.model';
+import { HomeCard } from './home-cards.service';
+import {
+  MAKO_EVENT, MakoConnector, MakoFeed, MakoFeedItem, MakoMemory, MakoPermissions, MakoRun, MakoState, MakoSuggestions,
+  MakoTask, MakoTaskInput, MakoTracking
+} from './mako.logic';
+import { WsService } from './ws.service';
+
+/** Tique da tela: monitores sem IA da pessoa (com a integração dela) e o estado do botão. */
+const TICK_MS = 2 * 60_000;
+/** Vários eventos em sequência (o Mako respondendo, gravando memória, publicando no feed) viram uma leitura só. */
+const REFRESH_DEBOUNCE_MS = 600;
+
+/**
+ * 0123: Mako, o assistente pessoal (`api/v1/Mako`). Estado do botão (novidades, trabalhando, atividade), feed vivo, tarefas,
+ * sugestões, conectores, memória, permissões e rastreamento. Um tique a cada 2 min com a aba visível roda os monitores
+ * sem IA da pessoa e o tempo real (`makoUpdated` + a conversa `MAKO-…`) atualiza na hora.
+ */
+@Injectable({ providedIn: 'root' })
+export class MakoService {
+  private http = inject(HttpClient);
+  private ws = inject(WsService);
+  private baseUrl = `${environment.apiUrl}Mako`;
+
+  readonly state = signal<MakoState | null>(null);
+  readonly feed = signal<MakoFeed | null>(null);
+  readonly cards = signal<HomeCard[] | null>(null);
+  /** Muda a cada atualização do servidor (as abas abertas releem o que mostram). */
+  readonly version = signal(0);
+
+  private started = 0;
+  private timer: ReturnType<typeof setInterval> | null = null;
+  private group: string | null = null;
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly onEvent = (payload: { key?: string; cardNumber?: string } | null) => {
+    const key = payload?.key ?? payload?.cardNumber;
+    const mine = this.state()?.key;
+    if (!mine || !key || key.toLowerCase() !== mine.toLowerCase()) return;
+    this.scheduleRefresh();
+  };
+  private readonly onVisible = () => {
+    if (document.visibilityState === 'visible') this.tick();
+  };
+
+  /** Liga o tique e o tempo real (o botão fixo chama; várias chamadas contam). */
+  start(): () => void {
+    this.started++;
+    if (this.started === 1) {
+      this.tick();
+      this.timer = setInterval(() => { if (document.visibilityState === 'visible') this.tick(); }, TICK_MS);
+      document.addEventListener('visibilitychange', this.onVisible);
+      this.ws.on(MAKO_EVENT, this.onEvent);
+      this.ws.on(CASE_CHAT_EVENT, this.onEvent);
+    }
+    let stopped = false;
+    return () => {
+      if (stopped) return;
+      stopped = true;
+      this.started--;
+      if (this.started > 0) return;
+      if (this.timer) clearInterval(this.timer);
+      this.timer = null;
+      document.removeEventListener('visibilitychange', this.onVisible);
+      this.ws.off(MAKO_EVENT, this.onEvent);
+      this.ws.off(CASE_CHAT_EVENT, this.onEvent);
+      if (this.group) this.ws.removeFromGroup(this.group);
+      this.group = null;
+    };
+  }
+
+  /** Tique: monitores devidos + estado (falha é silenciosa — o botão segue com o último estado). */
+  tick(): void {
+    this.http.post<MakoState>(`${this.baseUrl}/tick`, {}).subscribe({ next: (s) => this.setState(s), error: () => undefined });
+  }
+
+  refreshState(): Promise<MakoState | null> {
+    return firstValueFrom(this.http.get<MakoState>(`${this.baseUrl}/state`)).then((s) => { this.setState(s); return s; }).catch(() => null);
+  }
+
+  private setState(s: MakoState): void {
+    this.state.set(s);
+    const group = executionPlanGroup(s.key);
+    if (group !== this.group) {
+      if (this.group) this.ws.removeFromGroup(this.group);
+      this.ws.addToGroup(group);
+      this.group = group;
+    }
+  }
+
+  private scheduleRefresh(): void {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = null;
+      this.refreshState();
+      if (this.feed()) this.loadFeed().catch(() => undefined);
+      this.version.update((v) => v + 1);
+    }, REFRESH_DEBOUNCE_MS);
+  }
+
+  // ── Feed ──────────────────────────────────────────────────────────────────────────────────────
+
+  loadFeed(): Promise<MakoFeed> {
+    return firstValueFrom(this.http.get<MakoFeed>(`${this.baseUrl}/feed`, { params: new HttpParams().set('take', 40) }))
+      .then((f) => {
+        this.feed.set(f);
+        const s = this.state();
+        if (s) this.state.set({ ...s, feedUnread: 0 });
+        return f;
+      });
+  }
+
+  more(before: string): Observable<MakoFeed> {
+    return this.http.get<MakoFeed>(`${this.baseUrl}/feed`, { params: new HttpParams().set('take', 40).set('before', before) });
+  }
+
+  loadCards(): Promise<HomeCard[]> {
+    return firstValueFrom(this.http.get<HomeCard[]>(`${this.baseUrl}/feed/cards`)).then((c) => { this.cards.set(c ?? []); return c ?? []; });
+  }
+
+  like(id: string, liked: boolean): Observable<MakoFeedItem> {
+    return this.http.post<MakoFeedItem>(`${this.baseUrl}/feed/${id}/like`, { liked }).pipe(tap((i) => this.patch(i)));
+  }
+
+  read(ids?: string[]): Observable<number> {
+    return this.http.post<number>(`${this.baseUrl}/feed/read`, { ids: ids ?? null });
+  }
+
+  resolve(id: string): Observable<MakoFeedItem> {
+    return this.http.post<MakoFeedItem>(`${this.baseUrl}/feed/${id}/resolve`, {}).pipe(tap((i) => this.patch(i)));
+  }
+
+  remove(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/feed/${id}`).pipe(tap(() => {
+      const f = this.feed();
+      if (f) this.feed.set({ highlights: f.highlights.filter((x) => x.id !== id), items: f.items.filter((x) => x.id !== id) });
+    }));
+  }
+
+  private patch(item: MakoFeedItem): void {
+    const f = this.feed();
+    if (!f) return;
+    const swap = (list: MakoFeedItem[]) => list.map((x) => (x.id === item.id ? item : x));
+    this.feed.set({ highlights: swap(f.highlights), items: swap(f.items) });
+  }
+
+  // ── Tarefas ───────────────────────────────────────────────────────────────────────────────────
+
+  tasks(): Observable<MakoTask[]> { return this.http.get<MakoTask[]>(`${this.baseUrl}/tasks`); }
+  createTask(input: MakoTaskInput): Observable<MakoTask> { return this.http.post<MakoTask>(`${this.baseUrl}/tasks`, input); }
+  updateTask(id: string, input: MakoTaskInput): Observable<MakoTask> { return this.http.put<MakoTask>(`${this.baseUrl}/tasks/${id}`, input); }
+  toggleTask(id: string, enabled: boolean): Observable<MakoTask> { return this.http.post<MakoTask>(`${this.baseUrl}/tasks/${id}/enabled`, { liked: enabled }); }
+  deleteTask(id: string): Observable<void> { return this.http.delete<void>(`${this.baseUrl}/tasks/${id}`); }
+  runTask(id: string): Observable<MakoRun | null> { return this.http.post<MakoRun | null>(`${this.baseUrl}/tasks/${id}/run`, {}); }
+  skipTask(id: string): Observable<MakoTask> { return this.http.post<MakoTask>(`${this.baseUrl}/tasks/${id}/skip`, {}); }
+  runs(taskId?: string): Observable<MakoRun[]> {
+    let params = new HttpParams().set('take', 50);
+    if (taskId) params = params.set('taskId', taskId);
+    return this.http.get<MakoRun[]>(`${this.baseUrl}/runs`, { params });
+  }
+
+  // ── Sugestões, conectores, memória, permissões, rastreamento ─────────────────────────────────
+
+  suggestions(): Observable<MakoSuggestions> { return this.http.get<MakoSuggestions>(`${this.baseUrl}/suggestions`); }
+  activate(key: string): Observable<MakoTask> { return this.http.post<MakoTask>(`${this.baseUrl}/suggestions/templates/${encodeURIComponent(key)}`, {}); }
+  decide(id: string, accept: boolean): Observable<MakoFeedItem> {
+    return this.http.post<MakoFeedItem>(`${this.baseUrl}/suggestions/${id}/${accept ? 'accept' : 'dismiss'}`, {}).pipe(tap((i) => this.patch(i)));
+  }
+
+  connectors(): Observable<MakoConnector[]> { return this.http.get<MakoConnector[]>(`${this.baseUrl}/connectors`); }
+  setConnector(key: string, enabled: boolean): Observable<MakoConnector[]> {
+    return this.http.put<MakoConnector[]>(`${this.baseUrl}/connectors/${encodeURIComponent(key)}`, { liked: enabled });
+  }
+
+  memory(): Observable<MakoMemory[]> { return this.http.get<MakoMemory[]>(`${this.baseUrl}/memory`); }
+  addMemory(text: string, kind: string, pinned: boolean): Observable<MakoMemory> { return this.http.post<MakoMemory>(`${this.baseUrl}/memory`, { text, kind, pinned }); }
+  editMemory(id: string, patch: { text?: string; kind?: string; pinned?: boolean }): Observable<MakoMemory> {
+    return this.http.put<MakoMemory>(`${this.baseUrl}/memory/${id}`, patch);
+  }
+  deleteMemory(id: string): Observable<void> { return this.http.delete<void>(`${this.baseUrl}/memory/${id}`); }
+
+  permissions(): Observable<MakoPermissions> { return this.http.get<MakoPermissions>(`${this.baseUrl}/permissions`); }
+  reportPermissions(device: string, label: string, permissions: { key: string; state: string }[]): Observable<MakoPermissions> {
+    return this.http.put<MakoPermissions>(`${this.baseUrl}/permissions`, { device, label, scope: 'browser', permissions });
+  }
+
+  tracking(days = 7): Observable<MakoTracking> {
+    return this.http.get<MakoTracking>(`${this.baseUrl}/tracking`, { params: new HttpParams().set('days', days) });
+  }
+
+  // ── PRs para revisar ─────────────────────────────────────────────────────────────────────────
+
+  approvePr(prId: number, comment?: string): Observable<{ ok: boolean; url?: string }> {
+    return this.http.post<{ ok: boolean; url?: string }>(`${this.baseUrl}/prs/${prId}/approve`, { comment: comment ?? null });
+  }
+
+  mergePr(prId: number, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean; sha?: string }> {
+    return this.http.post<{ ok: boolean; sha?: string }>(`${this.baseUrl}/prs/${prId}/merge`, { method });
+  }
+}

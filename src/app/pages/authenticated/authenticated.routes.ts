@@ -95,6 +95,13 @@ export const AUTHENTICATED_ROUTES: Routes = [
       },
       {
         // 0122: grupos do Teams (todos) — cadastro com a URL do Workflow, modelos de mensagem e histórico; aba em `?aba=`.
+        // 0123: Mako, o assistente pessoal (todos os papéis; a conversa e os dados são só da pessoa).
+        path: 'mako',
+        data: { tab: { title: 'Mako', icon: 'smart_toy' } },
+        canActivate: [AuthGuard],
+        loadComponent: () => import('./mako/mako-page.component').then(m => m.MakoPageComponent)
+      },
+      {
         path: 'teams-groups',
         data: { tab: { title: 'Grupos do Teams', icon: 'forum' } },
         canActivate: [AuthGuard],

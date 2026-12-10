@@ -8,6 +8,7 @@ import {BackNavigationService} from '../../services/back-navigation.service';
 import {TabsService} from '../../services/tabs.service';
 import {TabBarComponent} from '../tab-bar/tab-bar.component';
 import {UsageTrackerService} from '../../services/usage/usage-tracker.service';
+import {MakoLauncherComponent} from '../mako/mako-launcher.component';
 
 /** Até aqui o menu é uma gaveta por cima do conteúdo (0043); acima, a coluna lateral de sempre. */
 const COMPACT_QUERY = '(max-width: 768px)';
@@ -23,6 +24,7 @@ const COMPACT_QUERY = '(max-width: 768px)';
     TopMenuComponent,
     CommonModule,
     TabBarComponent,
+    MakoLauncherComponent,
   ]
 })
 export class PageContainerComponent {

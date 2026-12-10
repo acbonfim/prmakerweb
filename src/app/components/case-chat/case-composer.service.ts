@@ -335,7 +335,7 @@ export class CaseComposer {
 
   /** 0112: conversa que não é de card (Especialista do PRMake). */
   private noCard(): boolean {
-    return this.cardType() === 'prmake';
+    return this.cardType() === 'prmake' || this.cardType() === 'mako';
   }
 
   /** Texto/cursor mudaram: recalcula o gatilho (e busca o item pelo número, se não for do card). */

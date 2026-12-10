@@ -1096,3 +1096,30 @@ img.md-attachment.md-attachment--loading {
 @keyframes wil-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,0); } 50% { box-shadow: 0 0 0 3px rgba(88,166,255,.16); } }
 @keyframes wil-slide { 0% { background-position: -35% 0; } 100% { background-position: 135% 0; } }
 @keyframes wil-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-8deg); } 75% { transform: translateY(-1px) rotate(8deg); } }
+
+/*
+ * Mako (assistente pessoal): mascote e botão fixo. Keyframes globais pelo mesmo motivo das animações wie e wil acima — nada de
+ * @keyframes no componente. As regras do mascote ficam aqui também porque animam elementos do SVG do app-mako-avatar.
+ */
+@keyframes mako-breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.012, .99); } }
+@keyframes mako-shadow { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.92); opacity: .8; } }
+@keyframes mako-hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 12% { transform: translateY(0) scale(1.06, .92); } 35% { transform: translateY(-14px) scale(.96, 1.05); } 55% { transform: translateY(0) scale(1.05, .94); } 70% { transform: translateY(-4px) scale(1, 1); } }
+@keyframes mako-hop-shadow { 0%, 100%, 55% { transform: scale(1); opacity: 1; } 35% { transform: scale(.7); opacity: .5; } }
+@keyframes mako-wave { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-28deg); } 50% { transform: rotate(6deg); } 75% { transform: rotate(-20deg); } }
+@keyframes mako-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes mako-glow { 0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 0 rgba(188,140,255,0); } 50% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 22px 6px rgba(188,140,255,.55); } }
+@keyframes mako-ping { 0% { transform: scale(.85); opacity: .9; } 80%, 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes mako-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes mako-spin { to { transform: rotate(360deg); } }
+.mako-avatar .mk__body { animation: mako-breathe 3.6s ease-in-out infinite; }
+.mako-avatar .mk__shadow { animation: mako-shadow 3.6s ease-in-out infinite; }
+.mako-avatar--excited .mk__body { animation: mako-hop 1.4s cubic-bezier(.3,.7,.4,1) infinite; }
+.mako-avatar--excited .mk__shadow { animation: mako-hop-shadow 1.4s cubic-bezier(.3,.7,.4,1) infinite; }
+.mako-avatar--excited .mk__arm--r { animation: mako-wave 1.4s ease-in-out infinite; }
+.mako-avatar--thinking .mk__dots circle { animation: mako-dot 1.2s ease-in-out infinite; }
+.mako-avatar--thinking .mk__dots circle:nth-child(2) { animation-delay: .2s; }
+.mako-avatar--thinking .mk__dots circle:nth-child(3) { animation-delay: .4s; }
+.mako-avatar--still .mk__body, .mako-avatar--still .mk__shadow, .mako-avatar--still .mk__arm--r { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mako-avatar .mk__body, .mako-avatar .mk__shadow, .mako-avatar .mk__arm--r, .mako-avatar .mk__dots circle { animation: none; }
+}
