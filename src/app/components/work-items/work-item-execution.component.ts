@@ -626,6 +626,8 @@ export class WorkItemExecutionComponent {
   readonly itemChange = output<WorkItem>();
   /** Chegou pergunta/decisão/vez da pessoa (nova nesta sessão) — a Bancada recolhe o Especialista para dar espaço. */
   readonly needsYou = output<number>();
+  /** A coluna do que precisa da pessoa abriu/fechou — a lista encolhe para a sessão ganhar largura. */
+  readonly sideChange = output<boolean>();
 
   private api = inject(WorkItemsService);
   private actions = inject(WorkItemActionsService);
@@ -869,6 +871,11 @@ export class WorkItemExecutionComponent {
         }
         this.filesSeen = count;
       });
+    });
+
+    effect(() => {
+      const on = this.sideShown();
+      untracked(() => this.sideChange.emit(on));
     });
 
     // Pergunta/decisão nova para a pessoa: avisa uma vez por assinatura (a Bancada recolhe o Especialista).
