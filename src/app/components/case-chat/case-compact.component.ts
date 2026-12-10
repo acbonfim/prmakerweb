@@ -1,5 +1,6 @@
 import { SpecialistAvatarComponent, SpecialistKind } from './specialist-avatar.component';
 import { MakoAvatarComponent } from '../mako/mako-avatar.component';
+import { CaseIntentComponent } from './case-intent.component';
 import { CaseLiveComponent } from './case-live.component';
 import { Component, ElementRef, Injector, OnDestroy, ViewChild, afterNextRender, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -51,7 +52,7 @@ const TYPING_EVERY_MS = 4000;
 @Component({
   selector: 'app-case-compact',
   standalone: true,
-  imports: [SpecialistAvatarComponent, DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
+  imports: [CaseIntentComponent, SpecialistAvatarComponent, DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
     ComposerSuggestComponent, WorkRefHighlightDirective, MakoAvatarComponent, CaseLiveComponent],
   templateUrl: './case-compact.component.html',
   styleUrls: ['./case-compact.component.css']

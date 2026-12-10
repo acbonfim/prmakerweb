@@ -310,3 +310,7 @@
 .ck__thread { border-radius: 12px; }
 .ck__thread-top b { font-size: 14px; }
 .ck__thread-main small { font-size: 12.5px; }
+
+/* 0129: pedido feito por um botão — o cartão em cima e a fala curta ("Vamos lá!") encostada embaixo, à direita. */
+.km__intent { display: flex; justify-content: flex-end; margin: 2px 0 0; }
+.km__bubble--said { position: relative; z-index: 1; align-self: flex-end; margin-top: -12px; }

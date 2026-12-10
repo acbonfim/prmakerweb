@@ -1,4 +1,5 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
+import { CaseIntent } from '../case-chat/case-chat.model';
 import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
@@ -257,21 +258,24 @@ export class MakoLauncherComponent {
 
   /** Discutir / Revisar com IA: vai para a conversa com o assunto do item. */
   discuss(item: MakoFeedItem): void {
-    this.sendToChat(item.widget?.type === 'pr' && item.action ? item.action : discussText(item));
+    const r = discussRequest(item);
+    this.sendToChat(r.text, r.intent);
   }
 
   /** Vamos lá!: o Mako faz a ação do item (e a sugestão fica aceita). */
   go(item: MakoFeedItem): void {
     if (!item.action) return;
     if (item.kind === 'suggestion' && item.status === 'open') this.mako.decide(item.id, true).subscribe({ error: () => undefined });
-    this.sendToChat(item.action);
+    const r = goRequest(item);
+    this.sendToChat(r.text, r.intent);
   }
 
-  private sendToChat(text: string): void {
+  /** 0129: pedido por botão — a conversa mostra o cartão do pedido e a fala curta; a IA recebe o pedido completo. */
+  private sendToChat(text: string, intent?: CaseIntent): void {
     const k = this.key();
     if (!k) return;
     this.tab.set('chat');
-    this.store.send(k, text);
+    this.store.send(k, text, undefined, intent);
   }
 
   private async animate(direction: 'open' | 'close'): Promise<void> {
@@ -291,6 +295,29 @@ export class MakoLauncherComponent {
       direction === 'open' ? OPEN_ANIMATION : { ...OPEN_ANIMATION, duration: 220, fill: 'forwards' });
     await anim.finished.catch(() => undefined);
   }
+}
+
+/** Pedido pelo botão: o que aparece na conversa (cartão + fala curta) e o pedido completo para a IA. */
+export interface MakoRequest {
+  text: string;
+  intent: CaseIntent;
+}
+
+/** 0129: "Discutir" / "Revisar com IA" de um item do feed. */
+export function discussRequest(item: MakoFeedItem): MakoRequest {
+  const base = { title: item.title, subtitle: item.body ?? null };
+  if (item.widget?.type === 'pr' && item.action)
+    return { text: 'Revisa comigo?', intent: { key: 'feed-pr-review', icon: 'rate_review', ...base, prompt: item.action } };
+  return { text: 'O que você me sugere?', intent: { key: 'feed-discuss', icon: iconOf(item, 'forum'), ...base, prompt: discussText(item) } };
+}
+
+/** 0129: "Vamos lá!" de um item do feed (o Mako faz a ação). */
+export function goRequest(item: MakoFeedItem): MakoRequest {
+  return { text: 'Vamos lá!', intent: { key: 'feed-go', icon: iconOf(item, 'auto_fix_high'), title: item.title, subtitle: item.body ?? null, prompt: item.action ?? '' } };
+}
+
+function iconOf(item: MakoFeedItem, fallback: string): string {
+  return item.icon && /^[a-z0-9_]{1,40}$/.test(item.icon) ? item.icon : fallback;
 }
 
 /** Texto do "Discutir": o assunto do item para a conversa. */

@@ -209,7 +209,8 @@
                   @if (m.peopleOnly) { · <span class="km__tag">só pessoas</span> }
                   @if (m.deep) { · <span class="km__tag">a fundo</span> }
                 </div>
-                <div class="km__bubble">
+                @if (m.intent; as it) { <app-case-intent class="km__intent" [intent]="it" [compact]="true"></app-case-intent> }
+                <div class="km__bubble" [class.km__bubble--said]="!!m.intent">
                   @if (m.replyToNumber) { <div class="km__quote">{{ quoted(m.replyToNumber) }}</div> }
                   @if (m.steps.length) {
                     <button type="button" class="km__steps" (click)="toggleSteps(m)" [attr.aria-expanded]="openSteps().has(m.id)">

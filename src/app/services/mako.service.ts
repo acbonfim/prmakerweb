@@ -244,6 +244,8 @@ export class MakoService {
   }
 
   memory(): Observable<MakoMemory[]> { return this.http.get<MakoMemory[]>(`${this.baseUrl}/memory`); }
+  /** 0129: "Importar memória" — o pedido e o comando para a outra IA entram na conversa (sem IA); devolve o nº da resposta. */
+  importMemory(): Observable<{ number: number }> { return this.http.post<{ number: number }>(`${this.baseUrl}/memory/import`, {}); }
   addMemory(text: string, kind: string, pinned: boolean): Observable<MakoMemory> { return this.http.post<MakoMemory>(`${this.baseUrl}/memory`, { text, kind, pinned }); }
   editMemory(id: string, patch: { text?: string; kind?: string; pinned?: boolean }): Observable<MakoMemory> {
     return this.http.put<MakoMemory>(`${this.baseUrl}/memory/${id}`, patch);

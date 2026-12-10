@@ -135,7 +135,8 @@
                     @if (m.deep) { · <span class="msg__tag msg__tag--deep">investigar a fundo</span> }
                     @if (m.editedAt) { · editada }
                   </div>
-                  <div class="msg__bubble">
+                  @if (m.intent; as it) { <app-case-intent class="msg__intent" [intent]="it"></app-case-intent> }
+                  <div class="msg__bubble" [class.msg__bubble--said]="!!m.intent">
                     @if (m.replyToNumber) {
                       <div class="msg__quote"><b>{{ authorOf(m.replyToNumber) }}</b> {{ messageTextOf(m.replyToNumber) }}</div>
                     }

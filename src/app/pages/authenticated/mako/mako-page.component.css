@@ -173,3 +173,8 @@
 .mk-live.warn mat-icon { animation: none; }
 /* Filtro do monitor (ex.: "Só lane squad sustain") */
 .mk-tpl__text small.mk-tpl__filter { opacity: 1; color: var(--ds-accent); font-weight: 600; }
+
+/* 0129: Importar memória (da outra IA) ao lado do título */
+.mk-mem__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.mk-mem__import { flex: none; margin-top: 18px; border-radius: 999px !important; }
+.mk-mem__import mat-icon { margin-right: 4px; }

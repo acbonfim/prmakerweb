@@ -5,7 +5,7 @@ import { StorageService } from './storage.service';
 import { CaseChatService } from './case-chat.service';
 import { executionPlanGroup } from '../components/execution-plan/execution-plan.model';
 import {
-  CASE_CHAT_EVENT, CaseChat, CaseChatRealtimePayload, CaseDelivery, CaseFile, CaseMessage, CaseViewMessage, isRunActive
+  CASE_CHAT_EVENT, CaseChat, CaseChatRealtimePayload, CaseDelivery, CaseFile, CaseIntent, CaseMessage, CaseViewMessage, isRunActive
 } from '../components/case-chat/case-chat.model';
 
 /** Arquivo escolhido/colado e ainda não enviado (fica no rascunho da conversa). */
@@ -26,6 +26,8 @@ interface OutboxEntry {
   peopleOnly: boolean;
   deep: boolean;
   replyTo: number | null;
+  /** 0129: pedido feito por um botão. */
+  intent: CaseIntent | null;
   createdAt: string;
   status: 'sending' | 'failed';
   posting: boolean;
@@ -270,7 +272,11 @@ export class CaseChatStore {
    * o campo fica livre para a próxima e o servidor confirma depois (✓). Saem em ordem, uma de cada vez. Falhou: a bolha
    * fica marcada com "tentar de novo" e `onError` avisa. Devolve false se não havia o que mandar.
    */
-  send(card: string, text?: string, onError?: (message: string, err: unknown) => void): boolean {
+  /**
+   * Envia a mensagem (o texto dado ou o rascunho). 0129: `intent` = pedido feito por um botão — a mensagem mostra o cartão
+   * (ícone, título, subtítulo) acima do texto curto, e a IA recebe o pedido completo (`intent.prompt`).
+   */
+  send(card: string, text?: string, onError?: (message: string, err: unknown) => void, intent?: CaseIntent | null): boolean {
     const room = this.room(card);
     const body = (text ?? room.draft.text).trim();
     const pending = room.pending();
@@ -284,6 +290,7 @@ export class CaseChatStore {
       peopleOnly: room.draft.peopleOnly,
       deep: room.draft.deep,
       replyTo: room.replyTo()?.number ?? null,
+      intent: intent ?? null,
       createdAt: new Date().toISOString(),
       status: 'sending',
       posting: false,
@@ -454,7 +461,7 @@ export class CaseChatStore {
     const mark = (patch: Partial<OutboxEntry>) => room.outbox.update((list) => list.map((e) => e.key === next.key ? { ...e, ...patch } : e));
     mark({ posting: true });
     this.api.post(card, {
-      text: next.text, files: next.files, peopleOnly: next.peopleOnly, deep: next.deep, replyTo: next.replyTo
+      text: next.text, files: next.files, peopleOnly: next.peopleOnly, deep: next.deep, replyTo: next.replyTo, intent: next.intent
     }).subscribe({
       next: (m) => {
         room.keys.set(m.id, next.key);
@@ -497,7 +504,8 @@ export class CaseChatStore {
     return {
       id: e.key, key: e.key, number: 0, authorKind: 'person', authorUserId: this.me?.externalId || null, authorName: this.myName, kind: 'text',
       text: e.text, transcript: null, peopleOnly: e.peopleOnly, deep: e.deep, mentions: [], steps: [], replyToNumber: e.replyTo,
-      createdAt: e.createdAt, files: [], outgoing: e.status, localFiles: e.previews
+      createdAt: e.createdAt, files: [], outgoing: e.status, localFiles: e.previews,
+      intent: e.intent ? { key: e.intent.key, icon: e.intent.icon, title: e.intent.title, subtitle: e.intent.subtitle } : null
     };
   }
 
