@@ -608,4 +608,4 @@
 .dk-seg--sm { align-self: flex-start; }
 .dk-seg--sm .dk-seg__btn { flex: 0 0 auto; height: 30px; }
 .dk-count { min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px !important; font-weight: 700; }
-.dk-seg__btn--on .dk-count { background: var(--ds-accent-2) !important; color: #1b1f24 !important; }
+.dk-seg__btn--on .dk-count { background: var(--ds-accent-2) !important; color: var(--lt-1b1f24, #1b1f24) !important; }

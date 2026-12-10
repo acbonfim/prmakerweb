@@ -852,8 +852,8 @@
   .mat-icon { color: var(--ds-text-1); }
 }
 .wb-count { min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px; font-weight: 700; background: rgb(var(--ink-rgb) / .12); color: var(--ds-text-1); }
-.wb-seg__btn--on .wb-count { background: var(--ds-accent-2); color: #1b1f24; }
-.wb-count--you, .wb-seg__btn--on .wb-count--you { background: var(--ds-amber); color: #1b1300; }
+.wb-seg__btn--on .wb-count { background: var(--ds-accent-2); color: var(--lt-1b1f24, #1b1f24); }
+.wb-count--you, .wb-seg__btn--on .wb-count--you { background: var(--ds-amber); color: var(--lt-1b1300, #1b1300); }
 
 .wb-hoursline { border-radius: var(--ds-r-md); padding: 6px 6px 6px 12px; background: color-mix(in srgb, var(--ds-surface-1) 85%, transparent); border-color: var(--ds-border); }
 .wb-body { gap: 16px; }
