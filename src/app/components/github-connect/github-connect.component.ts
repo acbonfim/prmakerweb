@@ -117,8 +117,8 @@ type MachineStep =
   styles: [`
     .gh { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 4px; }
     .gh__status { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; flex-wrap: wrap; }
-    .gh__status mat-icon { font-size: 18px; width: 18px; height: 18px; color: #d29922; }
-    .gh__status--ok mat-icon { color: #3fb950; }
+    .gh__status mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--lt-d29922, #d29922); }
+    .gh__status--ok mat-icon { color: var(--lt-3fb950, #3fb950); }
     .gh__muted { font-weight: 400; font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); display: inline-flex; align-items: center; gap: 6px; }
     .gh__paths { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .gh__paths mat-spinner { display: inline-block; margin-right: 6px; }
@@ -129,11 +129,11 @@ type MachineStep =
     .gh__alert--error { background: rgba(248, 81, 73, 0.15); }
     .gh__alert a { margin-left: 4px; }
     .gh__box { display: flex; flex-direction: column; gap: 6px; font-size: 13px; padding: 10px 12px; border-radius: 8px;
-      border: 1px dashed rgba(255, 255, 255, 0.15); }
+      border: 1px dashed rgb(var(--ink-rgb) / 0.15); }
     .gh__box ol { margin: 4px 0 0 18px; padding: 0; }
     .gh__row { display: flex; gap: 8px; }
     .gh__code { font-family: monospace; font-size: 22px; letter-spacing: 3px; font-weight: 700; }
-    .gh__danger { color: #ff8a8e; }
+    .gh__danger { color: var(--lt-ff8a8e, #ff8a8e); }
   `],
 })
 export class GitHubConnectComponent implements OnInit, OnDestroy {

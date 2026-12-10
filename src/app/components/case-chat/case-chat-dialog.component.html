@@ -5,7 +5,7 @@
 
   <!-- Cabeçalho: quem é, o que está fazendo agora, quem está na conversa -->
   <header class="cc__head">
-    <span class="sp-av sp-av--lg" aria-hidden="true"><mat-icon>psychology</mat-icon></span>
+    <app-specialist-avatar [size]="46" [kind]="spKind"></app-specialist-avatar>
     <div class="cc__titles">
       @if (prmake) {
         <span class="cc__title">Especialista do PRMake</span>
@@ -33,7 +33,7 @@
       @for (p of people().slice(0, 5); track p.name) {
         <app-user-avatar [name]="p.name" [imageUrl]="photos.photo(p.userId)" [size]="28" [matTooltip]="p.name + ' · ' + p.messages + ' mensagens'"></app-user-avatar>
       }
-      <span class="sp-av sp-av--sm" [matTooltip]="specialistName"><mat-icon>psychology</mat-icon></span>
+      <app-specialist-avatar [size]="30" [kind]="spKind" [animated]="false" [matTooltip]="specialistName"></app-specialist-avatar>
     </span>
     @if (!prmake) {
       <button mat-icon-button class="cc__tools-btn" [class.cc__tools-btn--on]="toolsOpen()" (click)="toolsOpen.set(!toolsOpen())" [attr.aria-pressed]="toolsOpen()"
@@ -75,7 +75,7 @@
 
           @if (!messages().length && prmake) {
             <div class="cc__empty">
-              <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+              <app-specialist-avatar [size]="96" [kind]="spKind"></app-specialist-avatar>
               <b>Converse com o Especialista do PRMake</b>
               <span>Ele conhece todas as skills, as regras, as ações inteligentes e as ferramentas do especialista do caso. Pergunte como algo funciona
                 ou peça um ajuste: ele mostra antes o que muda e só grava depois da sua confirmação. Só administradores gravam.</span>
@@ -87,7 +87,7 @@
             </div>
           } @else if (!messages().length && data.cardType === 'epic') {
             <div class="cc__empty">
-              <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+              <app-specialist-avatar [size]="96" [kind]="spKind"></app-specialist-avatar>
               <b>Converse com o Especialista de gestão</b>
               <span>Ele conhece o épico, os cards dele e o board do time. Peça relatórios, duplicados, entendimento de um card, RCA em PDF,
                 criar ou mover cards. Pergunte, mande um print ou um áudio.</span>
@@ -99,7 +99,7 @@
             </div>
           } @else if (!messages().length) {
             <div class="cc__empty">
-              <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+              <app-specialist-avatar [size]="96" [kind]="spKind"></app-specialist-avatar>
               <b>Converse com o Especialista do caso</b>
               <span>Ele já conhece o card, a análise, as decisões e o que aconteceu na correção. Pergunte, mande um print ou um áudio.
                 Nada muda no plano até você decidir.</span>
@@ -120,7 +120,7 @@
               <article class="msg" [class.msg--mine]="isMine(m)" [class.msg--spec]="m.authorKind === 'specialist'" [attr.data-key]="m.key"
                        [class.msg--in]="fresh.has(m.key)" [class.msg--out]="!!m.outgoing" [class.msg--failed]="m.outgoing === 'failed'">
                 @if (m.authorKind === 'specialist') {
-                  <span class="sp-av"><mat-icon>psychology</mat-icon></span>
+                  <app-specialist-avatar [size]="34" [kind]="spKind" [animated]="false"></app-specialist-avatar>
                 } @else {
                   <app-user-avatar [name]="m.authorName" [imageUrl]="photos.photo(m.authorUserId)" [size]="34"></app-user-avatar>
                 }
@@ -275,7 +275,7 @@
           <!-- Ao vivo: o que o especialista está fazendo -->
           @if (working()) {
             <article class="msg msg--spec msg--live" aria-live="polite">
-              <span class="sp-av sp-av--pulse"><mat-icon>psychology</mat-icon></span>
+              <app-specialist-avatar [size]="34" [kind]="spKind" mood="thinking"></app-specialist-avatar>
               <div class="msg__col">
                 <div class="msg__who"><b>{{ specialistName }}</b> · {{ run()!.status === 'queued' ? 'na fila' : 'trabalhando' }}</div>
                 <div class="msg__bubble">
@@ -302,7 +302,7 @@
 
           @if (runLabel() || liveDraft()) {
             <!-- 0124: ele "do outro lado" — passos, há quanto tempo e o texto chegando. -->
-            <app-case-live [run]="run()" [draft]="liveDraft()" [name]="liveName" [mako]="data.cardType === 'mako'"></app-case-live>
+            <app-case-live [run]="run()" [draft]="liveDraft()" [name]="liveName" [mako]="data.cardType === 'mako'" [kind]="spKind"></app-case-live>
           }
           @if (typingNames().length) {
             <div class="cc__typing">{{ typingNames().join(', ') }} {{ typingNames().length === 1 ? 'está' : 'estão' }} digitando<span class="dots"><i></i><i></i><i></i></span></div>

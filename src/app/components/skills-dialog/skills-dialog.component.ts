@@ -199,8 +199,8 @@ interface SkillInfo {
   `,
   styles: [`
     .sk { display: flex; flex-direction: column; max-height: 88vh; color: var(--mat-sys-on-surface); }
-    .sk__header { display: flex; align-items: center; gap: 10px; padding: 14px 10px 14px 20px; background: var(--surface-2, #323232);
-      border-bottom: 1px solid rgba(255,255,255,.06); }
+    .sk__header { display: flex; align-items: center; gap: 10px; padding: 14px 10px 14px 20px; background: var(--surface-2, var(--lt-323232, #323232));
+      border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .sk__lead { color: var(--mat-sys-primary); }
     .sk__titles { flex: 1; display: flex; flex-direction: column; }
     .sk__title { font-weight: 600; font-size: 16px; }
@@ -212,22 +212,22 @@ interface SkillInfo {
     .sk__step-body { flex: 1; min-width: 0; }
     .sk__step-title { font-weight: 600; font-size: 13.5px; margin-bottom: 4px; }
     .sk__step-body p { margin: 0 0 8px; font-size: 12.5px; color: color-mix(in srgb, var(--mat-sys-on-surface) 72%, transparent); }
-    .sk__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: #3fb950; }
+    .sk__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--lt-3fb950, #3fb950); }
     .sk__ok .mat-icon { font-size: 17px; width: 17px; height: 17px; }
-    .sk__cmd { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 12px; border-radius: 8px; background: rgba(0,0,0,.35);
-      border: 1px solid rgba(255,255,255,.08); }
+    .sk__cmd { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1)));
+      border: 1px solid rgb(var(--ink-rgb) / .08); }
     .sk__cmd code { flex: 1; min-width: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; line-height: 1.5;
-      word-break: break-all; white-space: pre-wrap; color: #c9d1d9; }
+      word-break: break-all; white-space: pre-wrap; color: var(--lt-c9d1d9, #c9d1d9); }
     .sk__cmd-actions { display: flex; flex: none; }
     .sk__note { margin-top: 8px !important; font-size: 11.5px !important; }
     .sk__os { margin: 2px 0 8px; font-size: 12.5px; }
     .sk__os .mat-icon { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }
     .sk__where { margin: 0 0 6px !important; }
-    code { font-family: 'Courier New', monospace; font-size: 11.5px; color: #c9d1d9; background: rgba(255,255,255,.06); padding: 0 4px; border-radius: 4px; }
+    code { font-family: 'Courier New', monospace; font-size: 11.5px; color: var(--lt-c9d1d9, #c9d1d9); background: rgb(var(--ink-rgb) / .06); padding: 0 4px; border-radius: 4px; }
     .sk__list-title { margin: 8px 0 6px; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 50%, transparent); }
     .sk__skill { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 10px; border-radius: 8px; }
-    .sk__skill:hover { background: rgba(255,255,255,.03); }
+    .sk__skill:hover { background: rgb(var(--ink-rgb) / .03); }
     .sk__skill-icon { color: var(--mat-sys-primary); flex: none; }
     .sk__skill-body { flex: 1; min-width: 0; }
     .sk__skill-name { font-weight: 600; font-size: 13px; }
@@ -236,16 +236,16 @@ interface SkillInfo {
     .sk__skill-desc { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 62%, transparent);
       overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .sk__state { display: flex; justify-content: center; padding: 16px; }
-    .sk__num--warn { background: #d29922; color: #1b1300; }
+    .sk__num--warn { background: var(--lt-d29922, #d29922); color: var(--lt-1b1300, #1b1300); }
     .sk__alert { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; font-size: 12.5px;
-      border: 1px solid color-mix(in srgb, #d29922 50%, transparent); background: color-mix(in srgb, #d29922 10%, transparent); }
-    .sk__alert .mat-icon { color: #d29922; flex: none; font-size: 20px; width: 20px; height: 20px; }
+      border: 1px solid color-mix(in srgb, var(--lt-d29922, #d29922) 50%, transparent); background: color-mix(in srgb, var(--lt-d29922, #d29922) 10%, transparent); }
+    .sk__alert .mat-icon { color: var(--lt-d29922, #d29922); flex: none; font-size: 20px; width: 20px; height: 20px; }
     .sk__cmd--small { padding: 4px 4px 4px 12px; align-items: center; margin-bottom: 6px; }
     .sk__rules { margin: 6px 0 8px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
     .sk__rules li { display: flex; gap: 6px; align-items: flex-start; font-size: 12px;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 78%, transparent); }
     .sk__rules .mat-icon { flex: none; font-size: 15px; width: 15px; height: 15px; margin-top: 1px; color: var(--mat-sys-primary); }
-    .sk__error { color: var(--mat-sys-error, #f2b8b5); }
+    .sk__error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
   `]
 })
 export class SkillsDialogComponent implements OnInit {

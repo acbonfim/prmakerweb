@@ -517,9 +517,14 @@ const workRefExtension: TokenizerAndRendererExtension = {
   },
   renderer(token) {
     const n = (token as WorkRefToken).number;
+    // 0127: `#80285` sozinho é card do DevOps (a numeração dos cards está muito acima da dos itens) — abre o card, não um item.
+    if (n >= CARD_NUMBER_FLOOR) return `<a class="card-ref" href="${cardRefHref(n)}" title="Abrir o card ${n}">#${n}</a>`;
     return `<a class="wi-ref" href="${workRefHref(n)}" title="Ver o item de trabalho #${n}">#${n}</a>`;
   },
 };
+
+/** 0127: a partir deste número, `#n` sem "card"/"item" é card do DevOps (cards ~80000; itens de trabalho na casa dos milhares). */
+export const CARD_NUMBER_FLOOR = 20000;
 
 /**
  * 0124: card do DevOps citado no texto — `card #78123`, `cards 78123`, `AB#78123` → link do card (`#card/78123`, o modal do card

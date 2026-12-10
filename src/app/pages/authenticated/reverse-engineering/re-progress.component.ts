@@ -58,29 +58,29 @@ import { ReverseRevisionHead } from '../../../services/reverse-engineering.servi
     header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
     .spacer { flex: 1; }
     .muted { font-size: 12px; opacity: .65; }
-    .live { width: 10px; height: 10px; border-radius: 50%; background: #6e7681; flex: none; }
-    .live--on { background: #3fb950; box-shadow: 0 0 0 0 rgba(63,185,80,.6); animation: pulse 1.6s infinite; }
+    .live { width: 10px; height: 10px; border-radius: 50%; background: var(--lt-6e7681, #6e7681); flex: none; }
+    .live--on { background: var(--lt-3fb950, #3fb950); box-shadow: 0 0 0 0 rgba(63,185,80,.6); animation: pulse 1.6s infinite; }
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(63,185,80,.6); } 70% { box-shadow: 0 0 0 8px rgba(63,185,80,0); } 100% { box-shadow: 0 0 0 0 rgba(63,185,80,0); } }
-    .now { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: 13px; color: #58a6ff; }
+    .now { display: flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: 13px; color: var(--lt-58a6ff, #58a6ff); }
     .now mat-icon { font-size: 17px; width: 17px; height: 17px; }
-    .idle { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; font-size: 12.5px; color: #d29922; }
+    .idle { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0; font-size: 12.5px; color: var(--lt-d29922, #d29922); }
     .idle mat-icon { font-size: 17px; width: 17px; height: 17px; flex: none; }
     .steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .step { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .step mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
     .step--child { padding-left: 26px; font-size: 12.5px; }
     .step--pending { opacity: .55; }
-    .step--running mat-icon { color: #58a6ff; animation: spin 1.4s linear infinite; }
-    .step--completed mat-icon { color: #3fb950; }
-    .step--failed mat-icon { color: #f85149; }
+    .step--running mat-icon { color: var(--lt-58a6ff, #58a6ff); animation: spin 1.4s linear infinite; }
+    .step--completed mat-icon { color: var(--lt-3fb950, #3fb950); }
+    .step--failed mat-icon { color: var(--lt-f85149, #f85149); }
     .step--skipped { opacity: .5; text-decoration: line-through; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .step__detail { font-size: 12px; opacity: .75; padding: 0 8px; border-radius: 8px; background: rgba(255,255,255,.06); }
+    .step__detail { font-size: 12px; opacity: .75; padding: 0 8px; border-radius: 8px; background: rgb(var(--ink-rgb) / .06); }
     .logs { margin-top: 8px; font-size: 12.5px; }
     .logs summary { cursor: pointer; opacity: .8; }
     .logs ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
     .log { padding: 2px 0; }
-    .log--warning { color: #d29922; } .log--error { color: #f85149; } .log--progress { color: #3fb950; }
+    .log--warning { color: var(--lt-d29922, #d29922); } .log--error { color: var(--lt-f85149, #f85149); } .log--progress { color: var(--lt-3fb950, #3fb950); }
   `]
 })
 export class ReProgressComponent implements OnDestroy {

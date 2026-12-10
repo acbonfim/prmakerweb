@@ -90,7 +90,7 @@ interface UserServicesData {
     .svc-name { color: var(--mat-sys-on-surface); font-weight: 600; }
     .svc-desc { color: var(--mat-sys-on-surface); opacity: 0.7; font-size: 12px; }
     .svc-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .granted-check { color: #4caf50; }
+    .granted-check { color: var(--lt-4caf50, #4caf50); }
   `]
 })
 export class UserServicesDialogComponent implements OnInit {

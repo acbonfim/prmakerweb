@@ -129,9 +129,9 @@ const SOURCE_ICONS: Record<string, string> = { devops: 'assignment', pr: 'merge'
     .lc__card { flex: 0 1 160px; } .lc__instr { flex: 1 1 260px; }
     .lc__form button mat-icon, .lc__props-head button mat-icon, .lc__send button mat-icon { font-size: 17px; width: 17px; height: 17px; margin-right: 4px; }
     input { font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px; min-width: 0;
-      border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); outline: none; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; }
     input:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
-    .lc__hint { margin-top: 4px; font-size: 12px; color: #d29922; }
+    .lc__hint { margin-top: 4px; font-size: 12px; color: var(--lt-d29922, #d29922); }
     .lc__thinking { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 10px;
       background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent); }
     .lc__thinking div { display: flex; flex-direction: column; font-size: 13px; }
@@ -142,37 +142,37 @@ const SOURCE_ICONS: Record<string, string> = { devops: 'assignment', pr: 'merge'
     .lc__steps { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 4px; }
     .lc__steps li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; opacity: .45; transition: opacity .2s; }
     .lc__steps li mat-icon { font-size: 16px; width: 16px; height: 16px; }
-    .lc__steps li.done { opacity: .8; } .lc__steps li.done mat-icon { color: #3fb950; }
+    .lc__steps li.done { opacity: .8; } .lc__steps li.done mat-icon { color: var(--lt-3fb950, #3fb950); }
     .lc__steps li.now { opacity: 1; font-weight: 600; } .lc__steps li.now mat-icon { color: var(--mat-sys-primary); }
     .lc__error, .lc__warn { display: flex; align-items: flex-start; gap: 6px; margin-top: 12px; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
-    .lc__error { color: var(--mat-sys-error, #f2b8b5); background: rgba(242,184,181,.08); }
-    .lc__warn { color: #d29922; background: rgba(210,153,34,.12); }
+    .lc__error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); background: rgba(242,184,181,.08); }
+    .lc__warn { color: var(--lt-d29922, #d29922); background: rgba(210,153,34,.12); }
     .lc__error mat-icon, .lc__warn mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; }
     .lc__result { margin-top: 12px; animation: lc-in .25s ease-out; }
     .lc__result h3 { font-size: 16px; margin: 0 0 8px; }
     .lc__sources { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .lc__src { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 2px 9px 2px 5px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,.12); opacity: .7; cursor: help; }
-    .lc__src mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--mat-sys-error, #f2b8b5); }
-    .lc__src--ok { opacity: 1; } .lc__src--ok mat-icon { color: #3fb950; }
+      border: 1px solid rgb(var(--ink-rgb) / .12); opacity: .7; cursor: help; }
+    .lc__src mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
+    .lc__src--ok { opacity: 1; } .lc__src--ok mat-icon { color: var(--lt-3fb950, #3fb950); }
     .lc__label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; opacity: .85; }
     .lc__label mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--mat-sys-primary); }
-    .lc__label--warn { color: #d29922; opacity: 1; text-transform: none; letter-spacing: 0; font-size: 13px; }
-    .lc__label--warn mat-icon { color: #d29922; }
-    .lc__summary { padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.03); margin-bottom: 10px; }
+    .lc__label--warn { color: var(--lt-d29922, #d29922); opacity: 1; text-transform: none; letter-spacing: 0; font-size: 13px; }
+    .lc__label--warn mat-icon { color: var(--lt-d29922, #d29922); }
+    .lc__summary { padding: 10px 12px; border-radius: 8px; background: rgb(var(--ink-rgb) / .03); margin-bottom: 10px; }
     .lc__md { font-size: 13.5px; line-height: 1.6; overflow-wrap: anywhere; }
     .lc__md ::ng-deep p:first-child { margin-top: 0; } .lc__md ::ng-deep p:last-child { margin-bottom: 0; }
     .lc__existing { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(210,153,34,.45); background: rgba(210,153,34,.07); margin-bottom: 10px; }
-    .lc__ex { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); font-size: 12px; }
+    .lc__ex { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-top: 1px solid rgb(var(--ink-rgb) / .06); font-size: 12px; }
     .lc__ex code { font-size: 11.5px; }
     .lc__ex-text { flex-basis: 100%; font-size: 12.5px; line-height: 1.45; opacity: .85; }
-    .lc__chip { font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 9px; background: rgba(255,255,255,.08); }
-    .lc__chip--pending { color: #58a6ff; } .lc__chip--applied { color: #3fb950; } .lc__chip--dismissed { opacity: .6; }
+    .lc__chip { font-size: 11px; font-weight: 700; padding: 0 8px; border-radius: 9px; background: rgb(var(--ink-rgb) / .08); }
+    .lc__chip--pending { color: var(--lt-58a6ff, #58a6ff); } .lc__chip--applied { color: var(--lt-3fb950, #3fb950); } .lc__chip--dismissed { opacity: .6; }
     .lc__props-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 8px; }
-    .lc__badge { font-size: 10.5px; padding: 0 8px; border-radius: 9px; background: rgba(255,255,255,.08); }
+    .lc__badge { font-size: 10.5px; padding: 0 8px; border-radius: 9px; background: rgb(var(--ink-rgb) / .08); }
     .lc__empty { font-size: 13px; opacity: .65; padding: 8px 0; }
     .lc__send { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
-    .lc__ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3fb950; }
+    .lc__ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--lt-3fb950, #3fb950); }
     .lc__ok mat-icon { font-size: 18px; width: 18px; height: 18px; }
     @keyframes lc-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
     @keyframes lc-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

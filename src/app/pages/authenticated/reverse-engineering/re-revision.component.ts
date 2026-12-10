@@ -165,51 +165,51 @@ import { ReverseEngineeringService, ReverseRevision } from '../../../services/re
     .state { display: flex; justify-content: center; padding: 16px; }
     .rev { padding: 12px 16px; border-radius: 10px; background: rgba(163,113,247,.06); border: 1px solid rgba(163,113,247,.3); margin: 10px 0; }
     .rev__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
-    .rev__head mat-icon { color: #a371f7; }
+    .rev__head mat-icon { color: var(--lt-a371f7, #a371f7); }
     .rev__summary { font-size: 13px; margin: 8px 0; }
     .spacer { flex: 1; }
     .muted { font-size: 12px; opacity: .65; }
-    .badge { font-size: 11.5px; padding: 1px 8px; border-radius: 9px; background: rgba(255,255,255,.08); }
-    .badge--review { color: #a371f7; } .badge--approved { color: #39c5cf; } .badge--published { color: #3fb950; } .badge--changes { color: #d29922; }
-    .cov { font-size: 12px; padding: 1px 8px; border-radius: 9px; color: #3fb950; background: rgba(63,185,80,.12); }
-    .cov--low { color: #d29922; background: rgba(210,153,34,.14); }
+    .badge { font-size: 11.5px; padding: 1px 8px; border-radius: 9px; background: rgb(var(--ink-rgb) / .08); }
+    .badge--review { color: var(--lt-a371f7, #a371f7); } .badge--approved { color: var(--lt-39c5cf, #39c5cf); } .badge--published { color: var(--lt-3fb950, #3fb950); } .badge--changes { color: var(--lt-d29922, #d29922); }
+    .cov { font-size: 12px; padding: 1px 8px; border-radius: 9px; color: var(--lt-3fb950, #3fb950); background: rgba(63,185,80,.12); }
+    .cov--low { color: var(--lt-d29922, #d29922); background: rgba(210,153,34,.14); }
     .note, .warn { display: flex; gap: 6px; align-items: flex-start; font-size: 12.5px; margin: 6px 0; }
-    .note { color: #d29922; } .warn { color: #d29922; }
+    .note { color: var(--lt-d29922, #d29922); } .warn { color: var(--lt-d29922, #d29922); }
     .note mat-icon, .warn mat-icon { font-size: 17px; width: 17px; height: 17px; flex: none; }
     .chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
-    .chip { font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: rgba(255,255,255,.07); }
-    .chip--add { color: #3fb950; } .chip--chg { color: #d29922; } .chip--rem { color: #f85149; }
-    .block { font-size: 12.5px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+    .chip { font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: rgb(var(--ink-rgb) / .07); }
+    .chip--add { color: var(--lt-3fb950, #3fb950); } .chip--chg { color: var(--lt-d29922, #d29922); } .chip--rem { color: var(--lt-f85149, #f85149); }
+    .block { font-size: 12.5px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: rgb(var(--ink-rgb) / .03); }
     .block ul { margin: 4px 0 0; padding-left: 18px; }
-    .block--err { border-left: 3px solid #f85149; } .block--warn { border-left: 3px solid #d29922; }
+    .block--err { border-left: 3px solid var(--lt-f85149, #f85149); } .block--warn { border-left: 3px solid var(--lt-d29922, #d29922); }
     .block summary { cursor: pointer; }
     .missing { list-style: none; padding: 0; max-height: 260px; overflow-y: auto; }
     .decisions { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
     .decisions li { padding-left: 8px; border-left: 3px solid transparent; }
-    .dec--ok { border-left-color: #3fb950 !important; } .dec--no { border-left-color: #d29922 !important; }
+    .dec--ok { border-left-color: var(--lt-3fb950, #3fb950) !important; } .dec--no { border-left-color: var(--lt-d29922, #d29922) !important; }
     .diff { margin: 10px 0; }
     .diff__head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; margin-bottom: 6px; }
     .diff__item { font-size: 12.5px; border-left: 3px solid transparent; padding: 2px 8px; }
-    .diff__item--added { border-left-color: #3fb950; } .diff__item--changed { border-left-color: #d29922; } .diff__item--removed { border-left-color: #f85149; }
+    .diff__item--added { border-left-color: var(--lt-3fb950, #3fb950); } .diff__item--changed { border-left-color: var(--lt-d29922, #d29922); } .diff__item--removed { border-left-color: var(--lt-f85149, #f85149); }
     .diff__item summary { cursor: pointer; }
     .id { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
     .diff__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin: 6px 0; }
-    pre { white-space: pre-wrap; font-size: 12px; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.3); margin: 2px 0; max-height: 360px; overflow: auto; }
+    pre { white-space: pre-wrap; font-size: 12px; padding: 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); margin: 2px 0; max-height: 360px; overflow: auto; }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
     .form { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .form textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit;
-      border: 1px solid rgba(255,255,255,.15); font: inherit; font-size: 13px; }
+    .form textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit;
+      border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 13px; }
     .form textarea.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
     .form__row { display: flex; gap: 8px; align-items: center; }
     .md { margin-top: 10px; font-size: 13.5px; line-height: 1.6; max-height: 70vh; overflow-y: auto; padding-right: 8px; }
     /* 0056: tabelas no preview da revisão — mesmo tratamento do documento publicado (sem espremer coluna a 1 letra). */
     .md ::ng-deep table { border-collapse: collapse; margin: 10px 0; display: block; overflow-x: auto; max-width: 100%; }
-    .md ::ng-deep th, .md ::ng-deep td { border: 1px solid rgba(255,255,255,.12); padding: 5px 9px; text-align: left;
+    .md ::ng-deep th, .md ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 5px 9px; text-align: left;
       overflow-wrap: normal; word-break: normal; min-width: 9ch; vertical-align: top; }
     .md ::ng-deep th { white-space: nowrap; }
     .md ::ng-deep td code, .md ::ng-deep th code { white-space: nowrap; }
     .md ::ng-deep code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; }
-    .md ::ng-deep :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.07); }
+    .md ::ng-deep :not(pre) > code { padding: 1px 5px; border-radius: 4px; background: rgb(var(--ink-rgb) / .07); }
   `]
 })
 export class ReRevisionComponent {

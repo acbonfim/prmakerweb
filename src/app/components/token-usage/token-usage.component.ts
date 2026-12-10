@@ -29,7 +29,7 @@ import { TokenUsagePanelComponent } from './token-usage-panel.component';
   styles: [`
     :host { display: inline-flex; vertical-align: middle; max-width: 100%; }
     .tu { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 4px 2px 8px; border-radius: 999px; cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, .1); background: color-mix(in srgb, var(--mat-sys-on-surface) 5%, transparent);
+      border: 1px solid rgb(var(--ink-rgb) / .1); background: color-mix(in srgb, var(--mat-sys-on-surface) 5%, transparent);
       color: inherit; font: inherit; font-size: 12px; line-height: 18px; }
     .tu:hover, .tu:focus-visible { background: color-mix(in srgb, var(--mat-sys-on-surface) 11%, transparent); outline: none; }
     .tu--plain { border-color: transparent; background: transparent; padding: 0 2px; text-decoration: underline dotted; text-underline-offset: 3px; }

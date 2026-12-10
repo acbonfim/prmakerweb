@@ -56,9 +56,9 @@ export interface WorkbenchCardDialogData {
   styles: [`
     :host { display: block; height: 100%; }
     .wcd { display: flex; flex-direction: column; height: 100%; max-height: 90vh; min-height: 0;
-      background: var(--surface-2, #1f242c); color: var(--cc-text-1); }
+      background: var(--surface-2, var(--lt-1f242c, #1f242c)); color: var(--cc-text-1); }
     .wcd__head { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px;
-      border-bottom: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+      border-bottom: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wcd__type { flex: none; width: 18px; height: 18px; }
     .wcd__num { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--cc-text-2); }
     .wcd__title { margin: 0; min-width: 0; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

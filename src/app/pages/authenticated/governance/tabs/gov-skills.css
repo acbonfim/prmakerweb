@@ -33,13 +33,13 @@ mat-icon.inline { font-size: 15px; width: 15px; height: 15px; vertical-align: -3
   background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent);
 }
 .badge--custom { background: color-mix(in srgb, var(--mat-sys-primary) 26%, transparent); }
-.badge--gov { background: color-mix(in srgb, #8957e5 30%, transparent); }
+.badge--gov { background: color-mix(in srgb, var(--lt-8957e5, #8957e5) 30%, transparent); }
 
 /* Leitor por seções */
 .reader { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr); gap: 14px; align-items: start; }
 .outline { position: sticky; top: 8px; max-height: calc(100vh - 160px); overflow: auto; font-size: 12.5px; }
 .outline__title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--cc-text-3); margin: 6px 0 4px; }
-.outline__main { padding: 4px; margin-bottom: 8px; border-radius: 8px; background: color-mix(in srgb, #d29922 10%, transparent); }
+.outline__main { padding: 4px; margin-bottom: 8px; border-radius: 8px; background: color-mix(in srgb, var(--lt-d29922, #d29922) 10%, transparent); }
 .oi {
   display: flex;
   align-items: center;
@@ -113,8 +113,8 @@ details > summary { cursor: pointer; font-size: 12px; color: var(--cc-text-2); }
 .chip-btn.on { color: var(--cc-text-1); background: color-mix(in srgb, var(--mat-sys-primary) 22%, transparent); border-color: transparent; }
 .compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .compare__col h4 { font-size: 12px; margin: 0 0 4px; color: var(--cc-text-2); }
-.compare__col--after .pre { background: color-mix(in srgb, #3fb950 10%, transparent); }
-.compare__col--before .pre { background: color-mix(in srgb, #d03b3b 8%, transparent); }
+.compare__col--after .pre { background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 10%, transparent); }
+.compare__col--before .pre { background: color-mix(in srgb, var(--lt-d03b3b, #d03b3b) 8%, transparent); }
 .preview-row { margin-top: 10px; }
 .preview-row__head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12.5px; }
 

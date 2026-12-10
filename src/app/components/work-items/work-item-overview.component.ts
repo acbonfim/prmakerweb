@@ -174,10 +174,10 @@ interface DocView {
     .wio__purpose { font-size: 13.5px; }
     .wio__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
     .wio__step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); font-size: 12.5px; line-height: 1.4; }
+      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); font-size: 12.5px; line-height: 1.4; }
     .wio__step--on { border-color: color-mix(in srgb, var(--mat-sys-primary) 55%, transparent); }
     .wio__step-ico { font-size: 18px; width: 18px; height: 18px; flex: none; }
-    .wio__step--done .wio__step-ico { color: #3fb950 !important; }
+    .wio__step--done .wio__step-ico { color: var(--lt-3fb950, #3fb950) !important; }
     .wio__step-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; padding: 0;
       color: inherit; font: inherit; text-align: left; cursor: pointer; }
     .wio__step-main:hover b { text-decoration: underline; }
@@ -188,31 +188,31 @@ interface DocView {
     .wio__step-doc:hover { border-color: color-mix(in srgb, var(--mat-sys-primary) 50%, transparent); }
     .wio__step-doc mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .wio__step-st { flex: none; font-size: 11px; color: var(--cc-text-3); white-space: nowrap; }
-    .wio__step--done .wio__step-st { color: #3fb950; }
+    .wio__step--done .wio__step-st { color: var(--lt-3fb950, #3fb950); }
     .wio__docs { display: flex; flex-wrap: wrap; gap: 6px; }
     .wio__doc-chip { padding: 2px 10px; border-radius: 999px; font: inherit; font-size: 11.5px; line-height: 20px; cursor: pointer; background: transparent;
-      color: var(--cc-text-2); border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); }
+      color: var(--cc-text-2); border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
     .wio__doc-chip:hover { color: var(--mat-sys-on-surface); }
     .wio__doc-chip--on { color: var(--mat-sys-on-surface); border-color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
-    .wio__doc-body { padding: 12px 14px; border-radius: 10px; background: var(--surface-input, #1a1f28);
-      border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); overflow-x: auto; display: flex; flex-direction: column; gap: 10px; }
+    .wio__doc-body { padding: 12px 14px; border-radius: 10px; background: var(--surface-input, var(--lt-1a1f28, #1a1f28));
+      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); overflow-x: auto; display: flex; flex-direction: column; gap: 10px; }
     .wio__shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .wio__shot { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 8px; cursor: zoom-in; background: transparent;
-      border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); color: inherit; font: inherit; min-width: 0; }
+      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); color: inherit; font: inherit; min-width: 0; }
     .wio__shot:hover { border-color: var(--mat-sys-primary); }
     .wio__shot img { width: 100%; height: 96px; object-fit: cover; object-position: top; border-radius: 5px; }
     .wio__shot mat-icon { margin: 38px auto; }
     .wio__shot-name { font-size: 11px; color: var(--cc-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .wio__brief > summary { cursor: pointer; width: fit-content; }
     .wio__brief[open] > summary { margin-bottom: 6px; }
-    .wio__brief-body { padding: 12px 14px; border-radius: 10px; background: var(--surface-input, #1a1f28);
-      border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+    .wio__brief-body { padding: 12px 14px; border-radius: 10px; background: var(--surface-input, var(--lt-1a1f28, #1a1f28));
+      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wio__doc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
     .wio__doc-bar .wio__docs { flex: 1; min-width: 0; }
     .wio__doc-acts { display: inline-flex; gap: 2px; margin-left: auto; }
     .wio__act { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
       background: transparent; border: 1px solid transparent; color: var(--cc-text-2); }
-    .wio__act:hover:not(:disabled) { color: var(--mat-sys-on-surface); border-color: var(--cc-surface-border-strong, rgba(255,255,255,.18)); }
+    .wio__act:hover:not(:disabled) { color: var(--mat-sys-on-surface); border-color: var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
     .wio__act:disabled { opacity: .4; cursor: default; }
     .wio__act mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .wio__hint { margin: 0; display: flex; align-items: flex-start; gap: 6px; font-size: 12px; }
@@ -221,11 +221,11 @@ interface DocView {
     .wio__editor-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .wio__editor-spacer { flex: 1; }
     .wio__textarea { width: 100%; box-sizing: border-box; min-height: 420px; resize: vertical; padding: 10px 12px; border-radius: 10px;
-      font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: inherit; background: var(--surface-input, #1a1f28);
-      border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); }
+      font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: inherit; background: var(--surface-input, var(--lt-1a1f28, #1a1f28));
+      border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
     .wio__textarea:focus { outline: none; border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     .wio__btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 14px; border-radius: 999px; font: inherit; font-size: 12.5px; cursor: pointer;
-      background: transparent; color: var(--mat-sys-on-surface); border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); }
+      background: transparent; color: var(--mat-sys-on-surface); border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
     .wio__btn--primary { background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); border-color: transparent; }
     .wio__btn:disabled { opacity: .5; cursor: default; }
     .wio__btn mat-icon { font-size: 15px; width: 15px; height: 15px; }

@@ -77,33 +77,33 @@ const ECOSYSTEM = 'ecossistema';
     h2 mat-icon { color: var(--mat-sys-primary); }
     .fo__muted { font-size: 12.5px; color: color-mix(in srgb, var(--mat-sys-on-surface) 58%, transparent); }
     .fo__spacer { flex: 1 1 auto; }
-    .fo__how { margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+    .fo__how { margin: 0 0 18px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgb(var(--ink-rgb) / .08); background: rgb(var(--ink-rgb) / .02); }
     .fo__md { font-size: 14px; line-height: 1.65; max-width: 900px; overflow-wrap: anywhere; }
     .fo__md--clamp { max-height: 220px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
     .fo__md ::ng-deep table { border-collapse: collapse; display: block; overflow-x: auto; }
-    .fo__md ::ng-deep th, .fo__md ::ng-deep td { border: 1px solid rgba(255,255,255,.12); padding: 4px 8px; text-align: left; }
+    .fo__md ::ng-deep th, .fo__md ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; text-align: left; }
     .fo__md ::ng-deep h2, .fo__md ::ng-deep h3 { font-size: 15.5px; margin: 14px 0 6px; }
     .fo__catalog-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 12px; }
     .fo__catalog-head button mat-icon { font-size: 17px; width: 17px; height: 17px; margin-right: 4px; }
     .fo__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-    .fo__card { padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+    .fo__card { padding: 12px; border-radius: 12px; border: 1px solid rgb(var(--ink-rgb) / .08); background: rgb(var(--ink-rgb) / .02); }
     .fo__card-head { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
     .fo__card-head mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--mat-sys-primary); }
-    .fo__count { margin-left: auto; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 9px; background: rgba(255,255,255,.07); }
+    .fo__count { margin-left: auto; font-size: 11px; font-weight: 600; padding: 0 7px; border-radius: 9px; background: rgb(var(--ink-rgb) / .07); }
     .fo__item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px; border: none; border-radius: 8px; background: transparent;
       color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; }
-    .fo__item:hover, .fo__item:focus-visible { background: rgba(255,255,255,.05); outline: none; }
+    .fo__item:hover, .fo__item:focus-visible { background: rgb(var(--ink-rgb) / .05); outline: none; }
     .fo__item-name { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; }
-    .fo__guide { font-size: 15px; width: 15px; height: 15px; color: #3fb950; }
+    .fo__guide { font-size: 15px; width: 15px; height: 15px; color: var(--lt-3fb950, #3fb950); }
     .fo__item-tag { font-size: 12.5px; line-height: 1.45; opacity: .75; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .fo__item-kind { font-size: 11px; opacity: .5; }
-    .fo__more { width: 100%; margin-top: 4px; padding: 6px 8px; border: none; border-radius: 8px; background: rgba(255,255,255,.04);
+    .fo__more { width: 100%; margin-top: 4px; padding: 6px 8px; border: none; border-radius: 8px; background: rgb(var(--ink-rgb) / .04);
       color: var(--mat-sys-primary); font: inherit; font-size: 12.5px; cursor: pointer; }
     .fo__how .fo__more { width: auto; margin-top: 8px; }
     .fo__gloss { margin-top: 20px; }
     .fo__gloss-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border: none; background: transparent; color: inherit; font: inherit; padding: 4px 0; cursor: pointer; text-align: left; }
     .fo__dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 16px; margin: 10px 0 0; }
-    .fo__dl div { padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.03); }
+    .fo__dl div { padding: 8px 10px; border-radius: 8px; background: rgb(var(--ink-rgb) / .03); }
     .fo__dl dt { font-weight: 700; font-size: 13px; }
     .fo__dl dd { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .8; }
     @media (prefers-reduced-motion: reduce) { .fo__item { transition: none; } }

@@ -1,3 +1,4 @@
+import { SpecialistAvatarComponent, SpecialistKind } from './specialist-avatar.component';
 import { MakoAvatarComponent } from '../mako/mako-avatar.component';
 import { CaseLiveComponent } from './case-live.component';
 import { Component, ElementRef, Injector, OnDestroy, ViewChild, afterNextRender, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
@@ -50,7 +51,7 @@ const TYPING_EVERY_MS = 4000;
 @Component({
   selector: 'app-case-compact',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
+  imports: [SpecialistAvatarComponent, DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
     ComposerSuggestComponent, WorkRefHighlightDirective, MakoAvatarComponent, CaseLiveComponent],
   templateUrl: './case-compact.component.html',
   styleUrls: ['./case-compact.component.css']
@@ -66,6 +67,8 @@ export class CaseCompactComponent implements OnDestroy {
   readonly prmake = computed(() => this.cardType() === 'prmake');
   /** 0123: conversa do Mako (assistente pessoal) — o mascote no lugar do ícone e o nome dele. */
   readonly mako = computed(() => this.cardType() === 'mako');
+  /** 0127: tom do robozinho do especialista. */
+  readonly spKind = computed<SpecialistKind>(() => this.epic() ? 'epic' : this.prmake() ? 'prmake' : 'case');
   /** Sugestões da conversa vazia e atalhos sobre o campo — as mesmas da conversa grande. */
   readonly starters = computed(() => startersOf(this.cardType()));
   readonly quick = computed(() => quickOf(this.cardType()));

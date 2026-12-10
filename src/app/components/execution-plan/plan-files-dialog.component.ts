@@ -117,25 +117,25 @@ interface Preview {
   styles: [`
     :host { display: block; height: 100%; }
     .pf { display: flex; flex-direction: column; height: 100%; color: var(--mat-sys-on-surface); }
-    .pf__header { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 18px; background: var(--surface-2, #323232);
-      border-bottom: 1px solid rgba(255,255,255,.06); }
+    .pf__header { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 18px; background: var(--surface-2, var(--lt-323232, #323232));
+      border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .pf__lead { color: var(--mat-sys-primary); }
     .pf__title { font-weight: 600; font-size: 15px; }
     .pf__spacer { flex: 1 1 auto; }
     /* flex: none — com overflow-x o item podia encolher na vertical e as abas ficavam cortadas (prévia alta). */
-    .pf__tabs { flex: none; display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid rgba(255,255,255,.06); overflow-x: auto; }
+    .pf__tabs { flex: none; display: flex; gap: 4px; padding: 8px 12px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); overflow-x: auto; }
     .pf__tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: none; background: transparent;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); font: inherit; font-size: 13px; cursor: pointer;
       border-bottom: 2px solid transparent; white-space: nowrap; }
     .pf__tab .mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .pf__tab--on { color: var(--mat-sys-primary); border-bottom-color: var(--mat-sys-primary); }
     .pf__count { min-width: 18px; padding: 0 5px; border-radius: 9px; font-size: 11px; font-weight: 700; text-align: center;
-      background: rgba(255,255,255,.08); }
+      background: rgb(var(--ink-rgb) / .08); }
     .pf__body { flex: 1 1 auto; min-height: 0; display: flex; }
-    .pf__list { flex: 0 0 min(300px, 38%); overflow-y: auto; padding: 8px; border-right: 1px solid rgba(255,255,255,.06); }
+    .pf__list { flex: 0 0 min(300px, 38%); overflow-y: auto; padding: 8px; border-right: 1px solid rgb(var(--ink-rgb) / .06); }
     .pf__item { width: 100%; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: none; border-radius: 8px;
       background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-    .pf__item:hover { background: rgba(255,255,255,.04); }
+    .pf__item:hover { background: rgb(var(--ink-rgb) / .04); }
     .pf__item--on { background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
     .pf__item-icon { flex: none; font-size: 18px; width: 18px; height: 18px; margin-top: 1px; color: var(--mat-sys-primary); }
     .pf__item-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -145,7 +145,7 @@ interface Preview {
     .pf__preview { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
     .pf__state { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px;
       text-align: center; font-size: 13px; color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }
-    .pf__state--error { color: var(--mat-sys-error, #f2b8b5); }
+    .pf__state--error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
     .pf__spin { animation: pf-spin .9s linear infinite; }
     @keyframes pf-spin { to { transform: rotate(360deg); } }
     /* Celular (0043): o título não divide espaço com o rótulo do .zip (o ícone basta). */
@@ -155,7 +155,7 @@ interface Preview {
     }
     @media (max-width: 720px) {
       .pf__body { flex-direction: column; }
-      .pf__list { flex: 0 0 auto; max-height: 34%; border-right: none; border-bottom: 1px solid rgba(255,255,255,.06); }
+      .pf__list { flex: 0 0 auto; max-height: 34%; border-right: none; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     }
   `]
 })

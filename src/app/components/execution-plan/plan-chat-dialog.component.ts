@@ -61,23 +61,23 @@ export interface PlanChatDialogData {
   `,
   styles: [`
     :host { display: block; height: 100%; }
-    .pc { display: flex; flex-direction: column; height: 100%; color: var(--mat-sys-on-surface); background: var(--surface-1, #2a2a2a); }
-    .pc__head { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 18px; background: var(--surface-2, #323232);
-      border-bottom: 1px solid rgba(255,255,255,.06); }
+    .pc { display: flex; flex-direction: column; height: 100%; color: var(--mat-sys-on-surface); background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a)); }
+    .pc__head { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 10px 12px 18px; background: var(--surface-2, var(--lt-323232, #323232));
+      border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .pc__icon { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: var(--mat-sys-primary);
       background: linear-gradient(135deg, color-mix(in srgb, var(--mat-sys-primary) 38%, transparent), color-mix(in srgb, var(--mat-sys-primary) 10%, transparent)); }
     .pc__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .pc__title { font-size: 15px; font-weight: 600; }
     .pc__sub { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pc__status { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 11.5px;
-      color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); background: rgba(255,255,255,.05); white-space: nowrap; }
+      color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); background: rgb(var(--ink-rgb) / .05); white-space: nowrap; }
     .pc__dot { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--mat-sys-on-surface) 40%, transparent); }
-    .pc__status--on { color: #3fb950; background: color-mix(in srgb, #3fb950 10%, transparent); }
-    .pc__status--on .pc__dot { background: #3fb950; box-shadow: 0 0 0 0 color-mix(in srgb, #3fb950 60%, transparent); animation: pc-pulse 2s infinite; }
+    .pc__status--on { color: var(--lt-3fb950, #3fb950); background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 10%, transparent); }
+    .pc__status--on .pc__dot { background: var(--lt-3fb950, #3fb950); box-shadow: 0 0 0 0 color-mix(in srgb, var(--lt-3fb950, #3fb950) 60%, transparent); animation: pc-pulse 2s infinite; }
     .pc__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .pc__body app-plan-notes { flex: 1; min-height: 0; }
     .pc__empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--plan-muted, #888); }
-    @keyframes pc-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, #3fb950 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+    @keyframes pc-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lt-3fb950, #3fb950) 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
     @media (prefers-reduced-motion: reduce) { .pc__status--on .pc__dot { animation: none; } }
     @media (max-width: 640px) { .pc__status { display: none; } }
   `]

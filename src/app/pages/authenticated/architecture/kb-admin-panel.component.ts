@@ -219,16 +219,16 @@ export type KbAdminMode = 'edit' | 'new' | 'history' | 'chat' | 'project';
     .ap__form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
     .ap__form input, .ap__form select, .ap__form textarea, .ap__composer textarea {
       font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); outline: none; }
-    .ap__form select option { background: #2a2a2a; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; }
+    .ap__form select option { background: var(--lt-2a2a2a, #2a2a2a); }
     .ap__md { font-family: 'JetBrains Mono', 'Courier New', monospace !important; font-size: 12.5px !important; line-height: 1.5; resize: vertical; }
-    .ap__preview { padding: 10px 14px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 60vh; overflow: auto; }
-    .ap__preview ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,.35); overflow-x: auto; }
-    .ap__preview ::ng-deep table { border-collapse: collapse; } .ap__preview ::ng-deep th, .ap__preview ::ng-deep td { border: 1px solid rgba(255,255,255,.12); padding: 4px 8px; }
+    .ap__preview { padding: 10px 14px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1))); font-size: 14px; line-height: 1.6; max-height: 60vh; overflow: auto; }
+    .ap__preview ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); overflow-x: auto; }
+    .ap__preview ::ng-deep table { border-collapse: collapse; } .ap__preview ::ng-deep th, .ap__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     .ap__list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; }
     .ap__item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
       color: inherit; font: inherit; text-align: left; cursor: pointer; }
-    .ap__item:hover { background: rgba(255,255,255,.05); }
+    .ap__item:hover { background: rgb(var(--ink-rgb) / .05); }
     .ap__item-text { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 13px; }
     .ap__ver { font-weight: 700; font-size: 12px; color: var(--mat-sys-primary); min-width: 32px; }
     .ap__chip { font-size: 11px; padding: 0 8px; border-radius: 9px; background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent); }
@@ -236,7 +236,7 @@ export type KbAdminMode = 'edit' | 'new' | 'history' | 'chat' | 'project';
     .ap__msg { display: flex; gap: 8px; align-items: flex-start; }
     .ap__msg mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; margin-top: 8px; opacity: .8; }
     .ap__msg--user { flex-direction: row-reverse; }
-    .ap__bubble { max-width: 85%; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; background: rgba(255,255,255,.06); overflow-wrap: anywhere; }
+    .ap__bubble { max-width: 85%; padding: 8px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.55; background: rgb(var(--ink-rgb) / .06); overflow-wrap: anywhere; }
     .ap__msg--user .ap__bubble { background: color-mix(in srgb, var(--mat-sys-primary) 16%, transparent); }
     .ap__bubble ::ng-deep p:first-child { margin-top: 0; } .ap__bubble ::ng-deep p:last-child { margin-bottom: 0; }
     .ap__block-label { margin: 10px 0 4px; font-size: 12px; font-weight: 600; color: var(--mat-sys-primary); }
@@ -244,10 +244,10 @@ export type KbAdminMode = 'edit' | 'new' | 'history' | 'chat' | 'project';
     .ap__composer { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; }
     .ap__composer textarea { flex: 1; resize: vertical; }
     .ap__warn, .ap__source { display: flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
-    .ap__warn { background: rgba(210,153,34,.14); color: #d29922; }
+    .ap__warn { background: rgba(210,153,34,.14); color: var(--lt-d29922, #d29922); }
     .ap__source { background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent); }
     .ap__warn mat-icon, .ap__source mat-icon { font-size: 16px; width: 16px; height: 16px; }
-    .ap__group { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); font-size: 13px; font-weight: 700; }
+    .ap__group { display: flex; align-items: center; gap: 6px; margin-top: 6px; padding-top: 10px; border-top: 1px solid rgb(var(--ink-rgb) / .08); font-size: 13px; font-weight: 700; }
     .ap__group mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--mat-sys-primary); }
   `]
 })

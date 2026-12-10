@@ -17,7 +17,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     </span>
   `,
   styles: [`
-    .cc { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; border-radius: 6px; background: rgba(0,0,0,.3);
+    .cc { display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1)));
       max-width: 100%; vertical-align: middle; }
     .cc--block { display: flex; margin: 4px 0; max-width: 760px; }
     .cc code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }

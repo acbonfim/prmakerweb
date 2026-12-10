@@ -114,25 +114,25 @@ interface StatusOption {
       display: flex; align-items: center; gap: 6px; padding: 2px 8px 8px;
       font-size: 12px; font-weight: 600;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent);
-      border-bottom: 1px solid var(--cc-surface-border, rgba(255, 255, 255, 0.08)); margin-bottom: 4px;
+      border-bottom: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / 0.08)); margin-bottom: 4px;
     }
-    .qa-head mat-icon { font-size: 16px; width: 16px; height: 16px; color: #d29922; }
+    .qa-head mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--lt-d29922, #d29922); }
     /* Linhas no mesmo visual das opções do cc-filter-bar */
     .qa-item {
       display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
       padding: 7px 8px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px;
       color: var(--cc-text-1, inherit); cursor: pointer;
     }
-    .qa-item:hover:not(:disabled), .qa-item--open { background: var(--cc-surface-2, rgba(255,255,255,.06)); }
+    .qa-item:hover:not(:disabled), .qa-item--open { background: var(--cc-surface-2, rgb(var(--ink-rgb) / .06)); }
     .qa-item:disabled { opacity: .45; cursor: default; }
     .qa-item mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2, inherit); }
     .qa-item__caret { margin-left: auto; }
     .qa-sub { display: flex; flex-direction: column; gap: 1px; margin: 0 0 2px 18px; padding-left: 6px;
-      border-left: 2px solid var(--cc-surface-border, rgba(255, 255, 255, 0.08)); }
+      border-left: 2px solid var(--cc-surface-border, rgb(var(--ink-rgb) / 0.08)); }
     .qa-item--sub { padding: 6px 8px; }
     .qa-back { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
       border: none; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-    .qa-back:hover:not(:disabled) { background: var(--cc-surface-2, rgba(255,255,255,.06)); }
+    .qa-back:hover:not(:disabled) { background: var(--cc-surface-2, rgb(var(--ink-rgb) / .06)); }
     .qa-back mat-icon { font-size: 18px; width: 18px; height: 18px; color: inherit !important; }
 
     .qa-quick { display: flex; flex-direction: column; gap: 10px; width: 300px; max-width: calc(100vw - 60px); }
@@ -143,7 +143,7 @@ interface StatusOption {
     .qa-quick__meta span { display: flex; align-items: center; gap: 4px; }
     .qa-quick__meta mat-icon { font-size: 14px; width: 14px; height: 14px; }
     .qa-quick__hint { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); }
-    .qa-quick__error { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #f85149; }
+    .qa-quick__error { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lt-f85149, #f85149); }
     .qa-quick__error mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .qa-quick__actions { display: flex; justify-content: flex-end; gap: 8px; }
     .qa-quick__actions mat-spinner { display: inline-block; margin-right: 6px; }

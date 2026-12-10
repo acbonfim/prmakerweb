@@ -82,20 +82,20 @@ const POLL_MS = 1500;
     .vs { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.5; }
     .vs--box { padding: 10px; border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); }
     .vs--box button[mat-flat-button] { align-self: flex-start; }
-    .vs--ok { flex-direction: row; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; color: #3fb950; background: rgba(63, 185, 80, .10); }
-    .vs--warn { flex-direction: row; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; color: #d29922; background: rgba(210, 153, 34, .10); }
+    .vs--ok { flex-direction: row; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--lt-3fb950, #3fb950); background: rgba(63, 185, 80, .10); }
+    .vs--warn { flex-direction: row; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--lt-d29922, #d29922); background: rgba(210, 153, 34, .10); }
     .vs--ok mat-icon, .vs--warn mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; }
     .vs__row { display: flex; align-items: center; gap: 8px; }
     .vs__hint { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); }
     .vs__label { font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--mat-sys-on-surface) 72%, transparent); }
     .vs__input { font: inherit; font-size: 13.5px; padding: 6px 8px; border-radius: 8px; color: inherit;
-      background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); border: 1px solid rgba(255,255,255,.16); }
-    .vs__input:focus { outline: 2px solid #58a6ff; outline-offset: 1px; }
+      background: color-mix(in srgb, var(--mat-sys-on-surface) 6%, transparent); border: 1px solid rgb(var(--ink-rgb) / .16); }
+    .vs__input:focus { outline: 2px solid var(--lt-58a6ff, #58a6ff); outline-offset: 1px; }
     .vs__meta { display: flex; align-items: center; gap: 6px; }
     .vs__meta mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .vs__actions { display: flex; gap: 8px; margin-top: 4px; }
     .vs__link { align-self: flex-start; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; font-size: 12.5px;
-      color: #58a6ff; text-decoration: underline; text-underline-offset: 2px; }
+      color: var(--lt-58a6ff, #58a6ff); text-decoration: underline; text-underline-offset: 2px; }
   `],
 })
 export class VpnSetupComponent {

@@ -46,9 +46,9 @@ const KIND_LABEL: Record<DraftKind, string> = { added: 'novo', changed: 'alterad
     .row__title b { font-size: 13px; font-weight: 500; }
     .row__body { margin: 8px 0 4px 26px; display: flex; flex-direction: column; gap: 8px; }
     .kind { font-size: 11px; padding: 1px 7px; border-radius: 9px; white-space: nowrap; }
-    .kind--added { background: color-mix(in srgb, #3fb950 24%, transparent); }
-    .kind--changed { background: color-mix(in srgb, #3987e5 26%, transparent); }
-    .kind--removed { background: color-mix(in srgb, #d03b3b 26%, transparent); }
+    .kind--added { background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 24%, transparent); }
+    .kind--changed { background: color-mix(in srgb, var(--lt-3987e5, #3987e5) 26%, transparent); }
+    .kind--removed { background: color-mix(in srgb, var(--lt-d03b3b, #d03b3b) 26%, transparent); }
     .fields { display: flex; gap: 4px; flex-wrap: wrap; }
     .fld h5 { margin: 0 0 2px; font-size: 11.5px; color: var(--cc-text-3); font-weight: 500; }
     .ba { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; }

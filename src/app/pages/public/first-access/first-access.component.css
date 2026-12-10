@@ -4,25 +4,25 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: radial-gradient(1200px 600px at 50% -10%, #1e3a5f 0%, #14181d 55%, #0e1013 100%);
+  background: radial-gradient(1200px 600px at 50% -10%, var(--lt-1e3a5f, #1e3a5f) 0%, var(--lt-14181d, #14181d) 55%, var(--lt-0e1013, #0e1013) 100%);
 }
 
 .fa-card {
   width: 420px;
   max-width: 100%;
-  background: #1f2227;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--lt-1f2227, #1f2227);
+  border: 1px solid rgb(var(--ink-rgb) / 0.07);
   border-radius: 16px;
   padding: 32px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
-  color: #e6e8eb;
+  box-shadow: 0 20px 60px rgb(var(--shade-rgb, 0 0 0) / calc(0.45 * var(--shade-k, 1)));
+  color: var(--lt-e6e8eb, #e6e8eb);
 }
 
 .fa-brand {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #4f9cf9;
+  color: var(--lt-4f9cf9, #4f9cf9);
   font-weight: 700;
   font-size: 18px;
   margin-bottom: 20px;
@@ -37,12 +37,12 @@
 .fa-sub {
   margin: 0 0 18px 0;
   font-size: 14px;
-  color: #9aa4b2;
+  color: var(--lt-9aa4b2, #9aa4b2);
 }
 
 .fa-user {
   font-size: 13px;
-  color: #9aa4b2;
+  color: var(--lt-9aa4b2, #9aa4b2);
   margin: 0 0 12px 0;
 }
 
@@ -61,7 +61,7 @@
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: #8b95a3;
+  color: var(--lt-8b95a3, #8b95a3);
   margin-bottom: 6px;
 }
 
@@ -69,15 +69,15 @@
   font-size: 18px;
   width: 18px;
   height: 18px;
-  color: #55606e;
+  color: var(--lt-55606e, #55606e);
 }
 
 .fa-rules li.ok {
-  color: #7ee0a1;
+  color: var(--lt-7ee0a1, #7ee0a1);
 }
 
 .fa-rules li.ok mat-icon {
-  color: #34c76a;
+  color: var(--lt-34c76a, #34c76a);
 }
 
 .fa-submit {
@@ -94,6 +94,6 @@
   font-size: 56px;
   width: 56px;
   height: 56px;
-  color: #34c76a;
+  color: var(--lt-34c76a, #34c76a);
   margin-bottom: 8px;
 }

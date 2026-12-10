@@ -113,21 +113,21 @@ import {
   `,
   styles: [`
     :host { display: flex; flex-direction: column; gap: 8px; min-height: 0;
-      --mon-border: var(--cc-surface-border, rgba(255, 255, 255, .08));
-      --mon-muted: var(--cc-text-2, rgba(255, 255, 255, .66));
-      --mon-faint: var(--cc-text-3, rgba(255, 255, 255, .45)); }
+      --mon-border: var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+      --mon-muted: var(--cc-text-2, rgb(var(--ink-rgb) / .66));
+      --mon-faint: var(--cc-text-3, rgb(var(--ink-rgb) / .45)); }
     .mon__head { display: flex; align-items: center; gap: 8px; min-height: 36px; flex-wrap: wrap; }
     .mon__summary { font-weight: 500; }
     .mon__spacer { flex: 1 1 auto; }
     .mon__faint { color: var(--mon-faint); font-size: 12px; }
     .mon__bar { margin-top: -4px; }
-    .mon__error { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: #f85149;
-      background: color-mix(in srgb, #f85149 10%, transparent); border: 1px solid color-mix(in srgb, #f85149 35%, transparent); }
+    .mon__error { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; color: var(--lt-f85149, #f85149);
+      background: color-mix(in srgb, var(--lt-f85149, #f85149) 10%, transparent); border: 1px solid color-mix(in srgb, var(--lt-f85149, #f85149) 35%, transparent); }
     .mon__error span { flex: 1; color: var(--mat-sys-on-surface); }
     .mon__empty { color: var(--mon-muted); margin: 12px 0; }
     .mon__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-    .mon__row { --ct: #8b949e; display: flex; align-items: stretch; border-radius: 10px; border: 1px solid var(--mon-border);
-      background: var(--surface-1, #262b33); overflow: hidden; }
+    .mon__row { --ct: var(--lt-8b949e, #8b949e); display: flex; align-items: stretch; border-radius: 10px; border: 1px solid var(--mon-border);
+      background: var(--surface-1, var(--lt-262b33, #262b33)); overflow: hidden; }
     .mon__typebar { flex: none; width: 4px; background: var(--ct); }
     .mon__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; }
     .mon__title { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
@@ -145,7 +145,7 @@ import {
     .mon__devops:hover { color: var(--mat-sys-primary); }
     .mon__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; }
     .mon__label { flex: none; width: 74px; color: var(--mon-faint); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
-    .mon__pr, .mon__env { --tc: #8b949e; display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 22px;
+    .mon__pr, .mon__env { --tc: var(--lt-8b949e, #8b949e); display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 22px;
       padding: 0 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; text-decoration: none; color: var(--mat-sys-on-surface);
       background: color-mix(in srgb, var(--tc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 38%, transparent); }
     a.mon__pr[href]:hover { background: color-mix(in srgb, var(--tc) 22%, transparent); }
@@ -155,12 +155,12 @@ import {
     .mon__branch { color: var(--mon-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
     .mon__sym { color: var(--tc); font-weight: 700; }
     .mon__snap { margin-left: 4px; }
-    .mon__tone--ok { --tc: #3fb950; }
-    .mon__tone--warn { --tc: #e3b341; }
-    .mon__tone--bad { --tc: #f85149; }
-    .mon__tone--info { --tc: #58a6ff; }
-    .mon__tone--merged { --tc: #a371f7; }
-    .mon__tone--none { --tc: #8b949e; color: var(--mon-muted); }
+    .mon__tone--ok { --tc: var(--lt-3fb950, #3fb950); }
+    .mon__tone--warn { --tc: var(--lt-e3b341, #e3b341); }
+    .mon__tone--bad { --tc: var(--lt-f85149, #f85149); }
+    .mon__tone--info { --tc: var(--lt-58a6ff, #58a6ff); }
+    .mon__tone--merged { --tc: var(--lt-a371f7, #a371f7); }
+    .mon__tone--none { --tc: var(--lt-8b949e, #8b949e); color: var(--mon-muted); }
     .mon__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--mon-border); }
     .mon__legend-title { color: var(--mon-faint); font-size: 12px; }
     @media (max-width: 599px) { .mon__label { width: 100%; } }

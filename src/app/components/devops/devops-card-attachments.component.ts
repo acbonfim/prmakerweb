@@ -101,9 +101,9 @@ export function fileIcon(name: string): string {
     .dva__empty { padding: 8px 2px; }
     .dva__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
     .dva__item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px; border-radius: 10px;
-      border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); background: color-mix(in srgb, var(--surface-2, #2e343f) 70%, transparent); }
-    .dva__thumb { flex: none; width: 64px; height: 52px; border-radius: 8px; border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08));
-      background: var(--surface-input, #1a1f28); display: grid; place-items: center; overflow: hidden; cursor: zoom-in; padding: 0; color: var(--cc-text-2); }
+      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); background: color-mix(in srgb, var(--surface-2, var(--lt-2e343f, #2e343f)) 70%, transparent); }
+    .dva__thumb { flex: none; width: 64px; height: 52px; border-radius: 8px; border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+      background: var(--surface-input, var(--lt-1a1f28, #1a1f28)); display: grid; place-items: center; overflow: hidden; cursor: zoom-in; padding: 0; color: var(--cc-text-2); }
     .dva__thumb img { width: 100%; height: 100%; object-fit: cover; }
     .dva__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .dva__name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

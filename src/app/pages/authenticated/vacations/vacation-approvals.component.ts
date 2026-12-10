@@ -158,7 +158,7 @@ import { ShowLoadComponent } from '../../../components/showLoad/showLoad.compone
     }
 
     ::ng-deep .mat-mdc-card.request-card {
-      background-color: #2c2c2c !important;
+      background-color: var(--lt-2c2c2c, #2c2c2c) !important;
     }
 
     ::ng-deep .mat-mdc-standard-chip:not(.mdc-evolution-chip--disabled) .mdc-evolution-chip__text-label {
@@ -188,7 +188,7 @@ import { ShowLoadComponent } from '../../../components/showLoad/showLoad.compone
 
     .request-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgb(var(--shade-rgb, 0 0 0) / calc(0.15 * var(--shade-k, 1)));
     }
 
     .request-card mat-card-title {
@@ -224,11 +224,11 @@ import { ShowLoadComponent } from '../../../components/showLoad/showLoad.compone
     }
 
     .date-item mat-icon {
-      color: #1976d2;
+      color: var(--lt-1976d2, #1976d2);
     }
 
     .business-days {
-      color: #939393;
+      color: var(--lt-939393, #939393);
       font-size: 13px;
       margin: 4px 0 0 0;
     }
@@ -242,7 +242,7 @@ import { ShowLoadComponent } from '../../../components/showLoad/showLoad.compone
 
     .note {
       padding: 8px;
-      background: var(--surface-2, #323232);
+      background: var(--surface-2, var(--lt-323232, #323232));
       border-radius: 4px;
       font-size: 13px;
     }

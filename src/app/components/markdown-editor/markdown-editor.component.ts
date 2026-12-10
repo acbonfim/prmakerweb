@@ -90,8 +90,8 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
     /* Toolbar no tema escuro do painel */
     :host ::ng-deep .panel-editor .ql-toolbar.ql-snow {
       border: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      background: var(--surface-2, #323232);
+      border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
+      background: var(--surface-2, var(--lt-323232, #323232));
       border-radius: 0;
     }
 
@@ -102,7 +102,7 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
       min-width: 0;
       display: flex;
       flex-direction: column;
-      background: var(--surface-1, #2a2a2a);
+      background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
     }
 
     :host ::ng-deep .panel-editor .ql-container.ql-snow {
@@ -110,7 +110,7 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
       min-height: 0;
       min-width: 0;
       border: none;
-      background: var(--surface-1, #2a2a2a);
+      background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
       font-family: Roboto, "Helvetica Neue", sans-serif;
       font-size: 13px;
     }
@@ -119,7 +119,7 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
       flex: 1 1 auto;
       overflow-y: auto;
       overflow-x: hidden;
-      background: var(--surface-1, #2a2a2a);
+      background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
       color: var(--mat-sys-on-surface);
       line-height: 1.5;
       /* Quebra o texto/URLs longos para caber na largura do painel (sem scroll lateral) */
@@ -134,9 +134,9 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
     }
 
     /* Ícones/labels da toolbar visíveis sobre o fundo escuro */
-    :host ::ng-deep .panel-editor .ql-snow .ql-stroke { stroke: #cfcfcf; }
-    :host ::ng-deep .panel-editor .ql-snow .ql-fill { fill: #cfcfcf; }
-    :host ::ng-deep .panel-editor .ql-snow .ql-picker { color: #cfcfcf; }
+    :host ::ng-deep .panel-editor .ql-snow .ql-stroke { stroke: var(--lt-cfcfcf, #cfcfcf); }
+    :host ::ng-deep .panel-editor .ql-snow .ql-fill { fill: var(--lt-cfcfcf, #cfcfcf); }
+    :host ::ng-deep .panel-editor .ql-snow .ql-picker { color: var(--lt-cfcfcf, #cfcfcf); }
 
     :host ::ng-deep .panel-editor .ql-snow.ql-toolbar button:hover .ql-stroke,
     :host ::ng-deep .panel-editor .ql-snow.ql-toolbar button.ql-active .ql-stroke {
@@ -154,8 +154,8 @@ import { htmlToMd, mdToHtml } from '../../helpers/markdown';
 
     /* Dropdown de cabeçalho (picker) no tema escuro */
     :host ::ng-deep .panel-editor .ql-snow .ql-picker-options {
-      background: var(--surface-1, #2a2a2a);
-      border-color: rgba(255, 255, 255, 0.12);
+      background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+      border-color: rgb(var(--ink-rgb) / 0.12);
     }
 
     /* Marcadores de lista — o Quill 2 renderiza toda lista dentro de <ol> e desenha o

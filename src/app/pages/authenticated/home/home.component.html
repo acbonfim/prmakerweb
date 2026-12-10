@@ -1,57 +1,64 @@
-<div class="home-container">
-
-  <!-- Hero / Saudação -->
-  <div class="hero-section">
-    <div class="hero-text">
-      <h1 class="greeting">{{ greeting }}, <span class="user-name">{{ firstName }}</span> 👋</h1>
-      <p class="current-date">{{ currentDate }}</p>
-      <p class="subtitle">O que você precisa fazer hoje?</p>
+<!-- 0127: Início = o feed do Mako numa disposição larga — saudação com o resumo do dia, destaques em grade,
+     o feed na coluna principal e, ao lado, os cards da Bancada. -->
+<div class="hm">
+  <section class="hm-hero ds-rise">
+    <app-mako-avatar class="hm-hero__mako" [size]="84" [mood]="highlights().length ? 'excited' : 'idle'"></app-mako-avatar>
+    <div class="hm-hero__text">
+      <p class="hm-hero__date">{{ currentDate }}</p>
+      <h1>{{ greeting }}, {{ firstName }}</h1>
+      <p class="hm-hero__line">{{ summary() }}</p>
     </div>
-    <div class="hero-decoration" aria-hidden="true">
-      <mat-icon class="hero-icon">dashboard</mat-icon>
+    <div class="hm-stats">
+      <button type="button" class="hm-stat" data-tone="amber" (click)="openPending()">
+        <span class="ds-tile ds-tile--sm" data-tone="amber"><mat-icon>front_hand</mat-icon></span>
+        <span><b class="ds-num">{{ pending.total() }}</b><small>aguardando você</small></span>
+      </button>
+      <button type="button" class="hm-stat" data-tone="red" (click)="scrollTo('hm-highlights')">
+        <span class="ds-tile ds-tile--sm" data-tone="red"><mat-icon>timer</mat-icon></span>
+        <span><b class="ds-num">{{ slaCount() }}</b><small>SLA em risco</small></span>
+      </button>
+      <button type="button" class="hm-stat" data-tone="accent" (click)="openMako('feed')">
+        <span class="ds-tile ds-tile--sm" data-tone="accent"><mat-icon>dynamic_feed</mat-icon></span>
+        <span><b class="ds-num">{{ mako.state()?.feedUnread ?? 0 }}</b><small>novidades no feed</small></span>
+      </button>
     </div>
-  </div>
+  </section>
 
-  <!-- Tela de Pull Request desativada: o aviso explica que o card agora é tratado na Bancada -->
-  <div class="pr-retired" role="status">
-    <mat-icon class="pr-retired__icon" aria-hidden="true">info</mat-icon>
-    <div class="pr-retired__text">
-      <strong>A tela de Pull Request foi desativada.</strong>
-      <span>Agora todo o tratamento do card é feito pela <b>Bancada</b> — itens de trabalho, execução do Claude ao vivo, arquivos,
-        PRs, Especialista do caso e linha do tempo, numa tela só. Links antigos da tela de PR já abrem o card na Bancada.</span>
-    </div>
-    @if (canUseWorkbench) {
-      <a mat-flat-button color="primary" routerLink="/auth/workbench" class="pr-retired__go">
-        <mat-icon>handyman</mat-icon>Abrir a Bancada
-      </a>
-    }
-  </div>
-
-  <!-- 0088: Meus cards na Bancada — em destaque, pela última atualização no card; abrem na Bancada -->
-  <app-home-cards scope="workbench" title="Meus cards na Bancada" icon="handyman" [featured]="true" [take]="12"
-                  [class.col-hidden]="!workbenchVisible()"
-                  (visibilityChange)="workbenchVisible.set($event)"></app-home-cards>
-
-  <!-- Seus últimos cards + Cards que você participou (duas colunas; uma vazia → a outra ocupa 100%) — 0051 -->
-  <div class="recent-columns"
-       [class.single]="!(mineVisible() && participatedVisible())">
-    <app-home-cards scope="mine" title="Seus últimos cards" icon="history"
-                    [class.col-hidden]="!mineVisible()"
-                    (visibilityChange)="mineVisible.set($event)"></app-home-cards>
-    <app-home-cards scope="participated" title="Cards que você participou" icon="groups"
-                    [class.col-hidden]="!participatedVisible()"
-                    (visibilityChange)="participatedVisible.set($event)"></app-home-cards>
-  </div>
-
-  @if (!workbenchVisible() && !mineVisible() && !participatedVisible()) {
-    <div class="home-empty">
-      <mat-icon>inbox</mat-icon>
-      @if (canUseWorkbench) {
-        <span>Nenhum card por aqui ainda. Abra um card na <a routerLink="/auth/workbench">Bancada</a> para começar.</span>
-      } @else {
-        <span>Nenhum card por aqui ainda.</span>
-      }
-    </div>
+  @if (highlights().length) {
+    <section class="hm-sec" id="hm-highlights">
+      <header class="hm-sec__head"><h2><mat-icon>bolt</mat-icon>Em destaque</h2>
+        <button class="ds-btn ds-btn--ghost ds-btn--sm" (click)="markAllRead()"><mat-icon>done_all</mat-icon>Marcar tudo como lido</button></header>
+      <div class="hm-highlights ds-stagger">
+        @for (i of highlights(); track i.id) {
+          <div class="hm-hl ds-card"><app-mako-feed-item [item]="i" [compact]="true" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item></div>
+        }
+      </div>
+    </section>
   }
 
+  <div class="hm-grid">
+    <section class="hm-sec hm-feed">
+      <header class="hm-sec__head"><h2><mat-icon>dynamic_feed</mat-icon>Feed do Mako</h2>
+        <button class="ds-btn ds-btn--sm" (click)="openMako('feed')"><mat-icon>open_in_full</mat-icon>Abrir o Mako</button></header>
+      <div class="hm-feed__list ds-panel">
+        @if (mako.feed(); as f) {
+          @for (i of f.items; track i.id) {
+            <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+          } @empty {
+            <div class="hm-empty"><app-mako-avatar [size]="80" mood="happy" [followPointer]="false"></app-mako-avatar>
+              <b>Tudo em dia por aqui.</b><span>Quando algo precisar de você, o Mako avisa neste feed.</span></div>
+          }
+        } @else {
+          @for (s of [1, 2, 3]; track s) { <div class="hm-skel"><span class="cime-skeleton"></span><span class="cime-skeleton"></span></div> }
+        }
+      </div>
+    </section>
+
+    <aside class="hm-side">
+      <app-home-cards scope="workbench" title="Meus cards na Bancada" icon="handyman" [take]="8"
+                      [class.col-hidden]="!workbenchVisible()" (visibilityChange)="workbenchVisible.set($event)"></app-home-cards>
+      <app-home-cards scope="mine" title="Seus últimos cards" icon="history" [take]="5"
+                      [class.col-hidden]="!mineVisible()" (visibilityChange)="mineVisible.set($event)"></app-home-cards>
+    </aside>
+  </div>
 </div>

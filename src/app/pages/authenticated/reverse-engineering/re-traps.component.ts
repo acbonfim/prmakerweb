@@ -47,20 +47,20 @@ import { ReverseEngineeringService, ReverseTrap } from '../../../services/revers
     </p-popover>
   `,
   styles: [`
-    .traps-btn mat-icon, .traps h3 mat-icon { color: #f85149; }
+    .traps-btn mat-icon, .traps h3 mat-icon { color: var(--lt-f85149, #f85149); }
     .traps-btn--review { border-color: rgba(210,153,34,.6); }
     .traps { font-size: 13px; }
     .traps h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 14.5px; }
     .traps h3 mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .muted { font-size: 12px; opacity: .65; }
-    .trap { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
-    .trap--review { border-left: 3px solid #d29922; padding-left: 8px; }
+    .trap { padding: 8px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
+    .trap--review { border-left: 3px solid var(--lt-d29922, #d29922); padding-left: 8px; }
     .trap__head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .spacer { flex: 1; }
-    .chip { font-size: 11px; padding: 1px 7px; border-radius: 8px; background: rgba(255,255,255,.07); }
-    .chip--warn { color: #d29922; background: rgba(210,153,34,.14); }
+    .chip { font-size: 11px; padding: 1px 7px; border-radius: 8px; background: rgb(var(--ink-rgb) / .07); }
+    .chip--warn { color: var(--lt-d29922, #d29922); background: rgba(210,153,34,.14); }
     .chip--link { border: none; cursor: pointer; color: var(--mat-sys-primary); font-family: 'JetBrains Mono', monospace; }
-    .act { border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; border-radius: 12px; padding: 1px 10px; cursor: pointer; font-size: 12px;
+    .act { border: 1px solid rgb(var(--ink-rgb) / .2); background: transparent; color: inherit; border-radius: 12px; padding: 1px 10px; cursor: pointer; font-size: 12px;
       display: inline-flex; align-items: center; }
     .act--warn { border: none; opacity: .6; }
     .act mat-icon { font-size: 16px; width: 16px; height: 16px; }

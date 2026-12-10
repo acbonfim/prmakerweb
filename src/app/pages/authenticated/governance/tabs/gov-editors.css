@@ -48,7 +48,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .sticky-actions {
   position: sticky;
   bottom: -14px;
-  background: var(--surface-1, #2a2a2a);
+  background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
   padding: 10px 0 2px;
   border-top: 1px solid var(--cc-surface-border);
 }
@@ -58,7 +58,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
   background: var(--surface-1); color: var(--cc-text-1); border: 1px solid var(--cc-surface-border-strong); border-radius: 7px;
   padding: 5px 8px; font: inherit; font-size: 12.5px; min-width: 0; color-scheme: dark;
 }
-.kvrow input.invalid { border-color: #f85149; }
+.kvrow input.invalid { border-color: var(--lt-f85149, #f85149); }
 .icon-btn { border: none; background: transparent; color: var(--cc-text-2); cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .icon-btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
 .icon-btn:hover { color: var(--cc-text-1); }

@@ -92,7 +92,7 @@ export type GovEventDialogResult = { go: 'card'; card: number } | { go: 'user'; 
     .pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-1); border-radius: 8px; padding: 8px 10px; font-size: 12px; margin: 0; }
     .open-std { min-width: 0; height: 24px; line-height: 24px; padding: 0 6px; font-size: 12px; }
     .rules { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
-    .note { font-size: 12.5px; padding: 8px 10px; border-radius: 8px; border: 1px dashed color-mix(in srgb, #d29922 70%, transparent); }
+    .note { font-size: 12.5px; padding: 8px 10px; border-radius: 8px; border: 1px dashed color-mix(in srgb, var(--lt-d29922, #d29922) 70%, transparent); }
     mat-dialog-actions { flex-wrap: wrap; }
   `],
 })

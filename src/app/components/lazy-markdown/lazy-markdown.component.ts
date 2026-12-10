@@ -42,7 +42,7 @@ const KEEP_TEXTS = 24;
   `,
   styles: [`:host { display: block; } .lm-chunk { overflow-anchor: auto; }
     .lm-loading { color: var(--mat-sys-on-surface-variant, #888); font-size: 13px; padding: 12px 0; }
-    .lm-retry { background: none; border: 0; color: var(--mat-sys-primary, #3b82f6); cursor: pointer; padding: 12px 0; font: inherit; }`]
+    .lm-retry { background: none; border: 0; color: var(--mat-sys-primary, var(--lt-3b82f6, #3b82f6)); cursor: pointer; padding: 12px 0; font: inherit; }`]
 })
 export class LazyMarkdownComponent implements OnDestroy {
   private host = inject(ElementRef<HTMLElement>);

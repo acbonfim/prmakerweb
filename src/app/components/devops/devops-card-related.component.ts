@@ -98,8 +98,8 @@ export function artifactLabel(url: string, name: string | null): string {
     .dvr__group h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--cc-text-2); }
     .dvr__n { font-weight: 400; color: var(--cc-text-3); margin-left: 4px; }
     .dvr ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-    .dvr__card { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08));
-      background: color-mix(in srgb, var(--surface-2, #2e343f) 70%, transparent); color: inherit; font: inherit; font-size: 13px; border-radius: 8px; padding: 6px 10px; cursor: pointer; min-width: 0; }
+    .dvr__card { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+      background: color-mix(in srgb, var(--surface-2, var(--lt-2e343f, #2e343f)) 70%, transparent); color: inherit; font: inherit; font-size: 13px; border-radius: 8px; padding: 6px 10px; cursor: pointer; min-width: 0; }
     .dvr__card:hover { border-color: color-mix(in srgb, var(--mat-sys-primary) 60%, transparent); }
     .dvr__card mat-icon, .dvr__link mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2); flex: none; }
     .dvr__id { font-weight: 600; flex: none; }

@@ -11,15 +11,15 @@
 
 .sx__msg { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 1.45; }
 .sx__msg mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; }
-.sx__msg--error { color: var(--mat-sys-error, #f2b8b5); }
-.sx__msg--warn { color: #d29922; }
+.sx__msg--error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
+.sx__msg--warn { color: var(--lt-d29922, #d29922); }
 .sx__msg--info { color: color-mix(in srgb, var(--mat-sys-on-surface) 62%, transparent); }
 
 /* Segredo */
 .sx__secret { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 10px; border-radius: 8px;
-  background: rgba(210, 153, 34, .10); color: #d29922; }
+  background: rgba(210, 153, 34, .10); color: var(--lt-d29922, #d29922); }
 .sx__secret mat-icon { font-size: 17px; width: 17px; height: 17px; }
-.sx__secret--empty { background: rgba(255, 255, 255, .06); color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); }
+.sx__secret--empty { background: rgb(var(--ink-rgb) / .06); color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); }
 
 /* Chips (lista/etapas) */
 .sx__chips { width: 100%; }

@@ -41,16 +41,16 @@ import { ReverseEngineeringService, ReverseIndexHit, ReverseModuleSummary } from
   `,
   styles: [`
     .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.15); font: inherit; }
-    .bar select { padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.15); font: inherit; font-size: 12.5px; }
+    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
+    .bar select { padding: 6px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
     .muted { font-size: 12px; opacity: .65; }
     .state { display: flex; justify-content: center; padding: 12px; }
     .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
-    .term { padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 4px; }
+    .term { padding: 10px 12px; border-radius: 8px; background: rgb(var(--ink-rgb) / .03); display: flex; flex-direction: column; gap: 4px; }
     .term__head { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
     .mod { border: none; background: transparent; color: var(--mat-sys-primary); cursor: pointer; font: inherit; font-size: 11.5px; white-space: nowrap; }
     .syn { display: flex; flex-wrap: wrap; gap: 4px; }
-    .chip { font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: rgba(255,255,255,.08); }
+    .chip { font-size: 11.5px; padding: 1px 7px; border-radius: 8px; background: rgb(var(--ink-rgb) / .08); }
   `]
 })
 export class ReGlossaryComponent implements OnInit {

@@ -62,22 +62,22 @@ import {
   styles: [`
     :host { display: block; }
     .tu { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px;
-      background: var(--surface-1, #262b33); border: 1px solid rgba(255, 255, 255, .06); }
+      background: var(--surface-1, var(--lt-262b33, #262b33)); border: 1px solid rgb(var(--ink-rgb) / .06); }
     .tu__head { display: flex; align-items: center; gap: 8px; min-height: 32px; }
     .tu__icon { color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent); }
     .tu__title { flex: 1; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent); }
     .tu__refresh { margin: -6px -6px -6px 0; }
-    .tu__bar { height: 8px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, .08); }
-    .tu__fill { display: block; height: 100%; border-radius: 4px; background: #3fb950; transition: width .3s ease; }
-    .tu__fill--warn { background: #d29922; }
-    .tu__fill--full { background: #f85149; }
+    .tu__bar { height: 8px; border-radius: 4px; overflow: hidden; background: rgb(var(--ink-rgb) / .08); }
+    .tu__fill { display: block; height: 100%; border-radius: 4px; background: var(--lt-3fb950, #3fb950); transition: width .3s ease; }
+    .tu__fill--warn { background: var(--lt-d29922, #d29922); }
+    .tu__fill--full { background: var(--lt-f85149, #f85149); }
     .tu__nums { display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 13.5px; }
     .tu__dot { opacity: .5; }
     .tu__note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.5;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent); }
     .tu__note mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; }
-    .tu__note--warn { padding: 8px 10px; border-radius: 8px; color: #d29922; background: rgba(210, 153, 34, .10); }
+    .tu__note--warn { padding: 8px 10px; border-radius: 8px; color: var(--lt-d29922, #d29922); background: rgba(210, 153, 34, .10); }
     .tu__loading { font-size: 13px; opacity: .7; }
   `],
 })

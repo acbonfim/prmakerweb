@@ -120,7 +120,7 @@ const FILE_STATUS: Record<string, { icon: string; label: string; tone: 'add' | '
     </div>
   `,
   styles: [`
-    :host { display: block; min-width: 0; --dd-add: #2ea043; --dd-del: #e5534b; }
+    :host { display: block; min-width: 0; --dd-add: var(--lt-2ea043, #2ea043); --dd-del: var(--lt-e5534b, #e5534b); }
     .dd { display: flex; flex-direction: column; gap: 8px; min-width: 0; font-size: 12.5px; }
     .dd__state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; padding: 8px 10px; border-radius: 8px; color: var(--cc-text-2);
       border: 1px dashed var(--cc-surface-border-strong, rgba(127,127,127,.3)); }
@@ -147,8 +147,8 @@ const FILE_STATUS: Record<string, { icon: string; label: string; tone: 'add' | '
     .dd__gh:hover { text-decoration: underline; }
     .dd__gh mat-icon { font-size: 15px; width: 15px; height: 15px; }
     .dd__warn { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 10px; border-radius: 8px; font-size: 12px;
-      background: color-mix(in srgb, #d29922 12%, transparent); border: 1px solid color-mix(in srgb, #d29922 35%, transparent); }
-    .dd__warn mat-icon { font-size: 16px; width: 16px; height: 16px; flex: none; color: color-mix(in srgb, #d29922 85%, var(--mat-sys-on-surface)); }
+      background: color-mix(in srgb, var(--lt-d29922, #d29922) 12%, transparent); border: 1px solid color-mix(in srgb, var(--lt-d29922, #d29922) 35%, transparent); }
+    .dd__warn mat-icon { font-size: 16px; width: 16px; height: 16px; flex: none; color: color-mix(in srgb, var(--lt-d29922, #d29922) 85%, var(--mat-sys-on-surface)); }
     .dd__bulk { display: flex; gap: 12px; }
     .dd__linkbtn { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; color: var(--mat-sys-primary); cursor: pointer; }
     .dd__linkbtn:hover { text-decoration: underline; }

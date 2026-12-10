@@ -46,13 +46,13 @@ let seq = 0;
       padding: 5px 8px; font: inherit; font-size: 12.5px; min-width: 0; color-scheme: dark;
     }
     .li__row input.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .li__row input.invalid { border-color: #f85149; }
+    .li__row input.invalid { border-color: var(--lt-f85149, #f85149); }
     .li__row--add input { border-style: dashed; }
     .li__x, .li__add { border: none; background: transparent; color: var(--cc-text-2); cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
     .li__x mat-icon, .li__add mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .li__x:hover { color: #f85149; }
+    .li__x:hover { color: var(--lt-f85149, #f85149); }
     .li__add:hover { color: var(--cc-text-1); }
-    .li__err { grid-column: 1 / -1; color: #f85149; font-size: 11.5px; }
+    .li__err { grid-column: 1 / -1; color: var(--lt-f85149, #f85149); font-size: 11.5px; }
     .li__names { color: var(--cc-text-3); font-size: 11.5px; }
   `],
 })

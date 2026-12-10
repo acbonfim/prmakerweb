@@ -331,28 +331,28 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
 
   `,
   styles: [`
-    .sg { display: flex; flex-direction: column; max-height: 90vh; color: var(--mat-sys-on-surface); background: var(--surface-1, #2a2a2a); }
-    .sg__head { display: flex; align-items: center; gap: 10px; padding: 14px 10px 14px 20px; background: var(--surface-2, #323232); }
+    .sg { display: flex; flex-direction: column; max-height: 90vh; color: var(--mat-sys-on-surface); background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a)); }
+    .sg__head { display: flex; align-items: center; gap: 10px; padding: 14px 10px 14px 20px; background: var(--surface-2, var(--lt-323232, #323232)); }
     .sg__lead { color: var(--mat-sys-primary); }
     .sg__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .sg__title { font-weight: 600; font-size: 16px; }
     .sg__sub { font-size: 12px; opacity: .65; }
-    .sg__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 20px; border-bottom: 1px solid rgba(255,255,255,.06); }
-    .sg__bar { flex: 1 1 160px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .sg__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 20px; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
+    .sg__bar { flex: 1 1 160px; height: 6px; border-radius: 3px; background: rgb(var(--ink-rgb) / .08); overflow: hidden; }
     .sg__bar span { display: block; height: 100%; background: var(--mat-sys-primary); transition: width .3s; }
     .sg__progress-text { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; }
-    .sg__progress-text .ok { color: #3fb950; font-size: 18px; width: 18px; height: 18px; }
+    .sg__progress-text .ok { color: var(--lt-3fb950, #3fb950); font-size: 18px; width: 18px; height: 18px; }
     .sg__refresh mat-spinner { display: inline-block; margin-right: 6px; }
     .sg__body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
     .sg__need { font-size: 12.5px; padding: 9px 12px; border-radius: 10px; background: rgba(142,108,240,.1); border: 1px solid rgba(196,167,255,.22); line-height: 1.5; }
-    .sg__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, #323232); }
+    .sg__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, var(--lt-323232, #323232)); }
     .sg__hint { font-size: 12px; opacity: .65; }
     .sg__spacer { flex: 1; }
 
-    .st { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.02); }
+    .st { border: 1px solid rgb(var(--ink-rgb) / .08); border-radius: 12px; background: rgb(var(--ink-rgb) / .02); }
     .st--open { border-color: rgba(196,167,255,.3); }
     .st__head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; border-radius: 12px; }
-    .st__head:hover { background: rgba(255,255,255,.03); }
+    .st__head:hover { background: rgb(var(--ink-rgb) / .03); }
     .st__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .st__title { font-weight: 600; font-size: 13.5px; }
     .st__detail { font-size: 12px; opacity: .65; overflow: hidden; text-overflow: ellipsis; }
@@ -365,23 +365,23 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     .num { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700;
       background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
     .num .mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .num--done { background: #2ea043; color: #fff; }
-    .num--opt { background: rgba(255,255,255,.12); color: inherit; }
+    .num--done { background: var(--lt-2ea043, #2ea043); color: #fff; }
+    .num--opt { background: rgb(var(--ink-rgb) / .12); color: inherit; }
 
     .chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; white-space: nowrap; }
     .chip .mat-icon { font-size: 15px; width: 15px; height: 15px; }
-    .chip--ok { color: #3fb950; background: rgba(63,185,80,.12); }
-    .chip--pending { color: #d29922; background: rgba(210,153,34,.14); }
-    .chip--opt { color: #8b949e; background: rgba(139,148,158,.14); }
-    .chip--muted { color: #8b949e; background: rgba(139,148,158,.1); }
+    .chip--ok { color: var(--lt-3fb950, #3fb950); background: rgba(63,185,80,.12); }
+    .chip--pending { color: var(--lt-d29922, #d29922); background: rgba(210,153,34,.14); }
+    .chip--opt { color: var(--lt-8b949e, #8b949e); background: rgba(139,148,158,.14); }
+    .chip--muted { color: var(--lt-8b949e, #8b949e); background: rgba(139,148,158,.1); }
 
-    .it { border-top: 1px solid rgba(255,255,255,.06); padding: 8px 0; }
+    .it { border-top: 1px solid rgb(var(--ink-rgb) / .06); padding: 8px 0; }
     .it__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
     .it__icon { color: var(--mat-sys-primary); flex: none; }
     .it__titles { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
     .it__title { font-weight: 600; font-size: 13px; }
     .it__plugin { font-size: 11.5px; opacity: .55; }
-    .gd { margin: 8px 0 4px 34px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.18); }
+    .gd { margin: 8px 0 4px 34px; padding: 10px 12px; border-radius: 10px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.18 * var(--shade-k, 1))); }
     .gd__why { margin: 0 0 6px; opacity: .85; }
     .gd__skip { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; font-size: 12px; opacity: .75; }
     .gd__skip .mat-icon { font-size: 16px; width: 16px; height: 16px; }
@@ -389,30 +389,30 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     .gd__steps li { margin-bottom: 4px; }
     .gd__note { display: flex; gap: 6px; align-items: flex-start; margin: 4px 0 8px; font-size: 12px; padding: 6px 10px; border-radius: 8px;
       background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.25); }
-    .gd__note .mat-icon { flex: none; color: #d29922; font-size: 16px; width: 16px; height: 16px; margin-top: 1px; }
+    .gd__note .mat-icon { flex: none; color: var(--lt-d29922, #d29922); font-size: 16px; width: 16px; height: 16px; margin-top: 1px; }
     .gd__links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .gd__links .mat-icon { font-size: 16px; width: 16px; height: 16px; }
     :host ::ng-deep .gd a:not(.mat-mdc-button-base), :host ::ng-deep .gd__steps a { color: var(--mat-sys-primary); }
-    code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgba(255,255,255,.07); padding: 0 4px; border-radius: 4px; color: #e6edf3; }
-    :host ::ng-deep .gd code, :host ::ng-deep .gd__steps code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgba(255,255,255,.07); padding: 0 4px; border-radius: 4px; color: #e6edf3; }
+    code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgb(var(--ink-rgb) / .07); padding: 0 4px; border-radius: 4px; color: var(--lt-e6edf3, #e6edf3); }
+    :host ::ng-deep .gd code, :host ::ng-deep .gd__steps code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgb(var(--ink-rgb) / .07); padding: 0 4px; border-radius: 4px; color: var(--lt-e6edf3, #e6edf3); }
 
-    .cmd { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.08); }
-    .cmd code { flex: 1; min-width: 0; background: none; padding: 0; word-break: break-all; white-space: pre-wrap; color: #c9d1d9; font-size: 12px; }
+    .cmd { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); border: 1px solid rgb(var(--ink-rgb) / .08); }
+    .cmd code { flex: 1; min-width: 0; background: none; padding: 0; word-break: break-all; white-space: pre-wrap; color: var(--lt-c9d1d9, #c9d1d9); font-size: 12px; }
     .os { margin: 0 0 8px; font-size: 12.5px; }
     .os .mat-icon { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }
     .gd__hint { margin: 10px 0 0; font-size: 12px; opacity: .75; }
-    .err { display: flex; gap: 6px; align-items: center; color: var(--mat-sys-error, #f2b8b5); }
+    .err { display: flex; gap: 6px; align-items: center; color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
 
     .wk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; }
-    .wk__dot { width: 9px; height: 9px; border-radius: 50%; background: #8b949e; }
-    .wk__dot--on { background: #3fb950; }
+    .wk__dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lt-8b949e, #8b949e); }
+    .wk__dot--on { background: var(--lt-3fb950, #3fb950); }
     .wk__meta { opacity: .65; }
     .dr { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
     .dr li { display: flex; gap: 6px; align-items: flex-start; }
-    .dr .mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; color: #f85149; }
-    .dr--warn .mat-icon { color: #d29922; }
+    .dr .mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; color: var(--lt-f85149, #f85149); }
+    .dr--warn .mat-icon { color: var(--lt-d29922, #d29922); }
     .dr--skip { opacity: .6; }
-    .dr--skip .mat-icon { color: #8b949e; }
+    .dr--skip .mat-icon { color: var(--lt-8b949e, #8b949e); }
 
     @media (max-width: 600px) {
       .st__body { padding-left: 14px; }

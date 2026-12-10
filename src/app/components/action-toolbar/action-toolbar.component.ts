@@ -109,7 +109,7 @@ const MORE_WIDTH = 40;
       padding: 9px 8px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px;
       color: var(--cc-text-1, inherit); cursor: pointer;
     }
-    .tb-item:hover:not(:disabled) { background: var(--cc-surface-2, rgba(255,255,255,.06)); }
+    .tb-item:hover:not(:disabled) { background: var(--cc-surface-2, rgb(var(--ink-rgb) / .06)); }
     .tb-item:disabled { opacity: .45; cursor: default; }
     .tb-item mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2, inherit); }
     .tb-item__caret { margin-left: auto; }

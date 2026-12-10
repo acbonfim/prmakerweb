@@ -84,15 +84,15 @@ import {
   styles: [`
     .idx { display: flex; flex-direction: column; gap: 8px; }
     .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.15); font: inherit; }
-    .mode { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); }
+    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
+    .mode { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--ink-rgb) / .15); }
     .mode button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: none; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; }
     .mode button.on { background: color-mix(in srgb, var(--mat-sys-primary) 20%, transparent); color: var(--mat-sys-primary); }
     .mode mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filters select { padding: 5px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgba(255,255,255,.15); font: inherit; font-size: 12.5px; }
+    .filters select { padding: 5px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
     .kinds { display: flex; flex-wrap: wrap; gap: 3px; }
-    .kind { font-size: 11px; padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: inherit; cursor: pointer; }
+    .kind { font-size: 11px; padding: 2px 6px; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .15); background: transparent; color: inherit; cursor: pointer; }
     .kind.on { background: color-mix(in srgb, var(--mat-sys-primary) 25%, transparent); border-color: var(--mat-sys-primary); }
     .state { display: flex; justify-content: center; padding: 12px; }
     .muted { font-size: 12px; opacity: .65; }
@@ -100,13 +100,13 @@ import {
     .group__title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
     .hit { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: none; border-radius: 6px; background: transparent; color: inherit;
       text-align: left; cursor: pointer; font: inherit; font-size: 13px; }
-    .hit:hover, .hit--on { background: rgba(255,255,255,.05); }
+    .hit:hover, .hit--on { background: rgb(var(--ink-rgb) / .05); }
     .id { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; min-width: 64px; }
     .hit__title { flex: 1; min-width: 0; }
-    .chip { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgba(255,255,255,.07); white-space: nowrap; }
+    .chip { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgb(var(--ink-rgb) / .07); white-space: nowrap; }
     /* 0097: item com código alterado desde a geração */
-    .stale { font-size: 15px; width: 15px; height: 15px; color: #f0883e; flex: none; }
-    .stale-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #f0883e; }
+    .stale { font-size: 15px; width: 15px; height: 15px; color: var(--lt-f0883e, #f0883e); flex: none; }
+    .stale-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--lt-f0883e, #f0883e); }
     .stale-note mat-icon { font-size: 14px; width: 14px; height: 14px; }
     .item { margin: 4px 0 10px 72px; padding: 8px 12px; border-left: 2px solid var(--mat-sys-primary); }
     .item__meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; margin-bottom: 4px; }

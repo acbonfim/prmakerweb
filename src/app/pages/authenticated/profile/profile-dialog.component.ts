@@ -142,7 +142,7 @@ export const PROFILE_PHOTO_KEY = 'prform_profile_photo';
     .rules { list-style: none; padding: 0; margin: 0 0 12px; }
     .rules li { display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: 0.8; margin-bottom: 5px; }
     .rules li mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .rules li.ok { color: #34c76a; }
+    .rules li.ok { color: var(--lt-34c76a, #34c76a); }
   `]
 })
 export class ProfileDialogComponent {

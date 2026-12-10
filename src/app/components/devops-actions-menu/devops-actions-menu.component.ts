@@ -116,7 +116,7 @@ const SNACK = { direction: 'ltr', horizontalPosition: 'right', verticalPosition:
       display: flex; align-items: center; gap: 6px; padding: 2px 8px 8px;
       font-size: 12px; font-weight: 600;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent);
-      border-bottom: 1px solid var(--cc-surface-border, rgba(255, 255, 255, 0.08)); margin-bottom: 4px;
+      border-bottom: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / 0.08)); margin-bottom: 4px;
     }
     .da-head mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--mat-sys-primary); }
     .da-wrap { display: block; }
@@ -126,7 +126,7 @@ const SNACK = { direction: 'ltr', horizontalPosition: 'right', verticalPosition:
       padding: 7px 8px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px;
       color: var(--cc-text-1, inherit); cursor: pointer;
     }
-    .da-item:hover:not(:disabled) { background: var(--cc-surface-2, rgba(255,255,255,.06)); }
+    .da-item:hover:not(:disabled) { background: var(--cc-surface-2, rgb(var(--ink-rgb) / .06)); }
     .da-item:disabled { opacity: .45; cursor: default; }
     .da-item mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2, inherit); }
     .da-item__lock { margin-left: auto; font-size: 16px !important; width: 16px !important; height: 16px !important; }

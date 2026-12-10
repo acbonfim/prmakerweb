@@ -29,11 +29,11 @@ import { TeamsGroupsService } from '../../../services/teams-groups.service';
   styles: [`
     :host { display: block; }
     .tsi { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px; padding: 10px 14px; border-radius: 10px; font-size: 13px;
-      background: color-mix(in srgb, #7f85f5 8%, transparent); border: 1px solid color-mix(in srgb, #7f85f5 28%, transparent); }
-    .tsi__ico { color: #7f85f5; flex: none; }
+      background: color-mix(in srgb, var(--lt-7f85f5, #7f85f5) 8%, transparent); border: 1px solid color-mix(in srgb, var(--lt-7f85f5, #7f85f5) 28%, transparent); }
+    .tsi__ico { color: var(--lt-7f85f5, #7f85f5); flex: none; }
     .tsi__main { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px; line-height: 1.45; }
     .tsi__main > span { color: var(--cc-text-2); }
-    .tsi__warn { display: flex; align-items: center; gap: 6px; color: #d29922 !important; font-size: 12.5px; }
+    .tsi__warn { display: flex; align-items: center; gap: 6px; color: var(--lt-d29922, #d29922) !important; font-size: 12.5px; }
     .tsi__warn mat-icon { font-size: 16px; width: 16px; height: 16px; }
     a mat-icon { margin-right: 4px; }
   `]

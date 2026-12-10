@@ -120,7 +120,7 @@ interface DialogData {
     }
 
     .balance-info {
-      background: #e3f2fd;
+      background: var(--lt-e3f2fd, #e3f2fd);
       padding: 12px;
       border-radius: 4px;
       margin-bottom: 8px;
@@ -128,19 +128,19 @@ interface DialogData {
 
     .balance-info p {
       margin: 0;
-      color: #1976d2;
+      color: var(--lt-1976d2, #1976d2);
     }
 
     .validation-messages {
-      background: #ffebee;
+      background: var(--lt-ffebee, #ffebee);
       padding: 12px;
       border-radius: 4px;
-      border-left: 4px solid #f44336;
+      border-left: 4px solid var(--lt-f44336, #f44336);
     }
 
     .error-message {
       margin: 0;
-      color: #c62828;
+      color: var(--lt-c62828, #c62828);
       font-size: 14px;
     }
 

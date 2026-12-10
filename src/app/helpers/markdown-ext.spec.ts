@@ -355,6 +355,14 @@ describe('markdown-ext (0090: #nn = item de trabalho)', () => {
     return [...d.querySelectorAll('a.wi-ref')].map(a => [a.getAttribute('href'), a.textContent]);
   };
 
+  it('0127: #80285 solto é card do DevOps (abre o card), #1495 continua item', () => {
+    const html = chat('Em foco: #80285 (Gerdau) e o item #1495; card #80284 também.');
+    expect(links(html)).toEqual([['#wi/1495', '#1495']]);
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    expect([...d.querySelectorAll('a.card-ref')].map(a => a.getAttribute('href'))).toEqual(['#card/80285', '#card/80284']);
+  });
+
   it('#123 solto vira link do item (começo, meio, pontuação, parênteses)', () => {
     expect(links(chat('#12 e o #345, (#6). Fim: #7!'))).toEqual([
       ['#wi/12', '#12'], ['#wi/345', '#345'], ['#wi/6', '#6'], ['#wi/7', '#7'],

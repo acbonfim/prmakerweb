@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, OnDestroy, OnInit,
   afterNextRender, effect, inject, signal, untracked, viewChild,
 } from '@angular/core';
+import { CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList } from '@angular/cdk/drag-drop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -38,7 +39,7 @@ const ARROW_W = 28;
 @Component({
   selector: 'app-tab-bar',
   standalone: true,
-  imports: [NgTemplateOutlet, MatIconModule, MatTooltipModule],
+  imports: [NgTemplateOutlet, MatIconModule, MatTooltipModule, CdkDropList, CdkDrag, CdkDragPlaceholder],
   templateUrl: './tab-bar.component.html',
   styleUrls: ['./tab-bar.component.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -185,6 +186,11 @@ export class TabBarComponent implements OnInit, OnDestroy {
     if (tab.dirty) lines.push('Edição não salva');
     if (tab.frozen) lines.push('❄ Congelada (inativa); abre de novo ao clicar');
     return lines.join('\n');
+  }
+
+  /** 0127: soltou a aba arrastada. */
+  drop(event: CdkDragDrop<unknown>): void {
+    this.tabs.move(event.previousIndex, event.currentIndex);
   }
 
   select(tab: Tab): void {

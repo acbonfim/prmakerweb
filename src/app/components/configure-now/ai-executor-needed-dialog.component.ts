@@ -40,11 +40,11 @@ export interface AiExecutorNeededData {
   styles: [`
     .an { padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 8px; }
     .an__head { display: flex; align-items: center; gap: 10px; }
-    .an__icon { color: #d29922; }
+    .an__icon { color: var(--lt-d29922, #d29922); }
     .an__title { font-weight: 600; font-size: 15px; }
     .an__msg { margin: 0; font-size: 13px; line-height: 1.5; }
     .an__hint { margin: 0; font-size: 12.5px; opacity: .75; line-height: 1.5; }
-    .an__ok { display: flex; align-items: center; gap: 6px; margin: 0; color: #3fb950; font-size: 12.5px; }
+    .an__ok { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--lt-3fb950, #3fb950); font-size: 12.5px; }
     .an__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
     .an__spacer { flex: 1; }
   `]

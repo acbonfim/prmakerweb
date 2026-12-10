@@ -123,10 +123,10 @@ interface DialogData {
     }
 
     .info-box {
-      background: #e8f5e9;
+      background: var(--lt-e8f5e9, #e8f5e9);
       padding: 16px;
       border-radius: 4px;
-      border-left: 4px solid #4caf50;
+      border-left: 4px solid var(--lt-4caf50, #4caf50);
     }
 
     .info-box p {
@@ -134,7 +134,7 @@ interface DialogData {
     }
 
     .info-box strong {
-      color: #2e7d32;
+      color: var(--lt-2e7d32, #2e7d32);
     }
 
     .hint-text {
@@ -144,15 +144,15 @@ interface DialogData {
     }
 
     .validation-messages {
-      background: #ffebee;
+      background: var(--lt-ffebee, #ffebee);
       padding: 12px;
       border-radius: 4px;
-      border-left: 4px solid #f44336;
+      border-left: 4px solid var(--lt-f44336, #f44336);
     }
 
     .error-message {
       margin: 0;
-      color: #c62828;
+      color: var(--lt-c62828, #c62828);
       font-size: 14px;
     }
 

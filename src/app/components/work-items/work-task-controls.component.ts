@@ -107,9 +107,9 @@ const MOVES: MoveOption[] = [
   styles: [`
     app-work-task-controls { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
     .wtc__badge { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; line-height: 18px;
-      white-space: nowrap; border: 1px dashed var(--cc-surface-border-strong, rgba(255,255,255,.22)); color: var(--cc-text-2); }
+      white-space: nowrap; border: 1px dashed var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .22)); color: var(--cc-text-2); }
     .wtc__badge mat-icon { font-size: 13px; width: 13px; height: 13px; }
-    .wtc__badge--held { border-style: solid; border-color: color-mix(in srgb, #d29922 60%, transparent); color: #d29922; }
+    .wtc__badge--held { border-style: solid; border-color: color-mix(in srgb, var(--lt-d29922, #d29922) 60%, transparent); color: var(--lt-d29922, #d29922); }
     .wtc__badge--sched { border-style: solid; border-color: color-mix(in srgb, ${SCHEDULE_COLOR} 60%, transparent); color: ${SCHEDULE_COLOR}; }
     .wtc__sched { color: ${SCHEDULE_COLOR}; }
     .wtc__btn.mat-mdc-icon-button { width: 28px; height: 28px; padding: 2px; }
@@ -117,8 +117,8 @@ const MOVES: MoveOption[] = [
     .wtc__menu .mat-mdc-menu-item { min-height: 44px; }
     .wtc__menu .mat-mdc-menu-item-text { white-space: normal; }
     .wtc__opt { display: flex; flex-direction: column; line-height: 1.25; max-width: 300px; }
-    .wtc__opt small { font-size: 11px; color: var(--cc-text-3, rgba(255,255,255,.55)); }
-    .wtc__danger { color: #f47067; }
+    .wtc__opt small { font-size: 11px; color: var(--cc-text-3, rgb(var(--ink-rgb) / .55)); }
+    .wtc__danger { color: var(--lt-f47067, #f47067); }
     @media (max-width: 640px) { .wtc__badge { display: none; } }
   `]
 })

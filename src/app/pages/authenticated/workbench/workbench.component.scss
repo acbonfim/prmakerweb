@@ -10,9 +10,9 @@
   min-height: 0;
   gap: 10px;
   color: var(--mat-sys-on-surface);
-  --wb-border: var(--cc-surface-border, rgba(255, 255, 255, .08));
-  --wb-muted: var(--cc-text-2, rgba(255, 255, 255, .66));
-  --wb-faint: var(--cc-text-3, rgba(255, 255, 255, .45));
+  --wb-border: var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+  --wb-muted: var(--cc-text-2, rgb(var(--ink-rgb) / .66));
+  --wb-faint: var(--cc-text-3, rgb(var(--ink-rgb) / .45));
 }
 
 .wb-hidden { display: none !important; }
@@ -26,7 +26,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px;
-  background: var(--surface-3, #212730);
+  background: var(--surface-3, var(--lt-212730, #212730));
   border: 1px solid var(--wb-border);
   border-radius: 10px;
 }
@@ -87,8 +87,8 @@
 
 // Robô do Claude + conexão (o mesmo indicador do cabeçalho do plano)
 .wb-status { display: inline-flex; align-items: center; gap: 2px; flex: none; }
-.wb-net-off.mat-mdc-icon-button { color: #ff8b84; }
-.wb-signal.mat-mdc-icon-button { color: #e3b341; }
+.wb-net-off.mat-mdc-icon-button { color: var(--lt-ff8b84, #ff8b84); }
+.wb-signal.mat-mdc-icon-button { color: var(--lt-e3b341, #e3b341); }
 .wb-signal-text { padding: 8px 16px 6px; font-size: 12.5px; line-height: 1.45; max-width: 280px; }
 .wb-robot.mat-mdc-icon-button { position: relative; }
 .wb-robot mat-icon { position: relative; }
@@ -108,7 +108,7 @@
   animation: wb-ping 1.4s cubic-bezier(0, 0, .2, 1) infinite;
 }
 .wb-robot--running mat-icon { animation: wb-run-bob 1.4s ease-in-out infinite; }
-.wb-robot--queued.mat-mdc-icon-button { color: #d29922; }
+.wb-robot--queued.mat-mdc-icon-button { color: var(--lt-d29922, #d29922); }
 .wb-robot--queued mat-icon { animation: wb-run-tilt 2.2s ease-in-out infinite; }
 @keyframes wb-run-glow {
   0%, 100% { opacity: .45; box-shadow: 0 0 0 0 transparent; }
@@ -179,9 +179,9 @@
   color: var(--hc);
   background: color-mix(in srgb, var(--hc) 14%, transparent);
 }
-.wb-hours-chip--ok { --hc: #3fb950; }
-.wb-hours-chip--warn { --hc: #d29922; }
-.wb-hours-chip--bad { --hc: #f85149; }
+.wb-hours-chip--ok { --hc: var(--lt-3fb950, #3fb950); }
+.wb-hours-chip--warn { --hc: var(--lt-d29922, #d29922); }
+.wb-hours-chip--bad { --hc: var(--lt-f85149, #f85149); }
 // Botão "Card" com a aba Card aberta
 .wb-act--on.mat-mdc-outlined-button {
   color: var(--mat-sys-primary);
@@ -247,7 +247,7 @@
   padding: 3px 4px 3px 8px;
   border-radius: 10px;
   border: 1px solid var(--wb-border);
-  background: var(--surface-1, #262b33);
+  background: var(--surface-1, var(--lt-262b33, #262b33));
 
   // As horas se compactam por medição (app-card-hours adaptive: rótulo, média, rótulos curtos, barra, pastilha); os
   // botões da situação e das sugestões ficam sempre inteiros, colados à direita (o brilho deles vaza).
@@ -280,7 +280,7 @@
   padding: 3px;
   gap: 2px;
   border-radius: 10px;
-  background: var(--surface-input, #1a1f28);
+  background: var(--surface-input, var(--lt-1a1f28, #1a1f28));
   border: 1px solid var(--wb-border);
 }
 .wb-seg__btn {
@@ -307,8 +307,8 @@
 }
 .wb-seg__btn--on {
   color: var(--mat-sys-on-surface);
-  background: var(--surface-2, #2e343f);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  background: var(--surface-2, var(--lt-2e343f, #2e343f));
+  box-shadow: 0 1px 2px rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1)));
 
   .mat-icon { color: var(--mat-sys-primary); }
 }
@@ -328,18 +328,18 @@
   background: color-mix(in srgb, var(--mat-sys-on-surface) 14%, transparent);
   color: var(--mat-sys-on-surface);
 }
-.wb-count--you { background: #d29922; color: #1f1f1f; }
+.wb-count--you { background: var(--lt-d29922, #d29922); color: var(--lt-1f1f1f, #1f1f1f); }
 // 0100: ponto na aba AWS — deploy falhou (vermelho) ou em andamento (azul, pulsando)
 .wb-dot {
   flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--dot, #58a6ff);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot, #58a6ff) 25%, transparent);
+  background: var(--dot, var(--lt-58a6ff, #58a6ff));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot, var(--lt-58a6ff, #58a6ff)) 25%, transparent);
 }
-.wb-dot--failed { --dot: #f85149; }
-.wb-dot--deploying { --dot: #58a6ff; animation: wb-dot-pulse 1.6s ease-in-out infinite; }
+.wb-dot--failed { --dot: var(--lt-f85149, #f85149); }
+.wb-dot--deploying { --dot: var(--lt-58a6ff, #58a6ff); animation: wb-dot-pulse 1.6s ease-in-out infinite; }
 @keyframes wb-dot-pulse { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .wb-dot--deploying { animation: none; } }
 
@@ -370,7 +370,7 @@
   border-radius: 12px;
   background:
     linear-gradient(120deg, color-mix(in srgb, var(--mat-sys-primary) 16%, transparent), transparent 70%),
-    var(--surface-1, #262b33);
+    var(--surface-1, var(--lt-262b33, #262b33));
   border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 40%, transparent);
   animation: wb-first-in .25s ease-out;
 
@@ -415,9 +415,9 @@
 // 0100: a seção Execução (aviso + seletor + plano) — no lugar, ocupa a aba; em tela cheia (FullscreenPanel), vira o modal.
 // Fora do :host quando aberta (vai para o <body>): as variáveis da Bancada são repetidas aqui.
 .wb-execwrap {
-  --wb-border: var(--cc-surface-border, rgba(255, 255, 255, .08));
-  --wb-muted: var(--cc-text-2, rgba(255, 255, 255, .66));
-  --wb-faint: var(--cc-text-3, rgba(255, 255, 255, .45));
+  --wb-border: var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+  --wb-muted: var(--cc-text-2, rgb(var(--ink-rgb) / .66));
+  --wb-faint: var(--cc-text-3, rgb(var(--ink-rgb) / .45));
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -431,9 +431,9 @@
   box-sizing: border-box;
   padding: 12px 14px 14px;
   border-radius: 14px;
-  background: var(--surface-3, #212730);
-  border: 1px solid rgba(255, 255, 255, .1);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, .55);
+  background: var(--surface-3, var(--lt-212730, #212730));
+  border: 1px solid rgb(var(--ink-rgb) / .1);
+  box-shadow: 0 24px 64px rgb(var(--shade-rgb, 0 0 0) / calc(.55 * var(--shade-k, 1)));
   overflow: hidden;
 
   .wb-exec__about { margin-bottom: 0; }
@@ -516,9 +516,9 @@
 .wb-exec__none { font-size: 12.5px; color: var(--wb-faint); }
 .wb-exec__opt--on { background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
 .wb-exec__opt-st { color: var(--wb-faint); }
-.wb-exec__opt-you { color: #e3b341; font-weight: 600; }
+.wb-exec__opt-you { color: var(--lt-e3b341, #e3b341); font-weight: 600; }
 .wb-exec__group { padding: 8px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--wb-faint);
-  border-top: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+  border-top: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
 @keyframes wb-exec-spin { to { transform: rotate(360deg); } }
 
 // Item fechado: mudar = criar outro item (na tela ou pelo especialista)
@@ -532,7 +532,7 @@
   border-radius: 10px;
   font-size: 13px;
   color: var(--wb-muted);
-  background: color-mix(in srgb, var(--mat-sys-primary) 7%, var(--surface-1, #262b33));
+  background: color-mix(in srgb, var(--mat-sys-primary) 7%, var(--surface-1, var(--lt-262b33, #262b33)));
   border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 28%, transparent);
 }
 .wb-closed__icon { flex: none; font-size: 18px; width: 18px; height: 18px; color: var(--mat-sys-primary); }
@@ -557,7 +557,7 @@
 
   .mat-icon { font-size: 19px; width: 19px; height: 19px; }
 }
-.wb-cancel.mat-mdc-icon-button:not(:disabled) { color: #ff8b84; }
+.wb-cancel.mat-mdc-icon-button:not(:disabled) { color: var(--lt-ff8b84, #ff8b84); }
 
 // Lateral
 .wb-side {
@@ -616,14 +616,14 @@
   align-items: center;
   gap: 6px;
   padding: 10px 0;
-  border: 1px solid rgba(255, 255, 255, .07);
+  border: 1px solid rgb(var(--ink-rgb) / .07);
   border-radius: 10px;
-  background: linear-gradient(180deg, rgba(142, 108, 240, .22), rgba(142, 108, 240, .04) 120px), var(--surface-1, #2a2a2a);
+  background: linear-gradient(180deg, rgba(142, 108, 240, .22), rgba(142, 108, 240, .04) 120px), var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
   color: var(--mat-sys-on-surface);
   cursor: pointer;
   animation: wb-rail-in .25s ease .12s both;
 
-  &:hover { background: linear-gradient(180deg, rgba(142, 108, 240, .32), rgba(142, 108, 240, .08) 160px), var(--surface-1, #2a2a2a); }
+  &:hover { background: linear-gradient(180deg, rgba(142, 108, 240, .32), rgba(142, 108, 240, .08) 160px), var(--surface-1, var(--lt-2a2a2a, #2a2a2a)); }
   &:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: -2px; }
   .mat-icon { font-size: 22px; width: 22px; height: 22px; }
 }
@@ -667,7 +667,7 @@
     box-sizing: border-box;
     margin: 0 calc(-1 * var(--cime-content-pad, 8px));
     padding: 4px var(--cime-content-pad, 8px);
-    background: #14181d;
+    background: var(--lt-14181d, #14181d);
     border-bottom: 1px solid var(--wb-border);
   }
   .wb-mtab {
@@ -715,21 +715,21 @@
   margin: 0 0 8px;
   padding: 6px 10px;
   border-radius: var(--cc-radius-md, 8px);
-  background: color-mix(in srgb, #f0b429 10%, var(--surface-1));
-  border: 1px solid color-mix(in srgb, #f0b429 35%, transparent);
-  color: var(--cc-text-2, #c9d1d9);
+  background: color-mix(in srgb, var(--lt-f0b429, #f0b429) 10%, var(--surface-1));
+  border: 1px solid color-mix(in srgb, var(--lt-f0b429, #f0b429) 35%, transparent);
+  color: var(--cc-text-2, var(--lt-c9d1d9, #c9d1d9));
   font-size: 13px;
-  mat-icon { color: #f0b429; font-size: 18px; width: 18px; height: 18px; flex: none; }
+  mat-icon { color: var(--lt-f0b429, #f0b429); font-size: 18px; width: 18px; height: 18px; flex: none; }
   span { flex: 1 1 auto; min-width: 0; }
 }
 
 // Popover do robô do cabeçalho (o mesmo visual do popover do ícone do plano — run-pop do app-execution-plan)
 .run-pop {
-  --run-c: var(--mat-sys-primary); --run-warn: #d29922;
+  --run-c: var(--mat-sys-primary); --run-warn: var(--lt-d29922, #d29922);
   --run-muted: color-mix(in srgb, var(--mat-sys-on-surface) 45%, transparent);
   width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow-y: auto; border-radius: 12px; padding: 4px 0 8px;
-  background: var(--surface-2, #323232); color: var(--mat-sys-on-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
-  border: 1px solid rgba(255, 255, 255, .08); font-size: 12.5px;
+  background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface); box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1)));
+  border: 1px solid rgb(var(--ink-rgb) / .08); font-size: 12.5px;
 }
 .run-pop__head { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; font-size: 13.5px; }
 .run-pop__head > .mat-icon { color: var(--run-muted); }
@@ -795,3 +795,81 @@
 @media (min-width: 1024px) and (max-height: 880px), (min-width: 1024px) and (max-width: 1280px) {
   .wb-plan ::ng-deep .plan:not(.plan--split) .vbar--steps-only { display: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════════════════════════
+   0127: Bancada no design system — cartão herói (card + etiquetas + ações principais), abas em pílula
+   (as do Mako), painéis com respiro e o especialista com o mesmo peso visual.
+   ═══════════════════════════════════════════════════════════════════════════════════════════════ */
+:host { gap: 14px; padding: 4px 6px 6px; }
+.wb-hero {
+  flex: none; display: flex; flex-direction: column; border-radius: var(--ds-r-xl);
+  background: var(--ds-grad-hero);
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 22%, var(--ds-border));
+  box-shadow: var(--ds-shadow-2), var(--ds-inset);
+  animation: ds-rise .4s var(--ds-ease) both;
+}
+.wb-head { background: none; border: 0; border-radius: 0; padding: 14px 16px 6px; }
+.wb-head__row { gap: 12px; min-height: 52px; }
+.wb-search--hidden { display: none; }
+.wb-card { gap: 12px; }
+.wb-card__tile { --size: 46px; }
+.wb-card__tile .wb-card__type { width: 24px; height: 24px; }
+.wb-card__num { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--ds-text-3); font-variant-numeric: tabular-nums; }
+.wb-card__title { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--ds-text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-head__title { font-size: 22px; font-weight: 800; letter-spacing: -.02em; color: var(--ds-text-1); }
+
+.wb-actions { gap: 8px; flex-wrap: nowrap; }
+.wb-act.mat-mdc-outlined-button {
+  height: 38px; padding: 0 14px; border-radius: var(--ds-r-sm); font-size: 13.5px; font-weight: 600;
+  background: rgb(var(--ink-rgb) / .05); border-color: var(--ds-border-2); color: var(--ds-text-1);
+  .mat-icon { width: 19px; height: 19px; font-size: 19px; color: var(--ds-accent); }
+  &:hover { background: rgb(var(--ink-rgb) / .09); }
+}
+.wb-act__count { background: rgb(var(--ink-rgb) / .12); color: var(--ds-text-1); border-radius: 999px; min-width: 20px; height: 20px; line-height: 20px; }
+.wb-handling { height: 30px; border-radius: 999px; padding: 0 12px; font-size: 12.5px; font-weight: 550;
+  background: color-mix(in srgb, var(--ds-accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--ds-accent) 30%, transparent); color: var(--ds-text-1); }
+.wb-more { margin-left: 2px; }
+.wb-icon-btn { border-radius: 12px; }
+
+/* Etiquetas no rodapé do herói, separadas por uma linha fina */
+.wb-info { display: block; margin: 0 16px; padding: 10px 0 14px; border-top: 1px solid var(--ds-border); }
+
+/* Abas em pílula (iguais às do Mako) */
+.wb-seg {
+  padding: 4px; gap: 2px; border-radius: var(--ds-r-md);
+  background: color-mix(in srgb, #000 22%, transparent); border: 1px solid var(--ds-border);
+}
+:host-context(:root[data-theme="light"]) .wb-seg { background: rgb(var(--ink-rgb) / .06); }
+.wb-seg__btn {
+  height: 38px; border-radius: 11px; font-size: 13.5px; font-weight: 550; color: var(--ds-text-2);
+  transition: background-color var(--ds-dur-2) ease, color var(--ds-dur-2) ease, box-shadow var(--ds-dur-2) ease;
+  .mat-icon { font-size: 19px; width: 19px; height: 19px; }
+  &:hover { background: rgb(var(--ink-rgb) / .05); color: var(--ds-text-1); }
+}
+.wb-seg__btn--on {
+  color: var(--ds-text-1); font-weight: 650; background: var(--ds-grad-accent);
+  box-shadow: 0 2px 10px rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))), inset 0 0 0 1px color-mix(in srgb, var(--ds-accent-2) 40%, transparent);
+  .mat-icon { color: var(--ds-text-1); }
+}
+.wb-count { min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px; font-weight: 700; background: rgb(var(--ink-rgb) / .12); color: var(--ds-text-1); }
+.wb-seg__btn--on .wb-count { background: var(--ds-accent-2); color: var(--lt-1b1f24, #1b1f24); }
+.wb-count--you, .wb-seg__btn--on .wb-count--you { background: var(--ds-amber); color: var(--lt-1b1300, #1b1300); }
+
+.wb-hoursline { border-radius: var(--ds-r-md); padding: 6px 6px 6px 12px; background: color-mix(in srgb, var(--ds-surface-1) 85%, transparent); border-color: var(--ds-border); }
+.wb-body { gap: 16px; }
+.wb-main { gap: 12px; }
+.wb-side { gap: 12px; }
+.wb-chat { border-radius: var(--ds-r-lg); }
+/* 0127: o título ocupa o espaço livre e quebra em até 2 linhas (em vez de cortar cedo) */
+.wb-card { flex: 1 1 auto; }
+.wb-card__title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 20px; }
+.wb-spacer { flex: 0 0 0; }
+.wb-alerts { flex: none; }
+.wb-card__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.wb-card__line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.wb-card__sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+.wb-card__sub:empty { display: none; }
+.wb-card__title { -webkit-line-clamp: 1; }
+/* 0127 (ajuste 1): as etiquetas fazem parte do cartão herói — sem a caixa própria (fundo quadrado) e com o mesmo respiro do cabeçalho */
+.wb-info { background: none; border: 0; border-top: 1px solid var(--ds-border); border-radius: 0; margin: 0 18px; padding: 12px 0 16px; }
+.wb-head { padding: 16px 18px 12px; }

@@ -75,19 +75,19 @@ import { ExecutionPlanService, planApiError } from '../../services/execution-pla
     :host { display: block; flex: none; }
     .wiq { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px;
       background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.4); }
-    .wiq__head { display: flex; align-items: flex-start; gap: 8px; color: #e3b341; font-size: 13px; line-height: 1.4; }
+    .wiq__head { display: flex; align-items: flex-start; gap: 8px; color: var(--lt-e3b341, #e3b341); font-size: 13px; line-height: 1.4; }
     .wiq__head mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; }
-    .wiq__q { padding: 8px 0 4px; border-top: 1px solid rgba(255,255,255,.07); }
+    .wiq__q { padding: 8px 0 4px; border-top: 1px solid rgb(var(--ink-rgb) / .07); }
     .wiq__q:first-of-type { border-top: none; }
     .wiq__text { display: flex; gap: 6px; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
-    .wiq__n { flex: none; font-weight: 700; color: #e3b341; }
+    .wiq__n { flex: none; font-weight: 700; color: var(--lt-e3b341, #e3b341); }
     .wiq__md ::ng-deep p { margin: 0 0 6px; }
     .wiq__md ::ng-deep p:last-child { margin-bottom: 0; }
     .wiq__md ::ng-deep ul, .wiq__md ::ng-deep ol { margin: 0 0 6px; padding-left: 18px; }
     .wiq__q--done .wiq__text { color: color-mix(in srgb, var(--mat-sys-on-surface) 70%, transparent); }
     .wiq__options { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
     .wiq__option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 7px 11px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,.16); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+      border: 1px solid rgb(var(--ink-rgb) / .16); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
       transition: border-color .15s, background .15s; }
     .wiq__option:hover { border-color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent); }
     .wiq__option:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 1px; }
@@ -99,11 +99,11 @@ import { ExecutionPlanService, planApiError } from '../../services/execution-pla
     .wiq__option-desc { font-size: 12.5px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 78%, transparent); }
     .wiq__free { display: flex; gap: 6px; margin-top: 8px; align-items: center; }
-    .wiq__input { flex: 1 1 160px; min-width: 0; box-sizing: border-box; border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18));
-      border-radius: 8px; background: var(--surface-input, #1a1f28); color: inherit; font: inherit; font-size: 12.5px; padding: 7px 10px; }
+    .wiq__input { flex: 1 1 160px; min-width: 0; box-sizing: border-box; border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18));
+      border-radius: 8px; background: var(--surface-input, var(--lt-1a1f28, #1a1f28)); color: inherit; font: inherit; font-size: 12.5px; padding: 7px 10px; }
     .wiq__input:focus { outline: none; border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     .wiq__answer { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 12.5px; }
-    .wiq__answer mat-icon { font-size: 16px; width: 16px; height: 16px; flex: none; color: #3fb950; }
+    .wiq__answer mat-icon { font-size: 16px; width: 16px; height: 16px; flex: none; color: var(--lt-3fb950, #3fb950); }
     .wiq__answer--sending { padding: 6px 8px; border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent); }
     .wiq__answer--sending mat-icon { color: var(--mat-sys-primary); }
     .wiq__who { color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }

@@ -48,26 +48,26 @@ const ON_YOU: ReadonlySet<string> = new Set(['user', 'answer', 'ticket-open', 'q
     :host { display: inline-flex; flex: none; }
     .sl { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
       border: 1px solid transparent; border-radius: 50%; background: none; cursor: pointer;
-      color: color-mix(in srgb, #f0883e 62%, var(--mat-sys-on-surface)); opacity: .75; transition: background-color .15s ease, opacity .15s ease; }
-    .sl:hover, .sl--open { opacity: 1; background: color-mix(in srgb, #f0883e 16%, transparent); }
-    .sl:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+      color: color-mix(in srgb, var(--lt-f0883e, #f0883e) 62%, var(--mat-sys-on-surface)); opacity: .75; transition: background-color .15s ease, opacity .15s ease; }
+    .sl:hover, .sl--open { opacity: 1; background: color-mix(in srgb, var(--lt-f0883e, #f0883e) 16%, transparent); }
+    .sl:focus-visible { outline: 2px solid var(--lt-58a6ff, #58a6ff); outline-offset: 2px; }
     .sl__icon { position: relative; font-size: 17px; width: 17px; height: 17px; }
     .sl__glow { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 
     /* Aguardando algo: laranja; a espera é sua → pisca e se mexe como o botão das sugestões. */
     .sl--on { opacity: 1; color: #fff;
-      background: linear-gradient(135deg, color-mix(in srgb, #f0883e 75%, transparent), color-mix(in srgb, #d29922 75%, transparent)); }
-    .sl--on:hover, .sl--on.sl--open { background: linear-gradient(135deg, #f0883e, #d29922); }
-    .sl--on.sl--scheduled { background: linear-gradient(135deg, color-mix(in srgb, #b392f0 80%, transparent), color-mix(in srgb, #8957e5 80%, transparent)); }
-    .sl--on.sl--scheduled:hover, .sl--on.sl--scheduled.sl--open { background: linear-gradient(135deg, #b392f0, #8957e5); }
+      background: linear-gradient(135deg, color-mix(in srgb, var(--lt-f0883e, #f0883e) 75%, transparent), color-mix(in srgb, var(--lt-d29922, #d29922) 75%, transparent)); }
+    .sl--on:hover, .sl--on.sl--open { background: linear-gradient(135deg, var(--lt-f0883e, #f0883e), var(--lt-d29922, #d29922)); }
+    .sl--on.sl--scheduled { background: linear-gradient(135deg, color-mix(in srgb, var(--lt-b392f0, #b392f0) 80%, transparent), color-mix(in srgb, var(--lt-8957e5, #8957e5) 80%, transparent)); }
+    .sl--on.sl--scheduled:hover, .sl--on.sl--scheduled.sl--open { background: linear-gradient(135deg, var(--lt-b392f0, #b392f0), var(--lt-8957e5, #8957e5)); }
     .sl--you .sl__glow { animation: sl-glow 1.4s ease-in-out infinite; }
-    .sl--you .sl__glow::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #ffa657;
+    .sl--you .sl__glow::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--lt-ffa657, #ffa657);
       animation: sl-ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; }
     .sl--you .sl__icon { animation: sl-bob 1.4s ease-in-out infinite; }
     .sl--open .sl__glow, .sl--open .sl__glow::after, .sl--open .sl__icon { animation: none; }
     @keyframes sl-glow {
       0%, 100% { box-shadow: 0 0 0 0 transparent; }
-      50% { box-shadow: 0 0 12px 3px color-mix(in srgb, #ffa657 55%, transparent); }
+      50% { box-shadow: 0 0 12px 3px color-mix(in srgb, var(--lt-ffa657, #ffa657) 55%, transparent); }
     }
     @keyframes sl-ping {
       0% { transform: scale(.6); opacity: .9; }
@@ -77,11 +77,11 @@ const ON_YOU: ReadonlySet<string> = new Set(['user', 'answer', 'ticket-open', 'q
     @media (prefers-reduced-motion: reduce) { .sl__glow, .sl__glow::after, .sl__icon { animation: none !important; } }
 
     .sl-pop { width: min(560px, calc(100vw - 24px)); max-height: min(72vh, 640px); overflow-y: auto; scrollbar-width: thin; padding: 4px 2px;
-      border-radius: ${RADIUS}px; background: var(--surface-2, #323232); color: var(--mat-sys-on-surface);
-      border: 1px solid color-mix(in srgb, #f0883e 30%, rgba(255,255,255,.08));
-      box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 3px color-mix(in srgb, #ffa657 10%, transparent); }
+      border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface);
+      border: 1px solid color-mix(in srgb, var(--lt-f0883e, #f0883e) 30%, rgb(var(--ink-rgb) / .08));
+      box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))), 0 0 0 3px color-mix(in srgb, var(--lt-ffa657, #ffa657) 10%, transparent); }
     .sl-pop__none { display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 16px; font-size: 13px; }
-    .sl-pop__none mat-icon { color: #3fb950; font-size: 18px; width: 18px; height: 18px; }
+    .sl-pop__none mat-icon { color: var(--lt-3fb950, #3fb950); font-size: 18px; width: 18px; height: 18px; }
   `],
 })
 export class CardSituationLauncherComponent {

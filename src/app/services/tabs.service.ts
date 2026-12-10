@@ -195,6 +195,16 @@ export class TabsService {
     }
   }
 
+  /** 0127: arrastar e soltar na faixa — muda a ordem e guarda. */
+  move(from: number, to: number): void {
+    const list = [...this.tabs()];
+    if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return;
+    const [tab] = list.splice(from, 1);
+    list.splice(to, 0, tab);
+    this.tabs.set(list);
+    this.scheduleSave();
+  }
+
   /** Fecha a aba; na ativa, ativa a vizinha. Sempre sobra uma aba (Home). */
   close(id: string): void {
     const list = this.tabs();

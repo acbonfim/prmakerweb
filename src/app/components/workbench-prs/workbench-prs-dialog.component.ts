@@ -110,8 +110,8 @@ export function workbenchDialogSize(width: string, extra: Partial<MatDialogConfi
   styles: [`
     :host { display: block; height: 100%; }
     .wpd { display: flex; flex-direction: column; height: 100%; max-height: inherit; min-height: 0;
-      color: var(--cc-text-1, var(--mat-sys-on-surface)); background: var(--surface-1, #262b33); }
-    .wpd__head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; background: var(--surface-2, #2e343f); }
+      color: var(--cc-text-1, var(--mat-sys-on-surface)); background: var(--surface-1, var(--lt-262b33, #262b33)); }
+    .wpd__head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; background: var(--surface-2, var(--lt-2e343f, #2e343f)); }
     .wpd__head-icon { color: var(--cc-text-2); }
     .wpd__title { font-weight: 600; font-size: 15px; white-space: nowrap; }
     .wpd__counts { font-size: 12px; color: var(--cc-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -126,7 +126,7 @@ export function workbenchDialogSize(width: string, extra: Partial<MatDialogConfi
     .wpd__rules-label { display: inline-flex; align-items: center; gap: 4px; color: var(--cc-text-3); cursor: help; }
     .wpd__rules-label .mat-icon { font-size: 15px; width: 15px; height: 15px; }
     .wpd__chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 999px;
-      border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); background: transparent; color: var(--cc-text-1);
+      border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); background: transparent; color: var(--cc-text-1);
       font: inherit; font-size: 12px; cursor: pointer; }
     .wpd__chip:hover:not(:disabled) { background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent);
       border-color: color-mix(in srgb, var(--mat-sys-primary) 45%, transparent); }
@@ -135,14 +135,14 @@ export function workbenchDialogSize(width: string, extra: Partial<MatDialogConfi
     .wpd__chip-target { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; color: var(--cc-text-2); }
 
     .wpd__warn { display: flex; align-items: center; gap: 6px; margin: 0 16px 6px; padding: 6px 10px; border-radius: 8px; font-size: 12.5px;
-      color: color-mix(in srgb, #d29922 80%, white); background: color-mix(in srgb, #d29922 10%, transparent); }
+      color: color-mix(in srgb, var(--lt-d29922, #d29922) 80%, white); background: color-mix(in srgb, var(--lt-d29922, #d29922) 10%, transparent); }
     .wpd__warn .mat-icon { font-size: 16px; width: 16px; height: 16px; }
 
     .wpd__list { flex: 1 1 auto; min-height: 220px; max-height: 62vh; display: flex; flex-direction: column; padding: 0 16px; overflow: hidden; }
     .wpd__list app-github-pr-list { flex: 1 1 auto; min-height: 0; }
 
     .wpd__foot { display: flex; align-items: center; gap: 6px; padding: 8px 16px 10px; font-size: 11.5px; color: var(--cc-text-3);
-      border-top: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+      border-top: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wpd__foot .mat-icon { flex: none; font-size: 15px; width: 15px; height: 15px; }
 
     @media (max-width: 639.98px) {

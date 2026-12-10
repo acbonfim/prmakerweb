@@ -1,5 +1,6 @@
 import { ApplicationConfig, inject, isDevMode, provideAppInitializer, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { IdleService } from './services/session/idle.service';
+import { ThemeService } from './services/theme.service';
 import { RouteReuseStrategy, provideRouter } from '@angular/router';
 import {TabRouteReuseStrategy} from './services/tab-route-reuse.strategy';
 
@@ -23,6 +24,8 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     // 0125: ouvintes de atividade desde o início (entrar na tela de login também é uso); a contagem só roda na área logada.
     provideAppInitializer(() => { inject(IdleService); }),
+    // 0127: tema claro/escuro aplicado antes da primeira tela.
+    provideAppInitializer(() => { inject(ThemeService); }),
     provideRouter(routes),
     // Abas internas (0065): guarda/reanexa a tela de cada aba.
     { provide: RouteReuseStrategy, useClass: TabRouteReuseStrategy },
@@ -30,7 +33,9 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     providePrimeNG({
       theme: {
-        preset: Aura
+        preset: Aura,
+        // 0127: PrimeNG segue o tema do app (classe ds-dark no <html>, ThemeService), não o do sistema.
+        options: { darkModeSelector: '.ds-dark' }
       }
     }),
     {

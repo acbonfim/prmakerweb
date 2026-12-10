@@ -89,33 +89,33 @@ import { EditableProposal, KbProposalEditorComponent, toEditable } from './kb-pr
   `,
   styles: [`
     :host { display: block; }
-    .dp { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed color-mix(in srgb, #e3b341 60%, transparent);
-      background: color-mix(in srgb, #e3b341 6%, transparent); animation: dp-in .3s ease-out; }
+    .dp { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed color-mix(in srgb, var(--lt-e3b341, #e3b341) 60%, transparent);
+      background: color-mix(in srgb, var(--lt-e3b341, #e3b341) 6%, transparent); animation: dp-in .3s ease-out; }
     .dp__head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-    .dp__head > mat-icon { color: #e3b341; flex: none; margin-top: 1px; }
+    .dp__head > mat-icon { color: var(--lt-e3b341, #e3b341); flex: none; margin-top: 1px; }
     .dp__head div { display: flex; flex-direction: column; gap: 2px; font-size: 13.5px; }
     .dp__head div span { font-size: 12.5px; opacity: .8; line-height: 1.45; }
     .dp button mat-icon { font-size: 17px; width: 17px; height: 17px; margin-right: 4px; }
     .dp__spacer { flex: 1 1 auto; }
-    .dp__badge { align-self: flex-start; font-size: 10.5px; padding: 0 8px; border-radius: 9px; background: rgba(255,255,255,.08); opacity: 1 !important; }
+    .dp__badge { align-self: flex-start; font-size: 10.5px; padding: 0 8px; border-radius: 9px; background: rgb(var(--ink-rgb) / .08); opacity: 1 !important; }
     .dp__thinking { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .dp__thinking div { display: flex; flex-direction: column; font-size: 13px; }
     .dp__thinking div span { font-size: 12px; opacity: .7; }
-    .dp__dots { display: inline-flex; gap: 4px; color: #e3b341; }
+    .dp__dots { display: inline-flex; gap: 4px; color: var(--lt-e3b341, #e3b341); }
     .dp__dots i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; animation: dp-dot 1.2s infinite ease-in-out; }
     .dp__dots i:nth-child(2) { animation-delay: .15s; } .dp__dots i:nth-child(3) { animation-delay: .3s; }
     .dp__error, .dp__warn { display: flex; align-items: flex-start; gap: 6px; font-size: 13px; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    .dp__error { color: var(--mat-sys-error, #f2b8b5); }
-    .dp__warn { color: #d29922; background: rgba(210,153,34,.12); line-height: 1.45; }
+    .dp__error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
+    .dp__warn { color: var(--lt-d29922, #d29922); background: rgba(210,153,34,.12); line-height: 1.45; }
     .dp__error mat-icon, .dp__warn mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; }
     .dp__md { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; margin-bottom: 10px; }
     .dp__md ::ng-deep p:first-child { margin-top: 0; }
     .dp__sources { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; opacity: .75; margin-bottom: 10px; }
-    .dp__tag { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); }
+    .dp__tag { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgb(var(--ink-rgb) / .14); }
     .dp__label { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 6px; opacity: .85; }
     .dp__label mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--mat-sys-primary); }
     .dp__actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .dp__ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3fb950; }
+    .dp__ok { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--lt-3fb950, #3fb950); }
     .dp__ok mat-icon { font-size: 18px; width: 18px; height: 18px; }
     @keyframes dp-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
     @keyframes dp-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }

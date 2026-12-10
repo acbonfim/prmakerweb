@@ -45,27 +45,27 @@ const RADIUS = 14;
     :host { display: inline-flex; flex: none; }
     .al { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
       border: 1px solid transparent; border-radius: 50%; background: none; cursor: pointer;
-      color: color-mix(in srgb, #d2a8ff 62%, var(--mat-sys-on-surface)); opacity: .75; transition: background-color .15s ease, opacity .15s ease; }
-    .al:hover, .al--open { opacity: 1; background: color-mix(in srgb, #bc8cff 16%, transparent); }
-    .al:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; }
+      color: color-mix(in srgb, var(--lt-d2a8ff, #d2a8ff) 62%, var(--mat-sys-on-surface)); opacity: .75; transition: background-color .15s ease, opacity .15s ease; }
+    .al:hover, .al--open { opacity: 1; background: color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 16%, transparent); }
+    .al:focus-visible { outline: 2px solid var(--lt-58a6ff, #58a6ff); outline-offset: 2px; }
     .al__icon { position: relative; font-size: 17px; width: 17px; height: 17px; }
     .al__glow { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
 
     /* Com sugestão: as cores e a sombra do avatar do assistente, piscando e se mexendo como o robô do Claude trabalhando. */
     .al--on { opacity: 1; color: #fff;
-      background: linear-gradient(135deg, color-mix(in srgb, #bc8cff 70%, transparent), color-mix(in srgb, #58a6ff 70%, transparent)); }
-    .al--on:hover, .al--on.al--open { background: linear-gradient(135deg, #bc8cff, #58a6ff); }
+      background: linear-gradient(135deg, color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 70%, transparent), color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 70%, transparent)); }
+    .al--on:hover, .al--on.al--open { background: linear-gradient(135deg, var(--lt-bc8cff, #bc8cff), var(--lt-58a6ff, #58a6ff)); }
     .al--on .al__glow { animation: al-glow 1.4s ease-in-out infinite; }
-    .al--on .al__glow::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #d2a8ff;
+    .al--on .al__glow::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--lt-d2a8ff, #d2a8ff);
       animation: al-ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; }
     .al--on .al__icon { animation: al-bob 1.4s ease-in-out infinite; }
     .al--open .al__glow, .al--open .al__glow::after, .al--open .al__icon { animation: none; }
     .al__badge { position: absolute; top: -5px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 999px;
-      font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; color: #1b1f24; background: #d2a8ff;
-      box-shadow: 0 0 0 2px var(--surface-1, #262b33); }
+      font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; color: var(--lt-1b1f24, #1b1f24); background: var(--lt-d2a8ff, #d2a8ff);
+      box-shadow: 0 0 0 2px var(--surface-1, var(--lt-262b33, #262b33)); }
     @keyframes al-glow {
       0%, 100% { box-shadow: 0 0 0 0 transparent; }
-      50% { box-shadow: 0 0 12px 3px color-mix(in srgb, #d2a8ff 55%, transparent); }
+      50% { box-shadow: 0 0 12px 3px color-mix(in srgb, var(--lt-d2a8ff, #d2a8ff) 55%, transparent); }
     }
     @keyframes al-ping {
       0% { transform: scale(.6); opacity: .9; }
@@ -75,9 +75,9 @@ const RADIUS = 14;
     @media (prefers-reduced-motion: reduce) { .al__glow, .al__glow::after, .al__icon { animation: none !important; } }
 
     .al-pop { width: min(460px, calc(100vw - 24px)); max-height: min(72vh, 620px); overflow-y: auto; scrollbar-width: thin;
-      border-radius: ${RADIUS}px; background: var(--surface-2, #323232); color: var(--mat-sys-on-surface);
-      border: 1px solid color-mix(in srgb, #bc8cff 28%, rgba(255,255,255,.08));
-      box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 3px color-mix(in srgb, #d2a8ff 10%, transparent); }
+      border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface);
+      border: 1px solid color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 28%, rgb(var(--ink-rgb) / .08));
+      box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))), 0 0 0 3px color-mix(in srgb, var(--lt-d2a8ff, #d2a8ff) 10%, transparent); }
   `],
 })
 export class CardAssistantLauncherComponent {

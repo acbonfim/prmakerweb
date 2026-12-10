@@ -45,12 +45,12 @@ type Thumb = { state: 'loading' } | { state: 'ok'; url: string } | { state: 'err
   styles: [`
 .weg { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .weg__title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; font-weight: 600; color: var(--cc-text-1, inherit); }
-.weg__title mat-icon { font-size: 17px; width: 17px; height: 17px; color: #56d364; }
+.weg__title mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--lt-56d364, #56d364); }
 .weg__title small { font-weight: 400; color: var(--cc-text-3); }
 .weg__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .weg__shot { display: flex; flex-direction: column; width: 100%; padding: 0; overflow: hidden; cursor: zoom-in; font: inherit; text-align: left;
-  border-radius: 8px; background: var(--cc-surface-2, rgba(255,255,255,.03)); color: inherit;
-  border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+  border-radius: 8px; background: var(--cc-surface-2, rgb(var(--ink-rgb) / .03)); color: inherit;
+  border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
 .weg__shot:hover, .weg__shot:focus-visible { border-color: color-mix(in srgb, var(--mat-sys-primary) 60%, transparent); outline: none; }
 .weg__shot img, .weg__ph { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 .weg__ph { display: flex; align-items: center; justify-content: center; color: var(--cc-text-3); }

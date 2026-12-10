@@ -65,13 +65,14 @@ interface AlertDefinition {
     .alert-inline {
       display: inline-flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-wrap: nowrap; /* 0127: uma linha só no cabeçalho herói */
+      gap: 4px;
     }
 
     .alert-inline .alert {
-      height: 24px;
-      padding: 0 6px;
+      height: 30px;
+      padding: 0 7px;
+      border-radius: 9px;
     }
 
     .alert-inline .alert mat-icon {
@@ -86,10 +87,10 @@ interface AlertDefinition {
       gap: 10px;
       margin: 12px 4px 0 4px;
       padding: 8px 14px;
-      background-color: var(--surface-2, #2f2f2f);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: var(--surface-2, var(--lt-2f2f2f, #2f2f2f));
+      border: 1px solid rgb(var(--ink-rgb) / 0.08);
       border-radius: 10px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 14px rgb(var(--shade-rgb, 0 0 0) / calc(0.35 * var(--shade-k, 1)));
     }
 
     .alert-bar__lead {
@@ -128,14 +129,14 @@ interface AlertDefinition {
     }
 
     .alert--warn {
-      color: #ffb74d;
+      color: var(--lt-ffb74d, #ffb74d);
       background-color: rgba(255, 152, 0, 0.14);
       border: 1px solid rgba(255, 152, 0, 0.35);
       cursor: help;
     }
 
     .alert--ok {
-      color: #81c784;
+      color: var(--lt-81c784, #81c784);
       background-color: rgba(76, 175, 80, 0.14);
       border: 1px solid rgba(76, 175, 80, 0.35);
     }

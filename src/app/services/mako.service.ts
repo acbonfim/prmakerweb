@@ -141,23 +141,43 @@ export class MakoService {
     return firstValueFrom(this.http.get<HomeCard[]>(`${this.baseUrl}/feed/cards`)).then((c) => { this.cards.set(c ?? []); return c ?? []; });
   }
 
+  /** 0127: a tela muda na hora (curtido); se o servidor recusar, volta. */
   like(id: string, liked: boolean): Observable<MakoFeedItem> {
-    return this.http.post<MakoFeedItem>(`${this.baseUrl}/feed/${id}/like`, { liked }).pipe(tap((i) => this.patch(i)));
+    const before = this.feed();
+    this.edit(id, (x) => ({ ...x, liked }));
+    return this.http.post<MakoFeedItem>(`${this.baseUrl}/feed/${id}/like`, { liked })
+      .pipe(tap({ next: (i) => this.patch(i), error: () => this.feed.set(before) }));
   }
 
   read(ids?: string[]): Observable<number> {
     return this.http.post<number>(`${this.baseUrl}/feed/read`, { ids: ids ?? null });
   }
 
+  /** 0127: marcar um item como lido — some a bolinha na hora; se o servidor recusar, volta. */
+  markRead(id: string): Observable<number> {
+    const before = this.feed();
+    const state = this.state();
+    this.edit(id, (x) => ({ ...x, readAt: x.readAt ?? new Date().toISOString() }));
+    if (state && state.feedUnread > 0) this.state.set({ ...state, feedUnread: state.feedUnread - 1 });
+    return this.read([id]).pipe(tap({ error: () => { this.feed.set(before); if (state) this.state.set(state); } }));
+  }
+
   resolve(id: string): Observable<MakoFeedItem> {
     return this.http.post<MakoFeedItem>(`${this.baseUrl}/feed/${id}/resolve`, {}).pipe(tap((i) => this.patch(i)));
   }
 
+  /** 0127: sai da tela na hora, sem esperar o servidor; se ele recusar, o item volta para o lugar. */
   remove(id: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/feed/${id}`).pipe(tap(() => {
-      const f = this.feed();
-      if (f) this.feed.set({ highlights: f.highlights.filter((x) => x.id !== id), items: f.items.filter((x) => x.id !== id) });
-    }));
+    const before = this.feed();
+    if (before) this.feed.set({ highlights: before.highlights.filter((x) => x.id !== id), items: before.items.filter((x) => x.id !== id) });
+    return this.http.delete<void>(`${this.baseUrl}/feed/${id}`).pipe(tap({ error: () => this.feed.set(before) }));
+  }
+
+  private edit(id: string, change: (item: MakoFeedItem) => MakoFeedItem): void {
+    const f = this.feed();
+    if (!f) return;
+    const map = (list: MakoFeedItem[]) => list.map((x) => (x.id === id ? change(x) : x));
+    this.feed.set({ highlights: map(f.highlights), items: map(f.items) });
   }
 
   private patch(item: MakoFeedItem): void {
