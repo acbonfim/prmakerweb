@@ -77,7 +77,7 @@ const RADIUS = 14;
     .al-pop { width: min(460px, calc(100vw - 24px)); max-height: min(72vh, 620px); overflow-y: auto; scrollbar-width: thin;
       border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface);
       border: 1px solid color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 28%, rgb(var(--ink-rgb) / .08));
-      box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 3px color-mix(in srgb, var(--lt-d2a8ff, #d2a8ff) 10%, transparent); }
+      box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))), 0 0 0 3px color-mix(in srgb, var(--lt-d2a8ff, #d2a8ff) 10%, transparent); }
   `],
 })
 export class CardAssistantLauncherComponent {

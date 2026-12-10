@@ -111,7 +111,7 @@ import { REVERSE_DOCS, ReverseModule } from '../../../services/reverse-engineeri
     .how__steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13.5px; line-height: 1.5; }
     .how__sources { margin: 4px 0; padding-left: 18px; }
     .how__cmds { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; }
-    .cmd { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 4px 6px 4px 10px; border-radius: 6px; background: rgba(0,0,0,.3); max-width: 760px; }
+    .cmd { display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 4px 6px 4px 10px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); max-width: 760px; }
     .cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
     .cmd button { border: none; background: transparent; color: inherit; cursor: pointer; opacity: .7; display: inline-flex; }
     .cmd button:hover { opacity: 1; }

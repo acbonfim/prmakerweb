@@ -93,7 +93,7 @@
 
 .plugin-card:hover {
   border-color: color-mix(in srgb, var(--mat-sys-primary) 45%, transparent);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 14px rgb(var(--shade-rgb, 0 0 0) / calc(0.3 * var(--shade-k, 1)));
 }
 
 .plugin-card.processing { opacity: 0.7; }

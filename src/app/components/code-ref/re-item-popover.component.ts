@@ -190,7 +190,7 @@ function idOf(ref: string): string {
   `,
   styles: [`
     .rei { display: flex; flex-direction: column; min-height: 0; color: var(--mat-sys-on-surface, var(--lt-e6edf3, #e6edf3));
-      background: var(--lt-161b22, #161b22); border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.55);
+      background: var(--lt-161b22, #161b22); border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgb(var(--shade-rgb, 0 0 0) / calc(.55 * var(--shade-k, 1)));
       font: var(--mat-sys-body-medium); font-size: 13px; outline: none; overflow: hidden; }
     .rei.rei--popover { width: min(620px, calc(100vw - 24px)); max-height: min(68vh, 640px); animation: rei-in .12s ease-out; }
     .rei.rei--sheet { width: 100vw; max-height: 82vh; border-radius: 14px 14px 0 0; border-bottom: none; animation: rei-up .18s ease-out; }

@@ -48,7 +48,7 @@ import { LEVEL_LABEL, MakoUsage, tokens, usd } from '../../../../services/mako.l
     .gm__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .gm__head h2 { margin: 0 0 2px; font-size: 20px; }
     .gm__hint { font-size: 13px; opacity: .7; }
-    .gm__days { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.2); }
+    .gm__days { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1))); }
     .gm__days button { border: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 9px; cursor: pointer; opacity: .75; }
     .gm__days button.on { background: color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 30%, transparent); opacity: 1; font-weight: 600; }
     .gm__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }

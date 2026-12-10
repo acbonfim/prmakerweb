@@ -29,7 +29,7 @@
   border-radius: 8px;
   background: var(--lt-1a1a19, #1a1a19);
   border: 1px solid rgb(var(--ink-rgb) / 0.12);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 18px rgb(var(--shade-rgb, 0 0 0) / calc(0.45 * var(--shade-k, 1)));
   font-size: 12px;
   pointer-events: none;
   z-index: 2;

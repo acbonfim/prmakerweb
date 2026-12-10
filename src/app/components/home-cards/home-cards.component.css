@@ -62,7 +62,7 @@
 }
 .hc:hover, .hc:focus-visible {
   border-color: color-mix(in srgb, var(--mat-sys-primary) 55%, transparent);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 14px rgb(var(--shade-rgb, 0 0 0) / calc(0.35 * var(--shade-k, 1)));
 }
 
 .hc-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -217,7 +217,7 @@ button.hc-row:hover { background: color-mix(in srgb, var(--mat-sys-on-surface) 7
   border-radius: 14px;
   border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 45%, transparent);
   background: color-mix(in srgb, var(--mat-sys-primary) 7%, var(--surface-2, var(--lt-1d2229, #1d2229)));
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 22px rgb(var(--shade-rgb, 0 0 0) / calc(0.28 * var(--shade-k, 1)));
 }
 .featured .section-header {
   background: transparent;

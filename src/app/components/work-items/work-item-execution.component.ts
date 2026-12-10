@@ -621,7 +621,7 @@ const FLASH_MS = 1_600;
     .wie__md ::ng-deep a { color: var(--mat-sys-primary); }
     .wie__entry--empty { padding: 8px 2px; }
     .wie__jump { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 999px;
-      padding: 3px 10px; font: inherit; font-size: 11.5px; cursor: pointer; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+      padding: 3px 10px; font: inherit; font-size: 11.5px; cursor: pointer; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); box-shadow: 0 4px 14px rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); }
     .wie__jump mat-icon { font-size: 14px; width: 14px; height: 14px; }
     .wie__foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface-2, var(--lt-2e343f, #2e343f)); }
     .wie__foot .mat-mdc-button-base mat-icon { margin-right: 4px; }

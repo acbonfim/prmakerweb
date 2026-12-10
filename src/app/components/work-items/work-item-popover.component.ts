@@ -168,7 +168,7 @@ const MAX_TASKS = 8;
   `,
   styles: [`
     .wip { display: flex; flex-direction: column; min-height: 0; color: var(--mat-sys-on-surface, var(--lt-e6edf3, #e6edf3)); background: var(--lt-161b22, #161b22);
-      border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.55); font-size: 13px; outline: none; overflow: hidden; }
+      border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgb(var(--shade-rgb, 0 0 0) / calc(.55 * var(--shade-k, 1))); font-size: 13px; outline: none; overflow: hidden; }
     .wip.wip--popover { width: min(460px, calc(100vw - 24px)); max-height: min(64vh, 560px); animation: wip-in .12s ease-out; }
     .wip.wip--sheet { width: 100vw; max-height: 80vh; border-radius: 14px 14px 0 0; border-bottom: none; }
     @keyframes wip-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }

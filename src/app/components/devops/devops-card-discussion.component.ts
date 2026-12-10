@@ -104,7 +104,7 @@ interface Suggestion {
     .dvd__send mat-icon { margin-right: 4px; }
     .dvd__suggest { position: absolute; left: 8px; top: calc(100% + 2px); z-index: 8; min-width: 260px; max-width: min(460px, 90%); padding: 4px;
       display: flex; flex-direction: column; border-radius: 10px; background: var(--surface-3, var(--lt-3a3f48, #3a3f48)); border: 1px solid rgb(var(--ink-rgb) / .08);
-      box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+      box-shadow: 0 8px 24px rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); }
     .dvd__suggest button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0; background: transparent; color: inherit;
       font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; cursor: pointer; min-width: 0; }
     .dvd__suggest button.dvd__opt--on { background: rgba(142,108,240,.2); }

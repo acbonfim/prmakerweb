@@ -14,7 +14,7 @@
   border: 1px solid rgb(var(--ink-rgb) / 0.12);
   background: var(--surface-2, var(--lt-2e343f, #2e343f));
   color: var(--mat-sys-on-surface);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 12px 34px rgb(var(--shade-rgb, 0 0 0) / calc(0.5 * var(--shade-k, 1)));
   font-size: 14px;
 
   mat-icon { color: var(--mat-sys-primary); flex: none; }
@@ -65,7 +65,7 @@
   border: 1px solid rgb(var(--ink-rgb) / 0.12);
   background: var(--surface-2, var(--lt-2e343f, #2e343f));
   color: var(--mat-sys-on-surface);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgb(var(--shade-rgb, 0 0 0) / calc(0.45 * var(--shade-k, 1)));
   font-size: 13px;
   pointer-events: none;
 }

@@ -140,7 +140,7 @@ interface Group { service: string; label: string; items: ReverseInfraResource[];
     .kv--sub { padding-left: 20px; }
     .k { min-width: 120px; opacity: .6; font-size: 12px; }
     .v { word-break: break-word; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-    pre { overflow-x: auto; font-size: 11.5px; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.3); margin: 6px 0; max-height: 320px; }
+    pre { overflow-x: auto; font-size: 11.5px; padding: 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); margin: 6px 0; max-height: 320px; }
     .sum { border-collapse: collapse; font-size: 13px; }
     .sum td { padding: 3px 14px 3px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }

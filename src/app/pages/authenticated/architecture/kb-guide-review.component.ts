@@ -141,7 +141,7 @@ interface ReviewSection {
     .gr__meta { margin: 0 0 8px; font-size: 12.5px; }
     .gr__label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
     input, textarea { font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; }
     input:focus, textarea:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     input[type=checkbox] { padding: 0; width: 16px; height: 16px; accent-color: var(--mat-sys-primary); }
     input:disabled, textarea:disabled { opacity: .5; }
@@ -163,7 +163,7 @@ interface ReviewSection {
     .gr__chip--warn { background: rgba(210,153,34,.16); color: var(--lt-d29922, #d29922); cursor: help; }
     .gr__ok { color: var(--lt-3fb950, #3fb950); } .gr__bad { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); cursor: help; }
     .gr__md { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
-    .gr__preview { padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 50vh; overflow: auto; overflow-wrap: anywhere; }
+    .gr__preview { padding: 8px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1))); font-size: 14px; line-height: 1.6; max-height: 50vh; overflow: auto; overflow-wrap: anywhere; }
     .gr__preview ::ng-deep table { border-collapse: collapse; } .gr__preview ::ng-deep th, .gr__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     .gr__thinking { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent); }
     .gr__thinking div { display: flex; flex-direction: column; font-size: 13px; }

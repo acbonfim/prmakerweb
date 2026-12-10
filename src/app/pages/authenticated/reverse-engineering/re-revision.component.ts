@@ -194,10 +194,10 @@ import { ReverseEngineeringService, ReverseRevision } from '../../../services/re
     .diff__item summary { cursor: pointer; }
     .id { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
     .diff__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; margin: 6px 0; }
-    pre { white-space: pre-wrap; font-size: 12px; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.3); margin: 2px 0; max-height: 360px; overflow: auto; }
+    pre { white-space: pre-wrap; font-size: 12px; padding: 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); margin: 2px 0; max-height: 360px; overflow: auto; }
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
     .form { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .form textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit;
+    .form textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit;
       border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 13px; }
     .form textarea.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
     .form__row { display: flex; gap: 8px; align-items: center; }

@@ -158,7 +158,7 @@ import { FilterDef, FilterOption, FilterProvider, FilterValues } from './filter-
     .cc-ms-chip-x mat-icon { font-size: 13px; width: 13px; height: 13px; line-height: 13px; }
     .cc-ms-overflow { padding: 2px 9px; background: var(--cc-surface-2); color: var(--cc-text-2); }
     .cc-ms-caret { color: var(--cc-text-2); flex: none; }
-    .cc-filter-selectall { border-bottom: 1px solid var(--cc-surface-border, rgba(0,0,0,.08)); border-radius: 0; margin-bottom: 2px; font-weight: 600; }
+    .cc-filter-selectall { border-bottom: 1px solid var(--cc-surface-border, rgb(var(--shade-rgb, 0 0 0) / calc(.08 * var(--shade-k, 1)))); border-radius: 0; margin-bottom: 2px; font-weight: 600; }
     .cc-filter-badge {
       display: inline-flex; align-items: center; justify-content: center;
       min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
@@ -183,7 +183,7 @@ import { FilterDef, FilterOption, FilterProvider, FilterValues } from './filter-
       max-height: 70vh; overflow-y: auto;
     }
     .cc-filter-group { display: flex; flex-direction: column; gap: 6px; padding: 8px 4px; }
-    .cc-filter-group + .cc-filter-group { border-top: 1px solid var(--cc-surface-border, rgba(0,0,0,.08)); }
+    .cc-filter-group + .cc-filter-group { border-top: 1px solid var(--cc-surface-border, rgb(var(--shade-rgb, 0 0 0) / calc(.08 * var(--shade-k, 1)))); }
     .cc-filter-group-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .85rem; }
 
     .cc-filter-menu-body {

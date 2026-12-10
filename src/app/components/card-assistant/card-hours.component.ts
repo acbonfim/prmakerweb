@@ -179,7 +179,7 @@ const RADIUS = 14;
 
     .hr-pop { display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 24px)); padding: 12px 14px; box-sizing: border-box;
       border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface); font-size: 12.5px;
-      border: 1px solid color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 26%, rgb(var(--ink-rgb) / .08)); box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+      border: 1px solid color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 26%, rgb(var(--ink-rgb) / .08)); box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))); }
     .hr-pop__title { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }
     .hr-pop__title .mat-icon { font-size: 15px; width: 15px; height: 15px; }

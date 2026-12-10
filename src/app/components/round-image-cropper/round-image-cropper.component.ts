@@ -71,7 +71,7 @@ import { MatSliderModule } from '@angular/material/slider';
     .crop-img { position: absolute; top: 0; left: 0; user-select: none; -webkit-user-drag: none; }
     .ring {
       position: absolute; inset: 0; border-radius: 50%;
-      box-shadow: 0 0 0 2px rgb(var(--ink-rgb) / 0.7) inset, 0 0 0 9999px rgba(0,0,0,0.08);
+      box-shadow: 0 0 0 2px rgb(var(--ink-rgb) / 0.7) inset, 0 0 0 9999px rgb(var(--shade-rgb, 0 0 0) / calc(0.08 * var(--shade-k, 1)));
       pointer-events: none;
     }
     .zoom-row { display: flex; align-items: center; gap: 8px; width: 240px; }

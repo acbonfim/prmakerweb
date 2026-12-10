@@ -141,7 +141,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfi--done { opacity: .62; }
     .mfi__icon { position: relative; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center;
       background: linear-gradient(145deg, color-mix(in srgb, var(--mfi-tone) 34%, var(--lt-2b3038, #2b3038)), color-mix(in srgb, var(--mfi-tone) 12%, var(--lt-1d2127, #1d2127)));
-      box-shadow: inset 0 1px 0 rgb(var(--ink-rgb) / .14), 0 6px 14px rgba(0,0,0,.35); color: color-mix(in srgb, var(--mfi-tone) 80%, #fff); }
+      box-shadow: inset 0 1px 0 rgb(var(--ink-rgb) / .14), 0 6px 14px rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); color: color-mix(in srgb, var(--mfi-tone) 80%, #fff); }
     .mfi--compact .mfi__icon { width: 40px; height: 40px; border-radius: 12px; }
     .mfi__icon mat-icon { font-size: 30px; width: 30px; height: 30px; }
     .mfi--compact .mfi__icon mat-icon { font-size: 22px; width: 22px; height: 22px; }
@@ -163,7 +163,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfw::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--lt-58a6ff, #58a6ff), var(--lt-bc8cff, #bc8cff)); }
     .mfw--countdown { display: flex; gap: 16px; align-items: center; padding: 16px; }
     .mfw--countdown.mfw--soon::before { background: linear-gradient(90deg, var(--lt-ff8f6b, #ff8f6b), var(--lt-ff6b9a, #ff6b9a)); }
-    .mfw__date { flex: none; width: 64px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--lt-1b1f24, #1b1f24); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+    .mfw__date { flex: none; width: 64px; border-radius: 12px; overflow: hidden; text-align: center; background: var(--lt-1b1f24, #1b1f24); box-shadow: 0 2px 6px rgb(var(--shade-rgb, 0 0 0) / calc(.4 * var(--shade-k, 1))); }
     .mfw__month { display: block; padding: 3px 0; font-size: 12px; font-weight: 700; text-transform: capitalize; color: #fff; background: var(--lt-e5484d, #e5484d); }
     .mfw__date b { display: block; font-size: 30px; line-height: 1.05; font-weight: 800; padding-top: 4px; }
     .mfw__date small { display: block; padding-bottom: 5px; font-size: 11px; opacity: .7; }

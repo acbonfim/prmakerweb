@@ -360,7 +360,7 @@ const POLL_MS = 30_000;
     .ex__section { padding: 12px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); font-size: 13px; }
     .ex__section-title { font-weight: 600; margin-bottom: 8px; }
     .ex__section p { margin: 6px 0; line-height: 1.45; }
-    .ex__cmd { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgba(0,0,0,.3); }
+    .ex__cmd { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); }
     .ex__cmd code { flex: 1; font-family: 'Courier New', monospace; font-size: 12px; overflow-x: auto; white-space: nowrap; }
     code { font-family: 'Courier New', monospace; }
     .ex__state { padding: 10px 0; color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); display: flex; justify-content: center; }

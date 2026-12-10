@@ -104,7 +104,7 @@ export interface MarkdownViewDialogData {
     .mv__md ::ng-deep p { margin: 0 0 10px; }
     .mv__md ::ng-deep ul, .mv__md ::ng-deep ol { margin: 0 0 10px; padding-left: 1.4em; }
     .mv__md ::ng-deep code { color: var(--lt-e6edf3, #e6edf3); padding: 1px 5px; border-radius: 4px; background: rgba(110,118,129,.22); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
-    .mv__md ::ng-deep pre { padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,.3); overflow-x: auto; }
+    .mv__md ::ng-deep pre { padding: 10px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); overflow-x: auto; }
     .mv__md ::ng-deep pre code { padding: 0; background: none; }
     .mv__md ::ng-deep a { color: var(--mat-sys-primary); }
     .mv__md ::ng-deep hr { border: 0; border-top: 1px solid rgb(var(--ink-rgb) / .1); margin: 14px 0; }

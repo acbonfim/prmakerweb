@@ -36,7 +36,7 @@ import { ComposerSuggestion } from './composer-suggest';
   styles: [`
     :host { display: block; }
     .cs { max-height: var(--cs-max, min(46vh, 340px)); overflow: auto; background: var(--lt-161b22, #161b22); border: 1px solid var(--lt-30363d, #30363d); border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0,0,0,.5); padding: 4px; font-size: 12.5px; color: var(--lt-e6edf3, #e6edf3); }
+      box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.5 * var(--shade-k, 1))); padding: 4px; font-size: 12.5px; color: var(--lt-e6edf3, #e6edf3); }
     .cs__head { display: flex; align-items: center; gap: 6px; padding: 4px 8px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--lt-8b949e, #8b949e); }
     .cs__opt { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 7px; background: none;
       color: inherit; font: inherit; text-align: left; cursor: pointer; }

@@ -454,13 +454,13 @@ type ReadState = 'sent' | 'analyzing' | 'read' | 'replied';
 
     .note__files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
     .note__thumb { position: relative; width: 96px; height: 72px; padding: 0; border-radius: 6px; overflow: hidden; cursor: zoom-in;
-      border: 1px solid rgb(var(--ink-rgb) / .12); background: rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center;
+      border: 1px solid rgb(var(--ink-rgb) / .12); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); display: inline-flex; align-items: center; justify-content: center;
       color: var(--plan-muted, #888); transition: transform .15s, border-color .15s; }
     .note__thumb:hover { transform: translateY(-1px); border-color: var(--mat-sys-primary); }
     .note__thumb img { width: 100%; height: 100%; object-fit: cover; }
     .note__thumb--sending { cursor: default; opacity: .8; }
     .note__badge { position: absolute; left: 4px; bottom: 4px; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 8px;
-      background: rgba(0,0,0,.7); color: #fff; }
+      background: rgb(var(--shade-rgb, 0 0 0) / calc(.7 * var(--shade-k, 1))); color: #fff; }
     .note__file { display: inline-flex; align-items: center; gap: 4px; max-width: 260px; height: 28px; padding: 0 10px 0 6px; cursor: pointer;
       border-radius: 14px; border: 1px solid rgb(var(--ink-rgb) / .14); background: transparent; color: inherit; font: inherit; font-size: 12px; }
     .note__file:hover { border-color: var(--mat-sys-primary); }
@@ -495,7 +495,7 @@ type ReadState = 'sent' | 'analyzing' | 'read' | 'replied';
 
     /* Compositor */
     .composer { position: relative; margin-top: 8px; padding: 8px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .1);
-      background: rgba(0,0,0,.18); transition: border-color .15s, background .15s, box-shadow .15s; }
+      background: rgb(var(--shade-rgb, 0 0 0) / calc(.18 * var(--shade-k, 1))); transition: border-color .15s, background .15s, box-shadow .15s; }
     .composer:focus-within { border-color: color-mix(in srgb, var(--mat-sys-primary) 60%, transparent); }
     .composer--drop { border-color: var(--mat-sys-primary); border-style: dashed; background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent); }
     .notes__input { width: 100%; box-sizing: border-box; resize: vertical; min-height: 40px; max-height: 260px; border: none; outline: none;
@@ -564,7 +564,7 @@ type ReadState = 'sent' | 'analyzing' | 'read' | 'replied';
       background: var(--surface-2, var(--lt-323232, #323232)); padding: 10px 16px 12px; }
     .composer--chat.composer--focus { box-shadow: inset 0 2px 0 color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     .composer--chat .notes__input { resize: none; min-height: 44px; max-height: 200px; font-size: 14px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(0,0,0,.22); border: 1px solid rgb(var(--ink-rgb) / .08); transition: border-color .15s; }
+      background: rgb(var(--shade-rgb, 0 0 0) / calc(.22 * var(--shade-k, 1))); border: 1px solid rgb(var(--ink-rgb) / .08); transition: border-color .15s; }
     .composer--chat .notes__input:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 60%, transparent); }
     .composer__to { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11.5px; color: var(--plan-muted, #888); }
     .composer--chat .composer__bar { margin-top: 8px; }

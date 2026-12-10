@@ -57,7 +57,7 @@
 .ps__section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ps__section-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
   padding: 10px 14px; border-radius: 10px; background: var(--surface-2, var(--lt-2e343f, #2e343f));
-  border: 1px solid rgb(var(--ink-rgb) / .06); box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+  border: 1px solid rgb(var(--ink-rgb) / .06); box-shadow: 0 4px 12px rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); }
 .ps__section-icon { color: var(--mat-sys-primary); }
 .ps__section-titles { display: flex; flex-direction: column; min-width: 0; flex: 1 1 240px; }
 .ps__section-title { font-size: 16px; font-weight: 600; }

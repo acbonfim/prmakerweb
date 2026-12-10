@@ -26,7 +26,8 @@
 .hm-sec__head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.015em; color: var(--ds-text-1); }
 .hm-sec__head h2 mat-icon { color: var(--ds-accent); font-size: 21px; width: 21px; height: 21px; }
 
-.hm-highlights { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.hm-highlights { columns: 4 300px; column-gap: 14px; }
+.hm-highlights > * { break-inside: avoid; margin-bottom: 14px; }
 .hm-hl { padding: 6px 16px 4px; position: relative; overflow: hidden; }
 .hm-hl::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--lt-ff8f6b, #ff8f6b), var(--ds-pink)); }
 .hm-hl ::ng-deep .mfi { border-bottom: 0; }

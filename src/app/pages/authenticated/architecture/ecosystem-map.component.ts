@@ -182,7 +182,7 @@ interface Neighbor { key: string; name: string; kind: string; mapped: boolean; e
     .map__stat { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgb(var(--ink-rgb) / .06); }
     .spacer { flex: 1 1 auto; }
     .map__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
-    .map__search { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.25);
+    .map__search { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1)));
       border: 1px solid rgb(var(--ink-rgb) / .08); }
     .map__search mat-icon { font-size: 17px; width: 17px; height: 17px; opacity: .6; }
     .map__search input { width: 150px; border: none; outline: none; background: transparent; color: inherit; font: inherit; font-size: 12.5px; }
@@ -205,7 +205,7 @@ interface Neighbor { key: string; name: string; kind: string; mapped: boolean; e
     .nb__warn { font-size: 14px; width: 14px; height: 14px; opacity: .6; flex: none; }
     .chk { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; opacity: .8; }
     .map__body { display: grid; grid-template-columns: 1fr 320px; gap: 12px; }
-    .map__canvas-wrap { position: relative; min-height: max(560px, calc(100vh - 360px)); border-radius: 10px; background: rgba(0,0,0,.18); border: 1px solid rgb(var(--ink-rgb) / .06); }
+    .map__canvas-wrap { position: relative; min-height: max(560px, calc(100vh - 360px)); border-radius: 10px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.18 * var(--shade-k, 1))); border: 1px solid rgb(var(--ink-rgb) / .06); }
     .map__canvas { position: absolute; inset: 0; }
     .map__canvas--hidden { visibility: hidden; }
     .map__zoom { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; }

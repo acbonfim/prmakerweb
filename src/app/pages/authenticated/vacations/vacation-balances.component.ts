@@ -142,7 +142,7 @@ import { BalanceModalComponent } from './components/balance-modal.component';
 
     .balance-card:hover {
       transform: translateY(-4px);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      box-shadow: 0 4px 12px rgb(var(--shade-rgb, 0 0 0) / calc(0.15 * var(--shade-k, 1)));
     }
 
     .balance-card mat-card-title {

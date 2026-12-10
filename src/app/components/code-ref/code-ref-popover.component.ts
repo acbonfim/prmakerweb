@@ -203,7 +203,7 @@ const TAB_LABEL: Record<CodeRefTab, string> = { proposal: 'Proposta', current: '
   `,
   styles: [`
     .cr { display: flex; flex-direction: column; min-height: 0; color: var(--mat-sys-on-surface, var(--lt-e6edf3, #e6edf3));
-      background: var(--lt-161b22, #161b22); border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,.55);
+      background: var(--lt-161b22, #161b22); border: 1px solid var(--lt-30363d, #30363d); border-radius: 12px; box-shadow: 0 16px 48px rgb(var(--shade-rgb, 0 0 0) / calc(.55 * var(--shade-k, 1)));
       font: var(--mat-sys-body-medium); font-size: 13px; outline: none; overflow: hidden; }
     .cr.cr--popover { width: min(760px, calc(100vw - 24px)); max-height: min(70vh, 720px); animation: cr-in .12s ease-out; }
     .cr.cr--sheet { width: 100vw; max-height: 82vh; border-radius: 14px 14px 0 0; border-bottom: none; animation: cr-up .18s ease-out; }

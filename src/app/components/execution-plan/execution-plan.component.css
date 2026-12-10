@@ -168,7 +168,7 @@
   font-size: 12px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(var(--shade-rgb, 0 0 0) / calc(0.3 * var(--shade-k, 1)));
   color: var(--mat-sys-on-surface);
 }
 .plan__bar-input {
@@ -223,7 +223,7 @@
   font-size: 11px;
   line-height: 1.4;
   white-space: pre-wrap;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(var(--shade-rgb, 0 0 0) / calc(0.3 * var(--shade-k, 1)));
   border-bottom: 1px solid rgb(var(--ink-rgb) / 0.06);
 }
 .plan__state-hint { font-size: 12px; }
@@ -664,7 +664,7 @@
   margin: 4px 0 6px;
   padding: 6px 8px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgb(var(--shade-rgb, 0 0 0) / calc(0.3 * var(--shade-k, 1)));
   overflow-x: auto;
 }
 .plan-md ::ng-deep pre code { padding: 0; background: transparent; }
@@ -741,7 +741,7 @@
   min-height: 0;
   border-radius: 14px;
   border-color: rgb(var(--ink-rgb) / 0.1);
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 64px rgb(var(--shade-rgb, 0 0 0) / calc(0.55 * var(--shade-k, 1)));
 }
 .plan--split .plan__steps {
   flex: 0 0 min(440px, 42%);
@@ -1406,7 +1406,7 @@
   --plan-run: var(--mat-sys-primary); --plan-warn: var(--lt-d29922, #d29922);
   --plan-muted: color-mix(in srgb, var(--mat-sys-on-surface) 45%, transparent);
   width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 560px); overflow-y: auto; border-radius: 12px; padding: 4px 0 8px;
-  background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface); box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+  background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface); box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1)));
   border: 1px solid rgb(var(--ink-rgb) / .08); font-size: 12.5px;
 }
 .run-pop__head { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; font-size: 13.5px; }

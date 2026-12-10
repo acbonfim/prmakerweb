@@ -219,11 +219,11 @@ export type KbAdminMode = 'edit' | 'new' | 'history' | 'chat' | 'project';
     .ap__form label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; }
     .ap__form input, .ap__form select, .ap__form textarea, .ap__composer textarea {
       font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; }
     .ap__form select option { background: var(--lt-2a2a2a, #2a2a2a); }
     .ap__md { font-family: 'JetBrains Mono', 'Courier New', monospace !important; font-size: 12.5px !important; line-height: 1.5; resize: vertical; }
-    .ap__preview { padding: 10px 14px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 60vh; overflow: auto; }
-    .ap__preview ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,.35); overflow-x: auto; }
+    .ap__preview { padding: 10px 14px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1))); font-size: 14px; line-height: 1.6; max-height: 60vh; overflow: auto; }
+    .ap__preview ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); overflow-x: auto; }
     .ap__preview ::ng-deep table { border-collapse: collapse; } .ap__preview ::ng-deep th, .ap__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     .ap__list { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; overflow: auto; }
     .ap__item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: none; border-radius: 8px; background: transparent;

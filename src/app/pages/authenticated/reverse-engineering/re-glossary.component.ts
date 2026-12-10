@@ -41,8 +41,8 @@ import { ReverseEngineeringService, ReverseIndexHit, ReverseModuleSummary } from
   `,
   styles: [`
     .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
-    .bar select { padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
+    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
+    .bar select { padding: 6px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
     .muted { font-size: 12px; opacity: .65; }
     .state { display: flex; justify-content: center; padding: 12px; }
     .terms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }

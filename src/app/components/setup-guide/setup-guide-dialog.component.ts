@@ -381,7 +381,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     .it__titles { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
     .it__title { font-weight: 600; font-size: 13px; }
     .it__plugin { font-size: 11.5px; opacity: .55; }
-    .gd { margin: 8px 0 4px 34px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.18); }
+    .gd { margin: 8px 0 4px 34px; padding: 10px 12px; border-radius: 10px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.18 * var(--shade-k, 1))); }
     .gd__why { margin: 0 0 6px; opacity: .85; }
     .gd__skip { display: flex; gap: 6px; align-items: center; margin: 0 0 6px; font-size: 12px; opacity: .75; }
     .gd__skip .mat-icon { font-size: 16px; width: 16px; height: 16px; }
@@ -396,7 +396,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgb(var(--ink-rgb) / .07); padding: 0 4px; border-radius: 4px; color: var(--lt-e6edf3, #e6edf3); }
     :host ::ng-deep .gd code, :host ::ng-deep .gd__steps code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 11.5px; background: rgb(var(--ink-rgb) / .07); padding: 0 4px; border-radius: 4px; color: var(--lt-e6edf3, #e6edf3); }
 
-    .cmd { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgba(0,0,0,.35); border: 1px solid rgb(var(--ink-rgb) / .08); }
+    .cmd { display: flex; align-items: center; gap: 6px; margin: 6px 0 2px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); border: 1px solid rgb(var(--ink-rgb) / .08); }
     .cmd code { flex: 1; min-width: 0; background: none; padding: 0; word-break: break-all; white-space: pre-wrap; color: var(--lt-c9d1d9, #c9d1d9); font-size: 12px; }
     .os { margin: 0 0 8px; font-size: 12.5px; }
     .os .mat-icon { font-size: 17px; width: 17px; height: 17px; vertical-align: -3px; margin-right: 4px; }

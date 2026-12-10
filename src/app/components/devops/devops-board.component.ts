@@ -412,13 +412,13 @@ function storageSet(key: string, value: string): void {
     .dvb-cell--done { border-left: 1px dashed var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
 
     .dvb-card { position: relative; box-sizing: border-box; padding: 6px 8px 6px 11px; border-radius: 4px; background: var(--surface-1, var(--lt-262b33, #262b33));
-      box-shadow: 0 1px 2px rgba(0,0,0,.35); font-size: 12.5px; cursor: grab; display: flex; flex-direction: column; gap: 3px; }
+      box-shadow: 0 1px 2px rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1))); font-size: 12.5px; cursor: grab; display: flex; flex-direction: column; gap: 3px; }
     .dvb-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px 0 0 4px; background: var(--dvb-type, var(--lt-8a8f98, #8a8f98)); }
-    .dvb-card:hover { box-shadow: 0 2px 6px rgba(0,0,0,.45); }
+    .dvb-card:hover { box-shadow: 0 2px 6px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))); }
     .dvb-card--moving { opacity: .7; }
     /* Card pintado por regra de estilo do board (cores claras do DevOps): texto escuro, como lá. */
-    .dvb-card--styled { --cc-text-1: var(--lt-1b1f24, #1b1f24); --cc-text-2: rgba(0,0,0,.72); --cc-text-3: rgba(0,0,0,.55); color: var(--lt-1b1f24, #1b1f24); }
-    .dvb-card--styled .dvb-tag { background: rgba(0,0,0,.09); }
+    .dvb-card--styled { --cc-text-1: var(--lt-1b1f24, #1b1f24); --cc-text-2: rgb(var(--shade-rgb, 0 0 0) / calc(.72 * var(--shade-k, 1))); --cc-text-3: rgb(var(--shade-rgb, 0 0 0) / calc(.55 * var(--shade-k, 1))); color: var(--lt-1b1f24, #1b1f24); }
+    .dvb-card--styled .dvb-tag { background: rgb(var(--shade-rgb, 0 0 0) / calc(.09 * var(--shade-k, 1))); }
     .dvb-card--styled .dvb-card__title:hover { color: inherit; }
     .dvb-card__top { display: flex; align-items: flex-start; gap: 4px; min-width: 0; }
     .dvb-card__icon { font-size: 15px; width: 15px; height: 15px; flex: none; margin-top: 1px; }
@@ -442,7 +442,7 @@ function storageSet(key: string, value: string): void {
     .dvb-card__off { font-size: 10.5px; color: var(--lt-d29922, #d29922); }
     .dvb-card--placeholder { min-height: 48px; opacity: .35; background: color-mix(in srgb, var(--mat-sys-primary) 25%, transparent); box-shadow: none; }
     .dvb-card--placeholder::before { display: none; }
-    .cdk-drag-preview.dvb-card { box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: grabbing; transform: rotate(2deg); }
+    .cdk-drag-preview.dvb-card { box-shadow: 0 8px 24px rgb(var(--shade-rgb, 0 0 0) / calc(.5 * var(--shade-k, 1))); cursor: grabbing; transform: rotate(2deg); }
     .cdk-drag-animating.dvb-card { transition: transform 200ms cubic-bezier(0, 0, .2, 1); }
     .dvb-cell.cdk-drop-list-dragging .dvb-card:not(.cdk-drag-placeholder) { transition: transform 200ms cubic-bezier(0, 0, .2, 1); }
     .dvb-menu .mat-mdc-menu-content { max-height: 360px; overflow: auto; }

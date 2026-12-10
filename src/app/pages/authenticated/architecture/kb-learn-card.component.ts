@@ -129,7 +129,7 @@ const SOURCE_ICONS: Record<string, string> = { devops: 'assignment', pr: 'merge'
     .lc__card { flex: 0 1 160px; } .lc__instr { flex: 1 1 260px; }
     .lc__form button mat-icon, .lc__props-head button mat-icon, .lc__send button mat-icon { font-size: 17px; width: 17px; height: 17px; margin-right: 4px; }
     input { font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px; min-width: 0;
-      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; }
     input:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     .lc__hint { margin-top: 4px; font-size: 12px; color: var(--lt-d29922, #d29922); }
     .lc__thinking { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 10px;

@@ -106,7 +106,7 @@ export function toEditable(p: { projectKey: string; sectionKey?: string | null; 
     .pe__check { width: 17px; height: 17px; flex: none; accent-color: var(--mat-sys-primary); }
     .pe__title { flex: 1; min-width: 0; font-weight: 600 !important; }
     input, select, textarea { font: inherit; font-size: 13.5px; color: inherit; padding: 7px 10px; border-radius: 8px;
-      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; min-width: 0; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); outline: none; min-width: 0; }
     input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     select option, select optgroup { background: var(--lt-2a2a2a, #2a2a2a); }
     .pe__st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; opacity: .8; white-space: nowrap; }
@@ -126,7 +126,7 @@ export function toEditable(p: { projectKey: string; sectionKey?: string | null; 
     .pe__spacer { flex: 1 1 auto; }
     .pe__muted { font-size: 11.5px; opacity: .55; }
     .pe__md { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
-    .pe__preview { padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 45vh; overflow: auto; overflow-wrap: anywhere; }
+    .pe__preview { padding: 8px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1))); font-size: 14px; line-height: 1.6; max-height: 45vh; overflow: auto; overflow-wrap: anywhere; }
     .pe__preview ::ng-deep table { border-collapse: collapse; } .pe__preview ::ng-deep th, .pe__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     @media (prefers-reduced-motion: reduce) { .pe { transition: none; } }
   `]

@@ -100,7 +100,7 @@ const QUESTIONS: Question[] = [
     .bq__head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; flex-wrap: wrap; }
     .bq__head mat-icon { font-size: 19px; width: 19px; height: 19px; color: var(--mat-sys-primary); }
     .bq__muted { font-size: 12px; opacity: .65; }
-    .bq__search { display: flex; align-items: center; gap: 6px; margin: 10px 0; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,.25);
+    .bq__search { display: flex; align-items: center; gap: 6px; margin: 10px 0; padding: 4px 10px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1)));
       border: 1px solid rgb(var(--ink-rgb) / .1); }
     .bq__search mat-icon { font-size: 18px; width: 18px; height: 18px; opacity: .6; }
     .bq__search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: inherit; font: inherit; font-size: 13.5px; padding: 4px 0; }
@@ -117,7 +117,7 @@ const QUESTIONS: Question[] = [
     .bq__state--err { color: var(--lt-f85149, #f85149); }
     .bq__list { margin-top: 10px; border-top: 1px solid rgb(var(--ink-rgb) / .08); padding-top: 8px; }
     .bq__list-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; flex-wrap: wrap; }
-    .bq__filter { margin-left: auto; width: 200px; max-width: 100%; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .12); background: rgba(0,0,0,.2);
+    .bq__filter { margin-left: auto; width: 200px; max-width: 100%; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .12); background: rgb(var(--shade-rgb, 0 0 0) / calc(.2 * var(--shade-k, 1)));
       color: inherit; font: inherit; font-size: 12.5px; padding: 3px 8px; }
     .bq__group { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .6; margin: 10px 0 2px; font-weight: 700; }
     .bq__hit { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 6px; border: none; border-radius: 6px; background: transparent;
@@ -136,7 +136,7 @@ const QUESTIONS: Question[] = [
     :host ::ng-deep .bq__md p { margin: 4px 0; }
     :host ::ng-deep .bq__md ul, :host ::ng-deep .bq__md ol { margin: 4px 0; padding-left: 20px; }
     :host ::ng-deep .bq__md code { font-size: 12px; padding: 0 4px; border-radius: 4px; background: rgb(var(--ink-rgb) / .07); white-space: nowrap; }
-    :host ::ng-deep .bq__md pre { overflow: auto; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.25); }
+    :host ::ng-deep .bq__md pre { overflow: auto; padding: 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); }
     :host ::ng-deep .bq__md pre code { white-space: pre; background: transparent; }
     :host ::ng-deep .bq__md table { border-collapse: collapse; margin: 6px 0; font-size: 12.5px; display: block; overflow-x: auto; }
     :host ::ng-deep .bq__md th, :host ::ng-deep .bq__md td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 3px 8px; text-align: left; vertical-align: top; }

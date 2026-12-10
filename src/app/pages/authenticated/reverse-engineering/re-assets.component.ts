@@ -62,7 +62,7 @@ import { readPickedFiles, unreadableMessage } from '../../../helpers/picked-file
     .spacer { flex: 1; }
     .chip { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgb(var(--ink-rgb) / .07); }
     .add { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .add input[type=text], .add input[type=url] { flex: 1 1 200px; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit;
+    .add input[type=text], .add input[type=url] { flex: 1 1 200px; padding: 6px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit;
       border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 13px; }
     .add input.short { flex: 0 1 160px; }
     .upload { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border-radius: 18px;

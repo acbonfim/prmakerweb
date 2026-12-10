@@ -52,8 +52,8 @@ import {
       position: relative; margin: 8px 0; min-width: 200px;
       max-width: min(340px, calc(100vw - 24px));
       background: var(--cc-overlay, #fff); color: var(--cc-text-1, inherit);
-      border: 1px solid var(--cc-surface-border, rgba(0,0,0,.12));
-      border-radius: var(--cc-radius-md, 12px); box-shadow: var(--cc-elev-3, 0 12px 34px rgba(0,0,0,.22));
+      border: 1px solid var(--cc-surface-border, rgb(var(--shade-rgb, 0 0 0) / calc(.12 * var(--shade-k, 1))));
+      border-radius: var(--cc-radius-md, 12px); box-shadow: var(--cc-elev-3, 0 12px 34px rgb(var(--shade-rgb, 0 0 0) / calc(.22 * var(--shade-k, 1))));
       transform-origin: top center; animation: cc-pop-in .12s ease-out;
     }
     .cc-popover-panel.above { transform-origin: bottom center; }
@@ -63,7 +63,7 @@ import {
        o CDK vira o painel pra cima por falta de espaço. */
     .cc-popover-caret {
       position: absolute; left: 50%; margin-left: -6px; width: 12px; height: 12px; rotate: 45deg;
-      background: var(--cc-overlay, #fff); border: 1px solid var(--cc-surface-border, rgba(0,0,0,.12));
+      background: var(--cc-overlay, #fff); border: 1px solid var(--cc-surface-border, rgb(var(--shade-rgb, 0 0 0) / calc(.12 * var(--shade-k, 1))));
     }
     .cc-popover-panel:not(.above) .cc-popover-caret { top: -6px; border-right: none; border-bottom: none; }
     .cc-popover-panel.above .cc-popover-caret { bottom: -6px; border-left: none; border-top: none; }

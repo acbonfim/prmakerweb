@@ -111,7 +111,7 @@ type Tab = 'open' | 'answered' | 'dismissed';
     .qs__actions, .qs__resolve { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .qs__actions button mat-icon { font-size: 17px; width: 17px; height: 17px; margin-right: 4px; }
     .qs__resolve select, .qs__resolve input { font: inherit; font-size: 13px; color: inherit; padding: 6px 8px; border-radius: 8px;
-      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgb(var(--shade-rgb, 0 0 0) / calc(.25 * var(--shade-k, 1))); }
     .qs__resolve select option { background: var(--lt-2a2a2a, #2a2a2a); }
     .qs__resolve input { flex: 1 1 200px; }
   `]

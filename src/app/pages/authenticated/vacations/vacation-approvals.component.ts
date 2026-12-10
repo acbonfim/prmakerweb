@@ -188,7 +188,7 @@ import { ShowLoadComponent } from '../../../components/showLoad/showLoad.compone
 
     .request-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgb(var(--shade-rgb, 0 0 0) / calc(0.15 * var(--shade-k, 1)));
     }
 
     .request-card mat-card-title {

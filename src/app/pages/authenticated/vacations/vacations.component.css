@@ -193,7 +193,7 @@
   border: 1px solid var(--lt-e5e7eb, #e5e7eb);
   border-radius: 10px;
   padding: 10px 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px rgb(var(--shade-rgb, 0 0 0) / calc(0.12 * var(--shade-k, 1)));
   min-width: 240px;
   max-width: 360px;
   pointer-events: none;

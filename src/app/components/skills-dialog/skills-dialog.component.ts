@@ -214,7 +214,7 @@ interface SkillInfo {
     .sk__step-body p { margin: 0 0 8px; font-size: 12.5px; color: color-mix(in srgb, var(--mat-sys-on-surface) 72%, transparent); }
     .sk__ok { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--lt-3fb950, #3fb950); }
     .sk__ok .mat-icon { font-size: 17px; width: 17px; height: 17px; }
-    .sk__cmd { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 12px; border-radius: 8px; background: rgba(0,0,0,.35);
+    .sk__cmd { display: flex; align-items: flex-start; gap: 6px; padding: 10px 6px 10px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.35 * var(--shade-k, 1)));
       border: 1px solid rgb(var(--ink-rgb) / .08); }
     .sk__cmd code { flex: 1; min-width: 0; font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 12px; line-height: 1.5;
       word-break: break-all; white-space: pre-wrap; color: var(--lt-c9d1d9, #c9d1d9); }

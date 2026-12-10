@@ -140,7 +140,7 @@ interface Shown {
     .fv__code ::ng-deep .c { color: var(--lt-8b949e, #8b949e); font-style: italic; }
     .fv__code ::ng-deep .n { color: var(--lt-79c0ff, #79c0ff); }
     .fv__md { padding: 16px 22px; font-size: 14px; line-height: 1.6; max-width: 900px; overflow-wrap: anywhere; }
-    .fv__md ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgba(0,0,0,.3); overflow-x: auto; }
+    .fv__md ::ng-deep pre { padding: 8px 10px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); overflow-x: auto; }
     .fv__md ::ng-deep code { color: inherit; font-family: 'Courier New', monospace; font-size: 12.5px; }
     .fv__md ::ng-deep a { color: var(--mat-sys-primary); }
     .fv__md ::ng-deep img { max-width: 100%; height: auto; }

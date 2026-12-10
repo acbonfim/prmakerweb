@@ -84,13 +84,13 @@ import {
   styles: [`
     .idx { display: flex; flex-direction: column; gap: 8px; }
     .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
+    .bar input { flex: 1 1 260px; padding: 8px 10px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; }
     .mode { display: inline-flex; border-radius: 8px; overflow: hidden; border: 1px solid rgb(var(--ink-rgb) / .15); }
     .mode button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border: none; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; }
     .mode button.on { background: color-mix(in srgb, var(--mat-sys-primary) 20%, transparent); color: var(--mat-sys-primary); }
     .mode mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filters select { padding: 5px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
+    .filters select { padding: 5px 8px; border-radius: 6px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); color: inherit; border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 12.5px; }
     .kinds { display: flex; flex-wrap: wrap; gap: 3px; }
     .kind { font-size: 11px; padding: 2px 6px; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .15); background: transparent; color: inherit; cursor: pointer; }
     .kind.on { background: color-mix(in srgb, var(--mat-sys-primary) 25%, transparent); border-color: var(--mat-sys-primary); }

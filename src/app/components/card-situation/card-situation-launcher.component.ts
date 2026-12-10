@@ -79,7 +79,7 @@ const ON_YOU: ReadonlySet<string> = new Set(['user', 'answer', 'ticket-open', 'q
     .sl-pop { width: min(560px, calc(100vw - 24px)); max-height: min(72vh, 640px); overflow-y: auto; scrollbar-width: thin; padding: 4px 2px;
       border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-323232, #323232)); color: var(--mat-sys-on-surface);
       border: 1px solid color-mix(in srgb, var(--lt-f0883e, #f0883e) 30%, rgb(var(--ink-rgb) / .08));
-      box-shadow: 0 12px 32px rgba(0,0,0,.45), 0 0 0 3px color-mix(in srgb, var(--lt-ffa657, #ffa657) 10%, transparent); }
+      box-shadow: 0 12px 32px rgb(var(--shade-rgb, 0 0 0) / calc(.45 * var(--shade-k, 1))), 0 0 0 3px color-mix(in srgb, var(--lt-ffa657, #ffa657) 10%, transparent); }
     .sl-pop__none { display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 16px; font-size: 13px; }
     .sl-pop__none mat-icon { color: var(--lt-3fb950, #3fb950); font-size: 18px; width: 18px; height: 18px; }
   `],

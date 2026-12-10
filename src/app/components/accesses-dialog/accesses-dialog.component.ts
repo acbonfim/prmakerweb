@@ -312,7 +312,7 @@ const OTHER_ENV = '__other';
     .ac__box-title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
     .ac__box ol { margin: 6px 0 6px 18px; padding: 0; }
     .ac__box p { margin: 6px 0; }
-    .ac__cmd { display: flex; align-items: center; gap: 6px; padding: 2px 2px 2px 12px; margin: 4px 0; border-radius: 8px; background: rgba(0,0,0,.3); }
+    .ac__cmd { display: flex; align-items: center; gap: 6px; padding: 2px 2px 2px 12px; margin: 4px 0; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); }
     .ac__cmd code { flex: 1; font-family: 'Courier New', monospace; font-size: 12px; overflow-x: auto; white-space: nowrap; }
     code { font-family: 'Courier New', monospace; font-size: 12px; overflow-wrap: anywhere; }
     .ac__row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }

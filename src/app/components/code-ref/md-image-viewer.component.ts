@@ -61,8 +61,8 @@ export interface MdImageViewerData {
     .iv__count { font-size: 12.5px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); margin-right: 6px; }
     .iv__wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
     .iv__nav { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); width: 40px; height: 64px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .14);
-      display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(20,22,26,.62); padding: 0; }
-    .iv__nav:hover:not(:disabled) { background: rgba(20,22,26,.85); }
+      display: grid; place-items: center; cursor: pointer; color: #fff; background: rgb(var(--shade-rgb, 20 22 26) / calc(.62 * var(--shade-k, 1))); padding: 0; }
+    .iv__nav:hover:not(:disabled) { background: rgb(var(--shade-rgb, 20 22 26) / calc(.85 * var(--shade-k, 1))); }
     .iv__nav:disabled { opacity: .28; cursor: default; }
     .iv__nav .mat-icon { font-size: 30px; width: 30px; height: 30px; }
     .iv__nav--prev { left: 10px; }
