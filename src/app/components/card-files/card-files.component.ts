@@ -15,14 +15,15 @@ import { PlanDocumentService } from '../execution-plan/plan-document.service';
 import { CardFilesStore } from '../work-items/card-files.store';
 import { WorkItem, formatWorkNumber } from '../work-items/work-item.model';
 import {
-  CASE_FILES_KEY, FILE_KIND_LOOKS, WorkItemFile, WorkItemFileKind, countFilesByItem, fileIcon, fileKindLook, fileMeta, filePreviewKind, fileSourceChip,
-  filesOfItem, isTextFile, normalizeFileKind, planDocumentFiles
+  CASE_FILES_KEY, FILE_KIND_LOOKS, NO_READING_HINT, WorkItemFile, WorkItemFileKind, countFilesByItem, fileIcon, fileKindLook, fileMeta, filePreviewKind,
+  fileSourceChip, filesOfItem, isRemoteFile, isTextFile, normalizeFileKind, openTargetOf, planDocumentFiles, readingChip, readingOf, remoteChip
 } from '../work-items/work-item-files';
 
 type KindTab = 'all' | WorkItemFileKind;
 
 interface FileView {
-  status: 'loading' | 'ready' | 'error' | 'none';
+  /** `remote` = evidência só no DevOps (nada guardado para mostrar). */
+  status: 'loading' | 'ready' | 'error' | 'none' | 'remote';
   blob?: Blob;
 }
 
@@ -89,6 +90,9 @@ const NARROW = '(max-width: 720px)';
                 <span class="cfi__where">
                   <mat-icon>{{ whereIcon(f) }}</mat-icon>{{ whereOf(f) }}
                   @if (chip(f); as c) { <span class="cfi__chip" [matTooltip]="c.tooltip">{{ c.label }}</span> }
+                  @if (remote(f); as c) { <span class="cfi__chip cfi__chip--remote" [matTooltip]="c.tooltip">{{ c.label }}</span> }
+                  @if (readingLabel(f); as c) { <span class="cfi__chip cfi__chip--reading" [matTooltip]="c.tooltip">{{ c.label }}</span> }
+                  @else if (reading(f)) { <span class="cfi__chip cfi__chip--reading" matTooltip="Já tem a leitura em texto — abra o arquivo e use “Ver leitura”">com leitura</span> }
                 </span>
               </span>
             </button>
@@ -117,21 +121,28 @@ const NARROW = '(max-width: 720px)';
                   @if (meta(f, true); as m) { <span class="cfd__fact">{{ m }}</span> }
                   <span class="cfd__fact cfd__where"><mat-icon>{{ whereIcon(f) }}</mat-icon>{{ whereOf(f) }}</span>
                   @if (f.createdBy) { <span class="cfd__fact">por {{ f.createdBy }}</span> }
+                  @if (remote(f); as c) { <span class="cfd__fact cfd__remote" [matTooltip]="c.tooltip">{{ c.label }}</span> }
+                  @if (readingLabel(f); as c) { <span class="cfd__fact" [matTooltip]="c.tooltip">{{ c.label }}</span> }
                 </div>
               </div>
             </div>
             <div class="cfd__toolbar" role="toolbar" aria-label="Ações do arquivo">
-              @if (f.kind === 'ticket' && isText(f)) {
+              @if (reading(f); as r) {
+                <button mat-flat-button color="primary" type="button" (click)="show(r)"><mat-icon>subject</mat-icon>Ver leitura</button>
+              }
+              @if (f.kind === 'ticket' && isText(f) && !isRemote(f)) {
                 <button mat-flat-button color="primary" type="button" (click)="copy(f, true)" [disabled]="busy() === key(f)">
                   <mat-icon>{{ copied() === key(f) ? 'check' : 'confirmation_number' }}</mat-icon>Copiar chamado
                 </button>
               }
-              @if (isText(f) && f.kind !== 'ticket') {
+              @if (isText(f) && f.kind !== 'ticket' && !isRemote(f)) {
                 <button mat-stroked-button type="button" (click)="copy(f, false)" [disabled]="busy() === key(f)">
                   <mat-icon>{{ copied() === key(f) ? 'check' : 'content_copy' }}</mat-icon>Copiar texto
                 </button>
               }
-              <button mat-stroked-button type="button" (click)="download(f)" [disabled]="busy() === key(f)"><mat-icon>download</mat-icon>Baixar</button>
+              @if (!isRemote(f)) {
+                <button mat-stroked-button type="button" (click)="download(f)" [disabled]="busy() === key(f)"><mat-icon>download</mat-icon>Baixar</button>
+              }
               <span class="cf__spacer"></span>
             </div>
             <div class="cfd__content">
@@ -140,6 +151,15 @@ const NARROW = '(max-width: 720px)';
                 @case ('error') {
                   <div class="cf__state cf__state--err" role="alert"><mat-icon>error_outline</mat-icon> Não foi possível carregar o arquivo.
                     <button mat-stroked-button type="button" (click)="reload()">Tentar de novo</button></div>
+                }
+                @case ('remote') {
+                  <div class="cf__state"><mat-icon>cloud</mat-icon>Arquivo grande demais para guardar no PRMake — o original fica só no card do Azure DevOps.
+                    @if (reading(f); as r) {
+                      <button mat-stroked-button type="button" (click)="show(r)"><mat-icon>subject</mat-icon>Ver a leitura em texto</button>
+                    } @else {
+                      <span>{{ noReadingHint }}</span>
+                    }
+                  </div>
                 }
                 @case ('none') {
                   <div class="cf__state"><mat-icon>draft</mat-icon>Este tipo de arquivo não tem visualização aqui.
@@ -191,6 +211,13 @@ export class CardFilesComponent {
   readonly look = (f: WorkItemFile) => fileKindLook(f.kind);
   readonly icon = fileIcon;
   readonly isText = isTextFile;
+  /** Evidência só no DevOps: selo com o tamanho do original; sem baixar/copiar (o guardado está vazio). */
+  readonly isRemote = isRemoteFile;
+  readonly remote = remoteChip;
+  readonly noReadingHint = NO_READING_HINT;
+  /** Leitura em texto da evidência ("Ver leitura") e o selo "Leitura de #n" do `.leitura.md` — na lista toda do card. */
+  readonly reading = (f: WorkItemFile) => readingOf(this.store().files(), f);
+  readonly readingLabel = (f: WorkItemFile) => readingChip(this.store().files(), f);
 
   /** Os do servidor + o plano completo de cada item com plano (primeiro na lista, montado na hora). */
   readonly allFiles = computed(() => [...planDocumentFiles(this.items(), this.cardType() === 'user-story'), ...this.store().files()]);
@@ -267,7 +294,19 @@ export class CardFilesComponent {
   }
 
   select(f: WorkItemFile): void {
-    this.pickedKey.set(this.key(f));
+    // Evidência só no DevOps com leitura: abre a leitura (sem leitura, o detalhe explica que ainda não há texto).
+    this.show(openTargetOf(this.store().files(), f) ?? f);
+  }
+
+  /** Abre um arquivo no detalhe; se os filtros o escondem (aba, busca, item), eles saem do caminho. */
+  show(f: WorkItemFile): void {
+    const k = this.key(f);
+    if (!this.visible().some((x) => this.key(x) === k)) {
+      this.kindTab.set('all');
+      this.query.set('');
+      if (!this.ofItem().some((x) => this.key(x) === k)) this.selected.set(undefined);
+    }
+    this.pickedKey.set(k);
     this.showDetail.set(true);
   }
 
@@ -328,6 +367,7 @@ export class CardFilesComponent {
   private load(f: WorkItemFile | null, force: boolean): void {
     const s = ++this.seq;
     if (!f) { this.view.set({ status: 'ready' }); return; }
+    if (isRemoteFile(f)) { this.view.set({ status: 'remote' }); return; }
     if (filePreviewKind(f) === 'none') { this.view.set({ status: 'none' }); return; }
     const ck = this.cacheKey(f);
     const cached = force ? undefined : this.cache.get(ck);

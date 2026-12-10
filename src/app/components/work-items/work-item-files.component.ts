@@ -12,6 +12,7 @@ import { renderMarkdown } from '../../helpers/markdown-ext';
 import { FileViewerDialogData, openFileViewer } from '../file-viewer/file-viewer-dialog.component';
 import { formatWorkNumber } from './work-item.model';
 import {
+  NO_READING_HINT,
   WorkItemFile,
   fileIcon,
   fileKindLook,
@@ -22,8 +23,13 @@ import {
   filesOfTask,
   groupFiles,
   guessUploadKind,
+  isRemoteFile,
   isTextFile,
-  normalizeFiles
+  normalizeFiles,
+  openTargetOf,
+  readingChip,
+  readingOf,
+  remoteChip
 } from './work-item-files';
 import { FilesSource } from './card-files.store';
 import { readPickedFiles, unreadableMessage } from '../../helpers/picked-files';
@@ -83,15 +89,27 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
                   </span>
                 }
                 @if (chip(f); as c) { <span class="wif__chip wif__chip--plan" [matTooltip]="c.tooltip"><mat-icon>{{ c.icon }}</mat-icon>{{ c.label }}</span> }
+                @if (remote(f); as c) { <span class="wif__chip wif__chip--remote" [matTooltip]="c.tooltip"><mat-icon>{{ c.icon }}</mat-icon>{{ c.label }}</span> }
+                @if (readingLabel(f); as c) { <span class="wif__chip wif__chip--reading" [matTooltip]="c.tooltip"><mat-icon>{{ c.icon }}</mat-icon>{{ c.label }}</span> }
+                @if (reading(f); as r) {
+                  <button type="button" class="wif__chip wif__chip--read-btn" (click)="open(r)" matTooltip="Abrir o texto escrito a partir deste arquivo"
+                          [attr.aria-label]="'Ver leitura de ' + f.name"><mat-icon>subject</mat-icon>Ver leitura</button>
+                }
                 <span class="wif__acts">
-                  <button mat-icon-button (click)="open(f)" [matTooltip]="canOpen(f) ? 'Abrir' : 'Baixar'" [attr.aria-label]="'Abrir ' + f.name"><mat-icon>{{ canOpen(f) ? 'visibility' : 'download' }}</mat-icon></button>
-                  @if (isText(f)) {
-                    <button mat-icon-button (click)="copy(f, f.kind === 'ticket')" [disabled]="busyId() === key(f)" [matTooltip]="f.kind === 'ticket' ? 'Copiar chamado' : 'Copiar texto'" [attr.aria-label]="'Copiar ' + f.name">
-                      <mat-icon>{{ copiedId() === key(f) ? 'check' : 'content_copy' }}</mat-icon>
-                    </button>
-                  }
-                  @if (canOpen(f)) {
-                    <button mat-icon-button (click)="download(f)" [disabled]="busyId() === key(f)" matTooltip="Baixar" [attr.aria-label]="'Baixar ' + f.name"><mat-icon>download</mat-icon></button>
+                  @if (isRemote(f)) {
+                    @if (!reading(f)) {
+                      <mat-icon class="wif__hint-ico" [matTooltip]="noReadingHint" [attr.aria-label]="noReadingHint">hourglass_empty</mat-icon>
+                    }
+                  } @else {
+                    <button mat-icon-button (click)="open(f)" [matTooltip]="canOpen(f) ? 'Abrir' : 'Baixar'" [attr.aria-label]="'Abrir ' + f.name"><mat-icon>{{ canOpen(f) ? 'visibility' : 'download' }}</mat-icon></button>
+                    @if (isText(f)) {
+                      <button mat-icon-button (click)="copy(f, f.kind === 'ticket')" [disabled]="busyId() === key(f)" [matTooltip]="f.kind === 'ticket' ? 'Copiar chamado' : 'Copiar texto'" [attr.aria-label]="'Copiar ' + f.name">
+                        <mat-icon>{{ copiedId() === key(f) ? 'check' : 'content_copy' }}</mat-icon>
+                      </button>
+                    }
+                    @if (canOpen(f)) {
+                      <button mat-icon-button (click)="download(f)" [disabled]="busyId() === key(f)" matTooltip="Baixar" [attr.aria-label]="'Baixar ' + f.name"><mat-icon>download</mat-icon></button>
+                    }
                   }
                 </span>
               </li>
@@ -155,6 +173,13 @@ const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
     .wif__chip mat-icon { font-size: 12px; width: 12px; height: 12px; }
     .wif__chip--item { color: var(--cc-text-2); }
     .wif__chip--plan { color: var(--mat-sys-primary); border-color: color-mix(in srgb, var(--mat-sys-primary) 40%, transparent); }
+    .wif__chip--remote { color: var(--lt-d29922, #d29922); border-color: rgba(210,153,34,.45); }
+    .wif__chip--reading { color: var(--lt-a371f7, #a371f7); border-color: color-mix(in srgb, var(--lt-a371f7, #a371f7) 45%, transparent); }
+    .wif__chip--read-btn { background: none; font: inherit; font-size: 11px; cursor: pointer; color: var(--mat-sys-primary);
+      border-color: color-mix(in srgb, var(--mat-sys-primary) 40%, transparent); }
+    .wif__chip--read-btn:hover { background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent); }
+    .wif__chip--read-btn:focus-visible { outline: 2px solid var(--mat-sys-primary); outline-offset: 1px; }
+    .wif__hint-ico { font-size: 17px; width: 17px; height: 17px; margin: 0 6px; opacity: .55; }
     .wif__acts { display: inline-flex; flex: none; }
     .wif__acts .mat-mdc-icon-button { width: 30px; height: 30px; padding: 3px; }
     .wif__acts mat-icon { font-size: 17px; width: 17px; height: 17px; }
@@ -205,6 +230,14 @@ export class WorkItemFilesComponent {
   readonly canOpen = (f: WorkItemFile) => filePreviewKind(f) !== 'none';
   readonly chip = fileSourceChip;
   readonly key = (f: WorkItemFile) => `${f.source ?? 'item'}:${f.id}`;
+  /** Evidência só no DevOps: selo com o tamanho do original; sem abrir/baixar/copiar (o guardado está vazio). */
+  readonly isRemote = isRemoteFile;
+  readonly remote = remoteChip;
+  readonly noReadingHint = NO_READING_HINT;
+  /** Leitura em texto da evidência ("Ver leitura") — procurada na lista toda (pode ser de outra sub-tarefa). */
+  readonly reading = (f: WorkItemFile) => readingOf(this.store().files(), f);
+  /** Selo "Leitura de #n" no `.leitura.md`. */
+  readonly readingLabel = (f: WorkItemFile) => readingChip(this.store().files(), f);
 
   private get itemNumber(): number {
     return this.store().itemNumber ?? 0;
@@ -216,10 +249,13 @@ export class WorkItemFilesComponent {
   }
 
   /** Abre no visualizador rico (o mesmo de "Arquivos e textos": SQL com destaque, markdown, imagem com zoom); sem prévia → baixa. */
-  open(f: WorkItemFile): void {
+  open(file: WorkItemFile): void {
+    // Evidência só no DevOps: abre a leitura dela; sem leitura ainda, só o aviso.
+    const f = openTargetOf(this.store().files(), file);
+    if (!f) { this.snack.open(NO_READING_HINT, 'Ok', { duration: 5000 }); return; }
     if (filePreviewKind(f) === 'none') { this.download(f); return; }
     // Galeria: os arquivos com prévia desta lista, na ordem da tela (← → no visualizador).
-    const list = this.groups().flatMap((g) => g.files).filter((x) => filePreviewKind(x) !== 'none');
+    const list = this.groups().flatMap((g) => g.files).filter((x) => filePreviewKind(x) !== 'none' && !isRemoteFile(x));
     const i = list.findIndex((x) => this.key(x) === this.key(f));
     if (i < 0) list.unshift(f);
     openFileViewer(this.dialog, list.map((x) => this.viewerData(x)), Math.max(0, i));
