@@ -55,8 +55,8 @@
 }
 
 .error {
-  background: color-mix(in srgb, #e5484d 18%, transparent);
-  color: #ff8a8e;
+  background: color-mix(in srgb, var(--lt-e5484d, #e5484d) 18%, transparent);
+  color: var(--lt-ff8a8e, #ff8a8e);
 }
 
 /* Editor da descrição do PR dentro do modal (mesmo painel da tela/popover) */

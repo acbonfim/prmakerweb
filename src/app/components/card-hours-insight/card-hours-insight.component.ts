@@ -181,12 +181,12 @@ function loadAverages(http: HttpClient): Promise<TeamAverages> {
     .hi__icon-btn:hover:not(:disabled) { background: var(--cc-surface-2); color: var(--cc-text-1); }
     .hi__icon-btn:disabled { opacity: .45; cursor: default; }
     .hi__icon-btn .mat-icon { font-size: 16px; width: 16px; height: 16px; }
-    .hi__sync { width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, #58a6ff 70%, transparent);
+    .hi__sync { width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 70%, transparent);
       border-right-color: transparent; animation: hi-spin .8s linear infinite; }
     @keyframes hi-spin { to { transform: rotate(360deg); } }
 
     .hi__muted { margin: 0; color: var(--cc-text-2); }
-    .hi__muted--warn { color: color-mix(in srgb, #d29922 75%, white); }
+    .hi__muted--warn { color: color-mix(in srgb, var(--lt-d29922, #d29922) 75%, white); }
     .hi__muted-inline { color: var(--cc-text-3); }
     .hi__link { padding: 0 2px; border: 0; background: none; color: var(--mat-sys-primary); font: inherit; cursor: pointer; }
     .hi__link:hover { text-decoration: underline; }
@@ -196,30 +196,30 @@ function loadAverages(http: HttpClient): Promise<TeamAverages> {
     .hi__sk-line { display: block; height: 12px; width: 70%; border-radius: 6px; }
 
     /* Barra */
-    .hi__bar { position: relative; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: visible; margin-top: 2px; }
+    .hi__bar { position: relative; height: 8px; border-radius: 999px; background: rgb(var(--ink-rgb) / .07); overflow: visible; margin-top: 2px; }
     .hi__zone { position: absolute; top: 0; bottom: 0; }
-    .hi__zone--ok { left: 0; border-radius: 999px 0 0 999px; background: color-mix(in srgb, #3fb950 12%, transparent); }
-    .hi__zone--warn { background: color-mix(in srgb, #d29922 13%, transparent); }
-    .hi__zone--bad { border-radius: 0 999px 999px 0; background: color-mix(in srgb, #f85149 12%, transparent); }
+    .hi__zone--ok { left: 0; border-radius: 999px 0 0 999px; background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 12%, transparent); }
+    .hi__zone--warn { background: color-mix(in srgb, var(--lt-d29922, #d29922) 13%, transparent); }
+    .hi__zone--bad { border-radius: 0 999px 999px 0; background: color-mix(in srgb, var(--lt-f85149, #f85149) 12%, transparent); }
     .hi__fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; transition: width .3s ease; }
-    .hi__fill--ok { background: color-mix(in srgb, #3fb950 80%, transparent); }
-    .hi__fill--neutral { background: color-mix(in srgb, #58a6ff 75%, transparent); }
-    .hi__fill--warn { background: color-mix(in srgb, #d29922 85%, transparent); }
-    .hi__fill--bad { background: color-mix(in srgb, #f85149 80%, transparent); }
-    .hi__mark { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: #79c0ff; cursor: help; }
+    .hi__fill--ok { background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 80%, transparent); }
+    .hi__fill--neutral { background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 75%, transparent); }
+    .hi__fill--warn { background: color-mix(in srgb, var(--lt-d29922, #d29922) 85%, transparent); }
+    .hi__fill--bad { background: color-mix(in srgb, var(--lt-f85149, #f85149) 80%, transparent); }
+    .hi__mark { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--lt-79c0ff, #79c0ff); cursor: help; }
     .hi__mark--plan { background: var(--cc-text-1); }
     .hi__seg { position: absolute; top: 0; bottom: 0; transition: width .3s ease, left .3s ease; }
-    .hi__seg--done { left: 0; border-radius: 999px 0 0 999px; background: color-mix(in srgb, #58a6ff 80%, transparent); }
+    .hi__seg--done { left: 0; border-radius: 999px 0 0 999px; background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 80%, transparent); }
     .hi__seg--left { border-radius: 0 999px 999px 0;
-      background: repeating-linear-gradient(135deg, color-mix(in srgb, #58a6ff 34%, transparent) 0 4px, color-mix(in srgb, #58a6ff 18%, transparent) 4px 8px); }
+      background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 34%, transparent) 0 4px, color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 18%, transparent) 4px 8px); }
     .hi__over { position: absolute; top: -2px; bottom: -2px; right: 0; border-radius: 0 999px 999px 0;
-      border: 1px solid color-mix(in srgb, #f85149 60%, transparent); background: color-mix(in srgb, #f85149 16%, transparent); pointer-events: none; }
+      border: 1px solid color-mix(in srgb, var(--lt-f85149, #f85149) 60%, transparent); background: color-mix(in srgb, var(--lt-f85149, #f85149) 16%, transparent); pointer-events: none; }
 
     .hi__legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: var(--cc-text-3); }
     .hi__legend > span { display: inline-flex; align-items: center; gap: 5px; }
     .hi__dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
-    .hi__dot--done { background: color-mix(in srgb, #58a6ff 80%, transparent); }
-    .hi__dot--left { background: color-mix(in srgb, #58a6ff 30%, transparent); }
+    .hi__dot--done { background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 80%, transparent); }
+    .hi__dot--left { background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 30%, transparent); }
     .hi__tick { display: inline-block; width: 2px; height: 10px; border-radius: 1px; background: var(--cc-text-1); }
 
     .hi__facts { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--cc-text-2); }
@@ -232,9 +232,9 @@ function loadAverages(http: HttpClient): Promise<TeamAverages> {
     .hi__ref { margin: 0; font-size: 11.5px; color: var(--cc-text-3); width: fit-content; cursor: help; }
 
     /* Tons discretos */
-    .hi__verdict strong.hi--ok, .hi--ok { color: color-mix(in srgb, #3fb950 80%, white); }
-    .hi__verdict strong.hi--warn, .hi--warn { color: color-mix(in srgb, #d29922 82%, white); }
-    .hi__verdict strong.hi--bad, .hi--bad { color: color-mix(in srgb, #f85149 78%, white); }
+    .hi__verdict strong.hi--ok, .hi--ok { color: color-mix(in srgb, var(--lt-3fb950, #3fb950) 80%, white); }
+    .hi__verdict strong.hi--warn, .hi--warn { color: color-mix(in srgb, var(--lt-d29922, #d29922) 82%, white); }
+    .hi__verdict strong.hi--bad, .hi--bad { color: color-mix(in srgb, var(--lt-f85149, #f85149) 78%, white); }
     .hi__verdict strong.hi--neutral { color: var(--cc-text-1); }
     .hi--muted { color: var(--cc-text-3); }
 

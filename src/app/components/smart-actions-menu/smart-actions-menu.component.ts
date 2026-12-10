@@ -61,7 +61,7 @@ interface SmartOption {
       display: flex; align-items: center; gap: 6px; padding: 2px 8px 8px;
       font-size: 12px; font-weight: 600;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent);
-      border-bottom: 1px solid var(--cc-surface-border, rgba(255, 255, 255, 0.08)); margin-bottom: 4px;
+      border-bottom: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / 0.08)); margin-bottom: 4px;
     }
     .sa-head mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--mat-sys-primary); }
     .sa-wrap { display: block; }
@@ -71,7 +71,7 @@ interface SmartOption {
       padding: 7px 8px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px;
       color: var(--cc-text-1, inherit); cursor: pointer;
     }
-    .sa-item:hover:not(:disabled) { background: var(--cc-surface-2, rgba(255,255,255,.06)); }
+    .sa-item:hover:not(:disabled) { background: var(--cc-surface-2, rgb(var(--ink-rgb) / .06)); }
     .sa-item:disabled { opacity: .45; cursor: default; }
     .sa-item mat-icon { flex: none; font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2, inherit); }
     .sa-item__text { display: flex; flex-direction: column; min-width: 0; }

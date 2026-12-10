@@ -51,7 +51,7 @@ import { readPickedFiles, unreadableMessage } from '../../../helpers/picked-file
   styles: [`
     .assets { padding: 12px 16px; border-radius: 10px; background: rgba(57,197,207,.05); border: 1px solid rgba(57,197,207,.25); margin: 10px 0; }
     header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
-    header mat-icon { color: #39c5cf; }
+    header mat-icon { color: var(--lt-39c5cf, #39c5cf); }
     .muted { font-size: 12px; opacity: .65; }
     .list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column; gap: 4px; }
     .list li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
@@ -60,13 +60,13 @@ import { readPickedFiles, unreadableMessage } from '../../../helpers/picked-file
     .icon { border: none; background: transparent; color: inherit; cursor: pointer; opacity: .6; display: inline-flex; }
     .icon mat-icon { font-size: 17px; width: 17px; height: 17px; }
     .spacer { flex: 1; }
-    .chip { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgba(255,255,255,.07); }
+    .chip { font-size: 11px; padding: 0 6px; border-radius: 8px; background: rgb(var(--ink-rgb) / .07); }
     .add { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .add input[type=text], .add input[type=url] { flex: 1 1 200px; padding: 6px 8px; border-radius: 6px; background: rgba(0,0,0,.3); color: inherit;
-      border: 1px solid rgba(255,255,255,.15); font: inherit; font-size: 13px; }
+      border: 1px solid rgb(var(--ink-rgb) / .15); font: inherit; font-size: 13px; }
     .add input.short { flex: 0 1 160px; }
     .upload { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 6px 12px; border-radius: 18px;
-      border: 1px solid rgba(255,255,255,.25); font-size: 13px; }
+      border: 1px solid rgb(var(--ink-rgb) / .25); font-size: 13px; }
     .upload input { display: none; }
   `]
 })

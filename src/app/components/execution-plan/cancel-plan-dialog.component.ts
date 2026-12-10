@@ -65,27 +65,27 @@ const REASONS = [
     </div>
   `,
   styles: [`
-    .cpd { color: var(--mat-sys-on-surface); background: var(--surface-1, #2a2a2a); }
-    .cpd__head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 18px; background: var(--surface-2, #323232); }
-    .cpd__icon { color: #f47067; }
+    .cpd { color: var(--mat-sys-on-surface); background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a)); }
+    .cpd__head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 18px; background: var(--surface-2, var(--lt-323232, #323232)); }
+    .cpd__icon { color: var(--lt-f47067, #f47067); }
     .cpd__title { flex: 1; font-weight: 600; font-size: 15px; }
     .cpd__body { padding: 12px 18px; display: flex; flex-direction: column; gap: 8px; }
     .cpd__lead { margin: 0 0 4px; font-size: 12.5px; opacity: .7; }
-    .cpd__opt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); cursor: pointer; font-size: 13px; }
+    .cpd__opt { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .12); cursor: pointer; font-size: 13px; }
     .cpd__opt small { display: block; font-size: 11.5px; opacity: .65; }
     .cpd__opt--on { border-color: color-mix(in srgb, var(--mat-sys-primary) 55%, transparent); background: color-mix(in srgb, var(--mat-sys-primary) 7%, transparent); }
     .cpd__opt input { margin-top: 3px; accent-color: var(--mat-sys-primary); }
-    .cpd__text { border: 1px solid rgba(255,255,255,.14); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 8px 10px; resize: vertical; }
+    .cpd__text { border: 1px solid rgb(var(--ink-rgb) / .14); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 13px; padding: 8px 10px; resize: vertical; }
     .cpd__warn { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12px; opacity: .8; }
     .cpd__warn mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .cpd__alt { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; font-size: 12.5px;
       background: rgba(142,108,240,.09); border: 1px solid rgba(196,167,255,.25); }
     .cpd__alt small { opacity: .7; }
     .sp-av { width: 32px; height: 32px; flex: none; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff;
-      background: radial-gradient(circle at 30% 25%, #d9c6ff, #8e6cf0 55%, #5a3fb8); }
-    .cpd__foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, #323232); }
+      background: radial-gradient(circle at 30% 25%, var(--lt-d9c6ff, #d9c6ff), var(--lt-8e6cf0, #8e6cf0) 55%, var(--lt-5a3fb8, #5a3fb8)); }
+    .cpd__foot { display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, var(--lt-323232, #323232)); }
     .cpd__spacer { flex: 1; }
-    .cpd__talk { background: linear-gradient(135deg, #8e6cf0, #6a4fd0) !important; color: #fff !important; }
+    .cpd__talk { background: linear-gradient(135deg, var(--lt-8e6cf0, #8e6cf0), var(--lt-6a4fd0, #6a4fd0)) !important; color: #fff !important; }
   `]
 })
 export class CancelPlanDialogComponent {

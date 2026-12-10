@@ -197,8 +197,8 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
       gap: 10px;
       padding: 8px 10px;
       border-radius: 8px;
-      background: var(--surface-input, #1f1f1f);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--surface-input, var(--lt-1f1f1f, #1f1f1f));
+      border: 1px solid rgb(var(--ink-rgb) / 0.06);
     }
     .pr-skeleton__avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
     .pr-skeleton__main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -229,13 +229,13 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
     :host ::ng-deep .pr-orderlist .p-listbox-option {
       padding: 0;
       border-radius: 8px;
-      background: var(--surface-input, #1f1f1f);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--surface-input, var(--lt-1f1f1f, #1f1f1f));
+      border: 1px solid rgb(var(--ink-rgb) / 0.06);
       color: var(--mat-sys-on-surface);
     }
     :host ::ng-deep .pr-orderlist .p-listbox-option:hover,
     :host ::ng-deep .pr-orderlist .p-listbox-option.p-focus {
-      background: var(--surface-input, #1f1f1f);
+      background: var(--surface-input, var(--lt-1f1f1f, #1f1f1f));
       border-color: color-mix(in srgb, var(--mat-sys-primary) 55%, transparent);
     }
     :host ::ng-deep .pr-orderlist .p-listbox-option-selected {
@@ -272,8 +272,8 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
       color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent);
     }
     .pr-tool.mat-mdc-icon-button:not(:disabled):hover { color: var(--mat-sys-primary); }
-    .pr-tool--bolt.mat-mdc-icon-button { color: color-mix(in srgb, #d29922 80%, transparent); }
-    .pr-tool--bolt.mat-mdc-icon-button:hover { color: #d29922; }
+    .pr-tool--bolt.mat-mdc-icon-button { color: color-mix(in srgb, var(--lt-d29922, #d29922) 80%, transparent); }
+    .pr-tool--bolt.mat-mdc-icon-button:hover { color: var(--lt-d29922, #d29922); }
     .pr-tool .mat-icon { font-size: 17px; width: 17px; height: 17px; }
     /* Mesma técnica do ⟳ do painel: gira o ícone no próprio centro */
     .pr-tool .mat-icon.pr-tool__spin {
@@ -286,7 +286,7 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
       .pr-tool .mat-icon.pr-tool__spin { animation-duration: 2.5s; }
     }
     .pr-item__status { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .pr-item__stale { color: #d29922; font-size: 18px; width: 18px; height: 18px; }
+    .pr-item__stale { color: var(--lt-d29922, #d29922); font-size: 18px; width: 18px; height: 18px; }
 
     .pr-chip {
       font-size: 11px;
@@ -297,11 +297,11 @@ export function filterPrs(prs: GithubPullRequest[], values: FilterValues): Githu
       border: 1px solid transparent;
     }
     /* Cores do GitHub: aberto (verde), mergeado (lilás), fechado (vermelho) */
-    .pr-chip--open { color: #3fb950; background: rgba(63, 185, 80, 0.15); border-color: rgba(63, 185, 80, 0.4); }
-    .pr-chip--merged { color: #a371f7; background: rgba(163, 113, 247, 0.15); border-color: rgba(163, 113, 247, 0.4); }
-    .pr-chip--closed { color: #f85149; background: rgba(248, 81, 73, 0.15); border-color: rgba(248, 81, 73, 0.4); }
-    .pr-chip--legacy { color: #8b949e; background: transparent; border-color: rgba(139, 148, 158, 0.5); border-style: dashed; }
-    .pr-chip--draft { color: #8b949e; background: rgba(139, 148, 158, 0.15); border-color: rgba(139, 148, 158, 0.4); }
+    .pr-chip--open { color: var(--lt-3fb950, #3fb950); background: rgba(63, 185, 80, 0.15); border-color: rgba(63, 185, 80, 0.4); }
+    .pr-chip--merged { color: var(--lt-a371f7, #a371f7); background: rgba(163, 113, 247, 0.15); border-color: rgba(163, 113, 247, 0.4); }
+    .pr-chip--closed { color: var(--lt-f85149, #f85149); background: rgba(248, 81, 73, 0.15); border-color: rgba(248, 81, 73, 0.4); }
+    .pr-chip--legacy { color: var(--lt-8b949e, #8b949e); background: transparent; border-color: rgba(139, 148, 158, 0.5); border-style: dashed; }
+    .pr-chip--draft { color: var(--lt-8b949e, #8b949e); background: rgba(139, 148, 158, 0.15); border-color: rgba(139, 148, 158, 0.4); }
   `]
 })
 export class GithubPrListComponent {

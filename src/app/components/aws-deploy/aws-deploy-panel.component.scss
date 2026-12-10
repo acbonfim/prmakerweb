@@ -1,20 +1,20 @@
-// 0100: aba AWS da Bancada. Cores de status do app: ok #3fb950, info #58a6ff, warn #e3b341, bad #f85149.
+// 0100: aba AWS da Bancada. Cores de status do app: ok var(--lt-3fb950, #3fb950), info var(--lt-58a6ff, #58a6ff), warn var(--lt-e3b341, #e3b341), bad var(--lt-f85149, #f85149).
 :host {
   display: block;
   min-width: 0;
-  --aws-border: var(--cc-surface-border, rgba(255, 255, 255, .08));
-  --aws-muted: var(--cc-text-2, rgba(255, 255, 255, .66));
-  --aws-faint: var(--cc-text-3, rgba(255, 255, 255, .45));
+  --aws-border: var(--cc-surface-border, rgb(var(--ink-rgb) / .08));
+  --aws-muted: var(--cc-text-2, rgb(var(--ink-rgb) / .66));
+  --aws-faint: var(--cc-text-3, rgb(var(--ink-rgb) / .45));
   --aws-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   container-type: inline-size;
   container-name: aws;
 }
 
 // Tom (cor) de veredito/status: os componentes usam var(--tc)
-.aws-tone--ok { --tc: #3fb950; }
-.aws-tone--info { --tc: #58a6ff; }
-.aws-tone--warn { --tc: #e3b341; }
-.aws-tone--bad { --tc: #f85149; }
+.aws-tone--ok { --tc: var(--lt-3fb950, #3fb950); }
+.aws-tone--info { --tc: var(--lt-58a6ff, #58a6ff); }
+.aws-tone--warn { --tc: var(--lt-e3b341, #e3b341); }
+.aws-tone--bad { --tc: var(--lt-f85149, #f85149); }
 .aws-tone--muted { --tc: var(--aws-faint); }
 
 .aws-spin { animation: aws-spin 1.4s linear infinite; }
@@ -31,7 +31,7 @@
   gap: 8px 10px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--surface-1, #262b33);
+  background: var(--surface-1, var(--lt-262b33, #262b33));
   border: 1px solid var(--aws-border);
 }
 .aws__head-icon {
@@ -41,8 +41,8 @@
   width: 32px;
   height: 32px;
   border-radius: 9px;
-  background: color-mix(in srgb, #ff9900 16%, transparent);
-  .mat-icon { color: #ff9900; font-size: 20px; width: 20px; height: 20px; }
+  background: color-mix(in srgb, var(--lt-ff9900, #ff9900) 16%, transparent);
+  .mat-icon { color: var(--lt-ff9900, #ff9900); font-size: 20px; width: 20px; height: 20px; }
 }
 .aws__who { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .aws__when { font-size: 13px; }
@@ -74,9 +74,9 @@
   border-radius: 10px;
   font-size: 13px;
   line-height: 1.5;
-  background: color-mix(in srgb, #e3b341 8%, var(--surface-1, #262b33));
-  border: 1px solid color-mix(in srgb, #e3b341 35%, transparent);
-  > .mat-icon { flex: none; color: #e3b341; }
+  background: color-mix(in srgb, var(--lt-e3b341, #e3b341) 8%, var(--surface-1, var(--lt-262b33, #262b33)));
+  border: 1px solid color-mix(in srgb, var(--lt-e3b341, #e3b341) 35%, transparent);
+  > .mat-icon { flex: none; color: var(--lt-e3b341, #e3b341); }
 }
 .aws__manual-text { min-width: 0; }
 .aws__cmd {
@@ -106,7 +106,7 @@
   color: var(--aws-muted);
   font-size: 13px;
 }
-.aws__state--error .mat-icon { color: #f85149; }
+.aws__state--error .mat-icon { color: var(--lt-f85149, #f85149); }
 
 // ── Estado vazio ──
 .aws__empty {
@@ -121,7 +121,7 @@
   ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
   code { font-family: var(--aws-mono); font-size: 12px; }
 }
-.aws__empty-icon { font-size: 34px; width: 34px; height: 34px; color: #ff9900; }
+.aws__empty-icon { font-size: 34px; width: 34px; height: 34px; color: var(--lt-ff9900, #ff9900); }
 
 .aws__n {
   display: inline-block;
@@ -152,9 +152,9 @@
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--aws-muted);
-  background: color-mix(in srgb, #58a6ff 8%, transparent);
-  border: 1px solid color-mix(in srgb, #58a6ff 22%, transparent);
-  .mat-icon { flex: none; color: #58a6ff; font-size: 17px; width: 17px; height: 17px; margin-top: 1px; }
+  background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 22%, transparent);
+  .mat-icon { flex: none; color: var(--lt-58a6ff, #58a6ff); font-size: 17px; width: 17px; height: 17px; margin-top: 1px; }
 }
 
 // ── Tabela por ambiente: o nosso código está lá? ──
@@ -162,7 +162,7 @@
   --envt-cols: minmax(110px, 150px) minmax(0, 1fr) 118px 104px;
   border-radius: 10px;
   border: 1px solid var(--aws-border);
-  background: var(--surface-1, #262b33);
+  background: var(--surface-1, var(--lt-262b33, #262b33));
   overflow: hidden;
 }
 .envt__head {
@@ -300,7 +300,7 @@
 .pt__log {
   grid-column: 1 / -1;
   > summary {
-    display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #f85149; font-size: 12px;
+    display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--lt-f85149, #f85149); font-size: 12px;
     .mat-icon { font-size: 15px; width: 15px; height: 15px; }
   }
   pre { max-height: 320px; }
@@ -356,7 +356,7 @@ pre {
 // ── Blocos: Nosso código, Logs, Outros recursos ──
 .aws__block {
   border-radius: 12px;
-  background: var(--surface-1, #262b33);
+  background: var(--surface-1, var(--lt-262b33, #262b33));
   border: 1px solid var(--aws-border);
   padding: 0 14px;
   > summary {
@@ -433,7 +433,7 @@ a.log__group:hover { color: var(--mat-sys-primary); text-decoration: underline; 
 }
 details.aws__note { display: block; }
 .aws__note--warn {
-  > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: #e3b341; }
+  > summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--lt-e3b341, #e3b341); }
   ul { margin: 4px 0 0; padding-left: 22px; color: var(--aws-muted); }
 }
 

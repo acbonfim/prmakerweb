@@ -69,7 +69,7 @@ export type PanelPopoverKind = 'description' | 'rootCause';
 
     .popover-trigger--label { white-space: nowrap; }
     .popover-trigger__filled {
-      color: #3fb950;
+      color: var(--lt-3fb950, #3fb950);
       font-size: 16px;
       width: 16px;
       height: 16px;

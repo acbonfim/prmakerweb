@@ -149,7 +149,7 @@ interface Draft {
   `,
   styleUrls: ['../governance-shared.css'],
   styles: [`
-    .lsn { border-top: 1px solid var(--cc-border, rgba(255,255,255,.08)); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+    .lsn { border-top: 1px solid var(--cc-border, rgb(var(--ink-rgb) / .08)); padding: 10px 0; display: flex; flex-direction: column; gap: 6px; }
     .lsn--retired { opacity: .6; }
     .lsn__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .lsn__code { font-weight: 600; }
@@ -159,7 +159,7 @@ interface Draft {
     .lsn__sources { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .lsn__form textarea, .lsn__form input { width: 100%; }
     .lsn-signal { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0;
-      border-top: 1px solid var(--cc-border, rgba(255,255,255,.08)); }
+      border-top: 1px solid var(--cc-border, rgb(var(--ink-rgb) / .08)); }
     .lsn-signal__text { flex: 1 1 320px; }
   `],
 })

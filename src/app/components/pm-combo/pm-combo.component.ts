@@ -115,7 +115,7 @@ const isOption = (v: unknown): v is PmComboOption => !!v && typeof v === 'object
   styles: [`
     :host { display: block; min-width: 0; }
     .pmc { display: flex; align-items: center; flex-wrap: nowrap; gap: 4px; min-height: 32px; box-sizing: border-box; padding: 0 2px 0 8px; cursor: text;
-      border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); border-radius: 8px; background: var(--surface-input, #1a1f28);
+      border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); border-radius: 8px; background: var(--surface-input, var(--lt-1a1f28, #1a1f28));
       transition: border-color .12s, box-shadow .12s; min-width: 0; }
     .pmc:hover:not(.pmc--disabled) { border-color: color-mix(in srgb, var(--mat-sys-on-surface) 32%, transparent); }
     .pmc--focus, .pmc--focus:hover:not(.pmc--disabled) { border-color: color-mix(in srgb, var(--mat-sys-primary) 75%, transparent);
@@ -147,7 +147,7 @@ const isOption = (v: unknown): v is PmComboOption => !!v && typeof v === 'object
     .pmc-chip__ico { font-size: 14px; width: 14px; height: 14px; }
     .pmc-chip button { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 0; border-radius: 50%; padding: 0; background: none;
       color: var(--cc-text-3); cursor: pointer; }
-    .pmc-chip button:hover { color: var(--cc-text-1); background: rgba(255,255,255,.12); }
+    .pmc-chip button:hover { color: var(--cc-text-1); background: rgb(var(--ink-rgb) / .12); }
     .pmc-chip button mat-icon { font-size: 13px; width: 13px; height: 13px; }
 
     :host(.pm-combo--sm) .pmc { min-height: 28px; padding-left: 7px; }

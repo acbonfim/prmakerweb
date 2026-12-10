@@ -96,36 +96,36 @@ const QUESTIONS: Question[] = [
   `,
   styles: [`
     :host { display: block; }
-    .bq { margin: 12px 0 8px; padding: 10px 12px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+    .bq { margin: 12px 0 8px; padding: 10px 12px 12px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .08); background: rgb(var(--ink-rgb) / .02); }
     .bq__head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; flex-wrap: wrap; }
     .bq__head mat-icon { font-size: 19px; width: 19px; height: 19px; color: var(--mat-sys-primary); }
     .bq__muted { font-size: 12px; opacity: .65; }
     .bq__search { display: flex; align-items: center; gap: 6px; margin: 10px 0; padding: 4px 10px; border-radius: 8px; background: rgba(0,0,0,.25);
-      border: 1px solid rgba(255,255,255,.1); }
+      border: 1px solid rgb(var(--ink-rgb) / .1); }
     .bq__search mat-icon { font-size: 18px; width: 18px; height: 18px; opacity: .6; }
     .bq__search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: inherit; font: inherit; font-size: 13.5px; padding: 4px 0; }
     .bq__clear { border: none; background: transparent; color: inherit; cursor: pointer; opacity: .6; display: flex; padding: 0; }
     .bq__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px; }
-    .bq__card { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1);
-      background: rgba(255,255,255,.03); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-    .bq__card:hover { background: rgba(255,255,255,.06); }
+    .bq__card { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgb(var(--ink-rgb) / .1);
+      background: rgb(var(--ink-rgb) / .03); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+    .bq__card:hover { background: rgb(var(--ink-rgb) / .06); }
     .bq__card--on { border-color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent); }
     .bq__card mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; opacity: .85; }
     .bq__title { flex: 1; }
     .bq__count { font-size: 11.5px; opacity: .6; }
     .bq__state { display: flex; align-items: center; gap: 8px; padding: 10px 2px; font-size: 13px; }
-    .bq__state--err { color: #f85149; }
-    .bq__list { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 8px; }
+    .bq__state--err { color: var(--lt-f85149, #f85149); }
+    .bq__list { margin-top: 10px; border-top: 1px solid rgb(var(--ink-rgb) / .08); padding-top: 8px; }
     .bq__list-head { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; margin-bottom: 4px; flex-wrap: wrap; }
-    .bq__filter { margin-left: auto; width: 200px; max-width: 100%; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); background: rgba(0,0,0,.2);
+    .bq__filter { margin-left: auto; width: 200px; max-width: 100%; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .12); background: rgba(0,0,0,.2);
       color: inherit; font: inherit; font-size: 12.5px; padding: 3px 8px; }
     .bq__group { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; opacity: .6; margin: 10px 0 2px; font-weight: 700; }
     .bq__hit { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 6px; border: none; border-radius: 6px; background: transparent;
       color: inherit; font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
-    .bq__hit:hover, .bq__hit--on { background: rgba(255,255,255,.05); }
-    .bq__id { flex: none; font-family: ui-monospace, monospace; font-size: 11.5px; padding: 0 6px; border-radius: 6px; background: rgba(255,255,255,.08);
+    .bq__hit:hover, .bq__hit--on { background: rgb(var(--ink-rgb) / .05); }
+    .bq__id { flex: none; font-family: ui-monospace, monospace; font-size: 11.5px; padding: 0 6px; border-radius: 6px; background: rgb(var(--ink-rgb) / .08);
       color: var(--mat-sys-primary); }
-    .bq__item { margin: 2px 0 10px 12px; padding: 8px 12px; border-left: 2px solid var(--mat-sys-primary); background: rgba(255,255,255,.02); border-radius: 0 6px 6px 0; }
+    .bq__item { margin: 2px 0 10px 12px; padding: 8px 12px; border-left: 2px solid var(--mat-sys-primary); background: rgb(var(--ink-rgb) / .02); border-radius: 0 6px 6px 0; }
     .bq__item-foot { display: flex; align-items: center; gap: 10px; margin-top: 6px; flex-wrap: wrap; }
     .bq__link { display: inline-flex; align-items: center; gap: 4px; border: none; background: transparent; color: var(--mat-sys-primary); font: inherit;
       font-size: 12.5px; cursor: pointer; padding: 0; }
@@ -135,11 +135,11 @@ const QUESTIONS: Question[] = [
     :host ::ng-deep .bq__md h2, :host ::ng-deep .bq__md h3, :host ::ng-deep .bq__md h4 { font-size: 14px; margin: 4px 0 6px; }
     :host ::ng-deep .bq__md p { margin: 4px 0; }
     :host ::ng-deep .bq__md ul, :host ::ng-deep .bq__md ol { margin: 4px 0; padding-left: 20px; }
-    :host ::ng-deep .bq__md code { font-size: 12px; padding: 0 4px; border-radius: 4px; background: rgba(255,255,255,.07); white-space: nowrap; }
+    :host ::ng-deep .bq__md code { font-size: 12px; padding: 0 4px; border-radius: 4px; background: rgb(var(--ink-rgb) / .07); white-space: nowrap; }
     :host ::ng-deep .bq__md pre { overflow: auto; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.25); }
     :host ::ng-deep .bq__md pre code { white-space: pre; background: transparent; }
     :host ::ng-deep .bq__md table { border-collapse: collapse; margin: 6px 0; font-size: 12.5px; display: block; overflow-x: auto; }
-    :host ::ng-deep .bq__md th, :host ::ng-deep .bq__md td { border: 1px solid rgba(255,255,255,.12); padding: 3px 8px; text-align: left; vertical-align: top; }
+    :host ::ng-deep .bq__md th, :host ::ng-deep .bq__md td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 3px 8px; text-align: left; vertical-align: top; }
   `]
 })
 export class KbByQuestionComponent {

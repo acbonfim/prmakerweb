@@ -29,7 +29,7 @@ import { EpicSummary, epicColor, epicStatusLook } from './epic.logic';
   styles: [`
     :host { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
     :host:empty { display: none; }
-    .epc { --epc: #7a5cff; display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 220px; height: 24px; padding: 0 9px 0 7px;
+    .epc { --epc: var(--lt-7a5cff, #7a5cff); display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 220px; height: 24px; padding: 0 9px 0 7px;
       border-radius: 999px; font-size: 12px; text-decoration: none; white-space: nowrap; color: color-mix(in srgb, var(--epc) 70%, white);
       background: color-mix(in srgb, var(--epc) 14%, transparent); border: 1px solid color-mix(in srgb, var(--epc) 40%, transparent); }
     .epc:hover { background: color-mix(in srgb, var(--epc) 24%, transparent); }

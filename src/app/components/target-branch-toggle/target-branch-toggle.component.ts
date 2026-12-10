@@ -66,9 +66,9 @@ export interface TargetBranchOption {
     /* Cada opção é um "chip" independente e totalmente arredondado. O !important vence
        as regras do grupo do Material, que zeram os cantos dos itens do meio. */
     :host ::ng-deep .pr-toggle .mat-button-toggle {
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      border: 1px solid rgb(var(--ink-rgb) / 0.12) !important;
       border-radius: 8px !important;
-      background: var(--surface-input, #1f1f1f);
+      background: var(--surface-input, var(--lt-1f1f1f, #1f1f1f));
       color: color-mix(in srgb, var(--mat-sys-on-surface) 78%, transparent);
       overflow: hidden;
     }

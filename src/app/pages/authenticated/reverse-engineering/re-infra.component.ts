@@ -116,7 +116,7 @@ interface Group { service: string; label: string; items: ReverseInfraResource[];
   styles: [`
     :host { display: block; }
     .state { display: flex; justify-content: center; padding: 24px; }
-    .empty { display: flex; gap: 12px; padding: 18px; border-radius: 8px; background: rgba(255,255,255,.04); margin: 12px 0; }
+    .empty { display: flex; gap: 12px; padding: 18px; border-radius: 8px; background: rgb(var(--ink-rgb) / .04); margin: 12px 0; }
     .muted { font-size: 12px; opacity: .65; }
     .acc { margin: 12px 0; }
     .acc header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -124,16 +124,16 @@ interface Group { service: string; label: string; items: ReverseInfraResource[];
     .spacer { flex: 1; }
     .warn { margin: 10px 0; padding: 8px 12px; border-radius: 8px; background: rgba(210,153,34,.08); border: 1px solid rgba(210,153,34,.3); font-size: 13px; }
     .warn summary { cursor: pointer; display: flex; align-items: center; gap: 6px; }
-    .warn mat-icon { font-size: 17px; width: 17px; height: 17px; color: #d29922; }
+    .warn mat-icon { font-size: 17px; width: 17px; height: 17px; color: var(--lt-d29922, #d29922); }
     .warn ul { margin: 6px 0; padding-left: 20px; }
     .seg { display: flex; gap: 2px; margin: 12px 0 8px; flex-wrap: wrap; }
-    .seg button { border: 1px solid rgba(255,255,255,.15); background: transparent; color: inherit; padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 13px; }
+    .seg button { border: 1px solid rgb(var(--ink-rgb) / .15); background: transparent; color: inherit; padding: 4px 12px; border-radius: 14px; cursor: pointer; font-size: 13px; }
     .seg button.on { background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); border-color: transparent; }
     .n { margin-left: 6px; font-size: 11px; opacity: .75; }
-    .filter { width: 100%; max-width: 480px; margin: 4px 0 8px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: inherit; }
-    .grp { margin: 6px 0; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 6px 12px; }
+    .filter { width: 100%; max-width: 480px; margin: 4px 0 8px; padding: 6px 10px; border-radius: 6px; border: 1px solid rgb(var(--ink-rgb) / .2); background: transparent; color: inherit; }
+    .grp { margin: 6px 0; border: 1px solid rgb(var(--ink-rgb) / .08); border-radius: 8px; padding: 6px 12px; }
     .grp > summary { cursor: pointer; font-weight: 600; }
-    .res { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13px; }
+    .res { padding: 8px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); font-size: 13px; }
     .res__head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
     .res__head b { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; word-break: break-all; }
     .kv { display: flex; gap: 10px; padding-left: 4px; }
@@ -142,7 +142,7 @@ interface Group { service: string; label: string; items: ReverseInfraResource[];
     .v { word-break: break-word; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
     pre { overflow-x: auto; font-size: 11.5px; padding: 8px; border-radius: 6px; background: rgba(0,0,0,.3); margin: 6px 0; max-height: 320px; }
     .sum { border-collapse: collapse; font-size: 13px; }
-    .sum td { padding: 3px 14px 3px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .sum td { padding: 3px 14px 3px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
   `]
 })

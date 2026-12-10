@@ -32,7 +32,7 @@ export interface AvatarStackPerson {
       position: relative;
       display: inline-flex;
       border-radius: 50%;
-      box-shadow: 0 0 0 2px var(--ring, var(--surface-1, #262b33));
+      box-shadow: 0 0 0 2px var(--ring, var(--surface-1, var(--lt-262b33, #262b33)));
     }
     .stack-item + .stack-item { margin-left: calc(var(--overlap) * -1); }
     /* "+N" por cima de todos: sempre legível. */
@@ -42,7 +42,7 @@ export interface AvatarStackPerson {
       align-items: center; justify-content: center;
       font-weight: 600;
       color: var(--mat-sys-on-surface);
-      background: color-mix(in srgb, var(--mat-sys-on-surface) 16%, var(--surface-1, #262b33));
+      background: color-mix(in srgb, var(--mat-sys-on-surface) 16%, var(--surface-1, var(--lt-262b33, #262b33)));
     }
   `],
 })

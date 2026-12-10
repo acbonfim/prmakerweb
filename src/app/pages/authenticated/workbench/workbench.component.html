@@ -4,9 +4,11 @@
 <!-- DevOps fora do ar/sem integração: a Bancada continua com itens, plano, especialista e timeline (dados do PRMake) -->
 @let body = found || cardState() === 'error';
 @let cf = cardFull();
+<!-- 0127: cabeçalho herói (o do Mako) — card, etiquetas e as ações principais num só cartão; o resto no "⋯". -->
+<div class="wb-hero" [class.wb-hero--found]="found && cf">
 <header class="wb-head">
   <div class="wb-head__row">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wb-search" data-tour="wb-search">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wb-search" [class.wb-search--hidden]="found && cf" data-tour="wb-search">
       <mat-icon matPrefix class="wb-search__lead">handyman</mat-icon>
       <input matInput inputmode="numeric" autocomplete="off" placeholder="Nº do card"
              aria-label="Número do card" [(ngModel)]="query" (keyup.enter)="search()"/>
@@ -18,7 +20,9 @@
 
     @if (found && cf) {
       <div class="wb-card" data-tour="wb-card">
-        <mat-icon class="wb-card__type" [svgIcon]="typeIcon()" [matTooltip]="typeLabel()" [attr.aria-label]="typeLabel()"></mat-icon>
+        <span class="ds-tile wb-card__tile" [attr.data-tone]="cardType() === 'user-story' ? 'blue' : 'red'">
+          <mat-icon class="wb-card__type" [svgIcon]="typeIcon()" [matTooltip]="typeLabel()" [attr.aria-label]="typeLabel()"></mat-icon>
+        </span>
         <span class="wb-card__num">#{{ card() }}</span>
         <span class="wb-card__title" [matTooltip]="title()" matTooltipShowDelay="600">{{ title() || 'Sem título' }}</span>
         @if (cf.sla; as sla) { <app-sla-badge class="wb-card__sla" [sla]="sla" /> }
@@ -157,18 +161,64 @@
       </span>
     }
 
-    @if (found && cf) {
-      <button mat-icon-button type="button" class="wb-icon-btn" matTooltip="Detalhes do card (campos, histórico, comentários)"
-              aria-label="Detalhes do card" (click)="openDetails()"><mat-icon>info_outline</mat-icon></button>
-      @if (devOpsUrl(); as url) {
-        <a mat-icon-button class="wb-icon-btn" [href]="url" target="_blank" rel="noopener" matTooltip="Abrir no DevOps"
-           aria-label="Abrir no DevOps"><mat-icon>open_in_new</mat-icon></a>
-      }
+    @if (body) {
+      <span class="wb-actions">
+          @let hc = hoursChip();
+          <!-- Rodada 5: o card abre num modal que cresce a partir do botão (a mesma animação da linha do tempo) -->
+          <button mat-stroked-button type="button" class="wb-act" data-tour="wb-card-btn" aria-haspopup="dialog"
+                  (click)="showCard($any($event.currentTarget))"
+                  [matTooltip]="'Card: horas (lançar +1h, +2h, +4h…), dados e ' + (cardType() === 'user-story' ? 'descrição e critérios de aceite' : 'Repro Steps') + ' — abre num modal'">
+            <mat-icon>description</mat-icon>Card
+            @if (hc) { <span class="wb-hours-chip wb-hours-chip--{{ hc.tone }}" [matTooltip]="hc.tooltip">{{ hc.text }}</span> }
+          </button>
+  
+          <!-- Como na tela de PR: a timeline abre em tela cheia (o componente fica montado fora da tela) -->
+          <button mat-stroked-button type="button" class="wb-act" data-tour="wb-timeline-btn"
+                  (click)="openTimeline($any($event.currentTarget))" aria-label="Linha do tempo"
+                  matTooltip="Linha do tempo do card (comentários, Teams, publicações) — abre em tela cheia">
+            <mat-icon>forum</mat-icon><span class="wb-act__label">Linha do tempo</span>
+            @if (timelineCount(); as n) { <span class="wb-act__count">{{ n }}</span> }
+          </button>
+  
+          <!-- PRs do card + ações do GitHub e do DevOps (botão "PRs (n)" que abre o modal) -->
+          @if (found && cf) {
+            <span class="wb-prs" data-tour="wb-prs">
+              <app-workbench-prs [card]="card()" [cardType]="cardType()" [cardFull]="cf"
+                                 (countChange)="prCount.set($event)" (devopsChanged)="reload()"></app-workbench-prs>
+            </span>
+            <!-- Só sem análise válida no card: depois da análise inicial, o caminho é pelos itens e pelo Especialista -->
+            @if (canRequestAnalysis() || analyzing()) {
+              <button mat-stroked-button type="button" class="wb-act wb-analyze" data-tour="wb-analyze"
+                      [disabled]="analyzing() || planActive()"
+                      [matTooltip]="planActive() ? 'Já há um plano em andamento — continue pelo plano' : 'Pede ao Claude a análise deste card (fila de execução)'"
+                      (click)="analyze()">
+                @if (analyzing()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon [svgIcon]="typeIcon()"></mat-icon> }
+                {{ cardType() === 'user-story' ? 'Analisar US' : 'Analisar bug' }}
+              </button>
+            } @else if (handledByItems() && !currentPlan()) {
+              <!-- 0117 (card 79155): tratado pelos itens, sem a análise do botão — sugestões, situação e fechamento acompanham os itens -->
+              <span class="wb-handling" data-testid="wb-handling"
+                    matTooltip="Este card está sendo tratado pelos itens de trabalho, sem a análise do botão. A situação, as sugestões (estimativa, horas) e o fechamento acompanham os itens; a análise do padrão continua disponível pelo Especialista.">
+                <mat-icon>construction</mat-icon> Em tratamento pelos itens
+              </span>
+            }
+          }
+        </span>
     }
-    <button mat-icon-button type="button" class="wb-icon-btn wb-icon-btn--help" data-tour="wb-help"
-            matTooltip="Como usar esta tela (tour guiado e guia completo)" aria-label="Como usar esta tela" (click)="openHelp()">
-      <mat-icon>help_outline</mat-icon>
+    <!-- 0127: ações pouco usadas num popover -->
+    <button type="button" class="ds-iconbtn wb-more" [matMenuTriggerFor]="moreMenu" matTooltip="Mais ações" aria-label="Mais ações" data-tour="wb-help">
+      <mat-icon>more_horiz</mat-icon>
     </button>
+    <mat-menu #moreMenu="matMenu" class="ds-more-menu" xPosition="before">
+      <div class="ds-pop__title" (click)="$event.stopPropagation()">Mais ações</div>
+      @if (found && cf) {
+        <button mat-menu-item (click)="openDetails()"><mat-icon>info_outline</mat-icon><span>Detalhes do card<small>Campos, histórico e comentários</small></span></button>
+        @if (devOpsUrl(); as url) {
+          <a mat-menu-item [href]="url" target="_blank" rel="noopener"><mat-icon>open_in_new</mat-icon><span>Abrir no DevOps<small>Numa aba nova do navegador</small></span></a>
+        }
+      }
+      <button mat-menu-item (click)="openHelp()"><mat-icon>help_outline</mat-icon><span>Como usar esta tela<small>Tour guiado e guia completo</small></span></button>
+    </mat-menu>
   </div>
 </header>
 
@@ -179,52 +229,9 @@
                     [userName]="au.name" [authorLabel]="au.label" [openedAt]="au.openedAt" [updatedAt]="au.updatedAt"
                     [starterName]="starter()?.name ?? ''" [starterPhoto]="starterPhoto()" [starterAt]="starter()?.at ?? null"
                     [facts]="facts()">
-    <ng-container ngProjectAs="[info-actions]">
-      <span class="wb-actions">
-        @let hc = hoursChip();
-        <!-- Rodada 5: o card abre num modal que cresce a partir do botão (a mesma animação da linha do tempo) -->
-        <button mat-stroked-button type="button" class="wb-act" data-tour="wb-card-btn" aria-haspopup="dialog"
-                (click)="showCard($any($event.currentTarget))"
-                [matTooltip]="'Card: horas (lançar +1h, +2h, +4h…), dados e ' + (cardType() === 'user-story' ? 'descrição e critérios de aceite' : 'Repro Steps') + ' — abre num modal'">
-          <mat-icon>description</mat-icon>Card
-          @if (hc) { <span class="wb-hours-chip wb-hours-chip--{{ hc.tone }}" [matTooltip]="hc.tooltip">{{ hc.text }}</span> }
-        </button>
-
-        <!-- Como na tela de PR: a timeline abre em tela cheia (o componente fica montado fora da tela) -->
-        <button mat-stroked-button type="button" class="wb-act" data-tour="wb-timeline-btn"
-                (click)="openTimeline($any($event.currentTarget))" aria-label="Linha do tempo"
-                matTooltip="Linha do tempo do card (comentários, Teams, publicações) — abre em tela cheia">
-          <mat-icon>forum</mat-icon><span class="wb-act__label">Linha do tempo</span>
-          @if (timelineCount(); as n) { <span class="wb-act__count">{{ n }}</span> }
-        </button>
-
-        <!-- PRs do card + ações do GitHub e do DevOps (botão "PRs (n)" que abre o modal) -->
-        @if (found && cf) {
-          <span class="wb-prs" data-tour="wb-prs">
-            <app-workbench-prs [card]="card()" [cardType]="cardType()" [cardFull]="cf"
-                               (countChange)="prCount.set($event)" (devopsChanged)="reload()"></app-workbench-prs>
-          </span>
-          <!-- Só sem análise válida no card: depois da análise inicial, o caminho é pelos itens e pelo Especialista -->
-          @if (canRequestAnalysis() || analyzing()) {
-            <button mat-stroked-button type="button" class="wb-act wb-analyze" data-tour="wb-analyze"
-                    [disabled]="analyzing() || planActive()"
-                    [matTooltip]="planActive() ? 'Já há um plano em andamento — continue pelo plano' : 'Pede ao Claude a análise deste card (fila de execução)'"
-                    (click)="analyze()">
-              @if (analyzing()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon [svgIcon]="typeIcon()"></mat-icon> }
-              {{ cardType() === 'user-story' ? 'Analisar US' : 'Analisar bug' }}
-            </button>
-          } @else if (handledByItems() && !currentPlan()) {
-            <!-- 0117 (card 79155): tratado pelos itens, sem a análise do botão — sugestões, situação e fechamento acompanham os itens -->
-            <span class="wb-handling" data-testid="wb-handling"
-                  matTooltip="Este card está sendo tratado pelos itens de trabalho, sem a análise do botão. A situação, as sugestões (estimativa, horas) e o fechamento acompanham os itens; a análise do padrão continua disponível pelo Especialista.">
-              <mat-icon>construction</mat-icon> Em tratamento pelos itens
-            </span>
-          }
-        }
-      </span>
-    </ng-container>
   </app-pr-info-card>
 }
+</div>
 
 @switch (cardState()) {
   @case ('idle') {

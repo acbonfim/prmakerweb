@@ -86,8 +86,8 @@ interface AlertDefinition {
       gap: 10px;
       margin: 12px 4px 0 4px;
       padding: 8px 14px;
-      background-color: var(--surface-2, #2f2f2f);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background-color: var(--surface-2, var(--lt-2f2f2f, #2f2f2f));
+      border: 1px solid rgb(var(--ink-rgb) / 0.08);
       border-radius: 10px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
@@ -128,14 +128,14 @@ interface AlertDefinition {
     }
 
     .alert--warn {
-      color: #ffb74d;
+      color: var(--lt-ffb74d, #ffb74d);
       background-color: rgba(255, 152, 0, 0.14);
       border: 1px solid rgba(255, 152, 0, 0.35);
       cursor: help;
     }
 
     .alert--ok {
-      color: #81c784;
+      color: var(--lt-81c784, #81c784);
       background-color: rgba(76, 175, 80, 0.14);
       border: 1px solid rgba(76, 175, 80, 0.35);
     }

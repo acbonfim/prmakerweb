@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background-color: var(--surface-3, #252525);
+  background-color: var(--surface-3, var(--lt-252525, #252525));
   border-radius: 10px;
   padding: 10px 16px;
   /* Nas telas de referência (plugin/usuários) a altura do header é definida pelos
@@ -69,8 +69,8 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  background-color: var(--surface-3, #252525);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--surface-3, var(--lt-252525, #252525));
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
   border-radius: 10px;
   padding: 10px 14px;
   margin-top: 12px;
@@ -145,8 +145,8 @@
 }
 .pr-case-compact { flex: 1 1 auto; min-height: 0; }
 .pr-case-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center;
-  border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.12); color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); font-size: 13px; }
-.pr-case-empty mat-icon { color: #c4a7ff; font-size: 32px; width: 32px; height: 32px; }
+  border-radius: 10px; border: 1px dashed rgb(var(--ink-rgb) / 0.12); color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); font-size: 13px; }
+.pr-case-empty mat-icon { color: var(--lt-c4a7ff, #c4a7ff); font-size: 32px; width: 32px; height: 32px; }
 
 /* 0081: a linha do tempo fica montada fora da tela (carga, rascunho, tempo real) e só aparece em tela cheia. */
 .pr-timeline-host { display: none; }
@@ -219,8 +219,8 @@
     box-sizing: border-box;
     margin: 0 calc(-1 * var(--cime-content-pad, 8px));
     padding: 4px var(--cime-content-pad, 8px);
-    background: #14181d;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--lt-14181d, #14181d);
+    border-bottom: 1px solid rgb(var(--ink-rgb) / 0.08);
   }
 
   .pr-tab {
@@ -268,7 +268,7 @@
     color: var(--mat-sys-on-surface);
   }
 
-  .pr-tab__count--you { background: #d29922; color: #1f1f1f; }
+  .pr-tab__count--you { background: var(--lt-d29922, #d29922); color: var(--lt-1f1f1f, #1f1f1f); }
 
   /* 0081: a aba "Especialista" tem altura fixa e rola por dentro (o campo de escrever fica sempre à vista). */
   .pr-timeline.pr-tab-panel--on .pr-case-compact {
@@ -339,7 +339,7 @@
     border-left: none;
     border-right: none;
     padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    background-color: #1a1f27;
+    background-color: var(--lt-1a1f27, #1a1f27);
   }
 
   .page-header { margin-bottom: 8px; }
@@ -372,8 +372,8 @@
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background-color: var(--surface-1, #2a2a2a);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
   border-radius: 10px;
 }
 
@@ -413,8 +413,8 @@
   gap: 12px;
   padding: 32px 28px;
   text-align: center;
-  background-color: var(--surface-1, #2a2a2a);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background-color: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
   border-radius: 12px;
 }
 
@@ -425,7 +425,7 @@
   font-size: 40px;
   width: 40px;
   height: 40px;
-  color: #d29922;
+  color: var(--lt-d29922, #d29922);
 }
 
 .integrations-block__list {
@@ -445,7 +445,7 @@
   font-size: 13px;
 }
 
-.integrations-block__list mat-icon { font-size: 16px; width: 16px; height: 16px; color: #d29922; }
+.integrations-block__list mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--lt-d29922, #d29922); }
 
 /* Atalho da home (0051): o painel aberto por ?focus= pisca a borda por um instante. */
 .pr-focus {
@@ -459,9 +459,9 @@
 
 /* 0087: aviso de desligamento da tela */
 .pr-deprecation { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin: 0 0 10px; padding: 12px 16px; border-radius: 12px;
-  background: color-mix(in srgb, #d29922 14%, transparent); border: 1px solid color-mix(in srgb, #d29922 55%, transparent);
+  background: color-mix(in srgb, var(--lt-d29922, #d29922) 14%, transparent); border: 1px solid color-mix(in srgb, var(--lt-d29922, #d29922) 55%, transparent);
   animation: pr-deprecation-in .3s ease both; }
-.pr-deprecation__icon { color: #d29922; font-size: 26px; width: 26px; height: 26px; flex: none; }
+.pr-deprecation__icon { color: var(--lt-d29922, #d29922); font-size: 26px; width: 26px; height: 26px; flex: none; }
 .pr-deprecation__text { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.45; }
 .pr-deprecation__text strong { font-size: 14px; }
 .pr-deprecation__actions { display: inline-flex; flex-wrap: wrap; gap: 8px; }

@@ -158,15 +158,15 @@ CREATE NONCLUSTERED INDEX IX_language_StandardLanguage_01 ON language.StandardLa
     .preset:hover { color: var(--cc-text-1); }
     .notice { margin-bottom: 10px; }
     .result { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--cc-surface-border); display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
-    .result--block { border-color: color-mix(in srgb, #d03b3b 70%, transparent); background: color-mix(in srgb, #d03b3b 8%, transparent); }
-    .result--warn { border-color: color-mix(in srgb, #d29922 60%, transparent); }
+    .result--block { border-color: color-mix(in srgb, var(--lt-d03b3b, #d03b3b) 70%, transparent); background: color-mix(in srgb, var(--lt-d03b3b, #d03b3b) 8%, transparent); }
+    .result--warn { border-color: color-mix(in srgb, var(--lt-d29922, #d29922) 60%, transparent); }
     .result--preview { border-style: dashed; }
     .result__line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .sep { color: var(--cc-text-3); }
     .dec { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-2); }
-    .dec--block { color: #f85149; }
-    .dec--warn { color: #d29922; }
-    .dec--ok { color: #3fb950; }
+    .dec--block { color: var(--lt-f85149, #f85149); }
+    .dec--warn { color: var(--lt-d29922, #d29922); }
+    .dec--ok { color: var(--lt-3fb950, #3fb950); }
     .findings { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
     .finding { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--mat-sys-on-surface) 4%, transparent); }
     .finding--focus { outline: 1px solid color-mix(in srgb, var(--mat-sys-primary) 60%, transparent); }

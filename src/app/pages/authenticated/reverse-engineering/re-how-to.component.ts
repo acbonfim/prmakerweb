@@ -117,11 +117,11 @@ import { REVERSE_DOCS, ReverseModule } from '../../../services/reverse-engineeri
     .cmd button:hover { opacity: 1; }
     .cmd button mat-icon, .cmd__icon { font-size: 17px; width: 17px; height: 17px; }
     .cmd__label { width: 120px; flex: none; font-size: 12px; opacity: .8; }
-    .cmd--all { border: 1px dashed rgba(255,255,255,.18); }
+    .cmd--all { border: 1px dashed rgb(var(--ink-rgb) / .18); }
     .how__redo { margin: 4px 0; }
     .how__redo summary { cursor: pointer; }
     .muted { font-size: 12px; opacity: .7; margin-top: 4px; }
-    .warn { font-size: 12.5px; color: #d29922; margin-top: 4px; }
+    .warn { font-size: 12.5px; color: var(--lt-d29922, #d29922); margin-top: 4px; }
     code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
   `]
 })

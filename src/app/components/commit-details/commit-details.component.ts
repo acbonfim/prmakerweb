@@ -33,8 +33,8 @@ import { getCommitAuthor, getCommitDate, getCommitDescription, getCommitSha, get
       display: flex;
       flex-direction: column;
       gap: 6px;
-      background: var(--surface-1, #2a2a2a);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+      border: 1px solid rgb(var(--ink-rgb) / 0.06);
       border-radius: 12px;
       padding: 16px;
     }

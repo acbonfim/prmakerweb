@@ -103,7 +103,7 @@ interface Suggestion {
     .dvd__spacer { flex: 1; }
     .dvd__send mat-icon { margin-right: 4px; }
     .dvd__suggest { position: absolute; left: 8px; top: calc(100% + 2px); z-index: 8; min-width: 260px; max-width: min(460px, 90%); padding: 4px;
-      display: flex; flex-direction: column; border-radius: 10px; background: var(--surface-3, #3a3f48); border: 1px solid rgba(255,255,255,.08);
+      display: flex; flex-direction: column; border-radius: 10px; background: var(--surface-3, var(--lt-3a3f48, #3a3f48)); border: 1px solid rgb(var(--ink-rgb) / .08);
       box-shadow: 0 8px 24px rgba(0,0,0,.35); }
     .dvd__suggest button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0; background: transparent; color: inherit;
       font: inherit; font-size: 13px; padding: 6px 8px; border-radius: 6px; cursor: pointer; min-width: 0; }
@@ -118,8 +118,8 @@ interface Suggestion {
     .dvd__empty { padding: 8px 2px; }
     .dvd__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     .dvd__item { display: flex; gap: 10px; align-items: flex-start; }
-    .dvd__bubble { flex: 1; min-width: 0; border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); border-radius: 10px; padding: 8px 12px;
-      background: color-mix(in srgb, var(--surface-2, #2e343f) 70%, transparent); }
+    .dvd__bubble { flex: 1; min-width: 0; border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); border-radius: 10px; padding: 8px 12px;
+      background: color-mix(in srgb, var(--surface-2, var(--lt-2e343f, #2e343f)) 70%, transparent); }
     .dvd__meta { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--cc-text-3); margin-bottom: 4px; }
     .dvd__meta b { color: var(--cc-text-1); font-weight: 600; font-size: 13px; }
     .dvd__edited { font-style: italic; }

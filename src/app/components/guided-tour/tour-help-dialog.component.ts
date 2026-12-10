@@ -71,8 +71,8 @@ export type TourHelpResult = { tour: true } | { from: string } | undefined;
     </div>
   `,
   styles: [`
-    .th { display: flex; flex-direction: column; max-height: 88vh; color: var(--mat-sys-on-surface); background: var(--surface-1, #2a2a2a); }
-    .th__head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 18px; background: var(--surface-2, #323232); }
+    .th { display: flex; flex-direction: column; max-height: 88vh; color: var(--mat-sys-on-surface); background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a)); }
+    .th__head { display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 18px; background: var(--surface-2, var(--lt-323232, #323232)); }
     .th__icon { color: var(--mat-sys-primary); }
     .th__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .th__title { font-weight: 600; font-size: 15px; }
@@ -81,12 +81,12 @@ export type TourHelpResult = { tour: true } | { from: string } | undefined;
     .th__tips { padding: 10px 14px; border-radius: 12px; font-size: 13px; background: rgba(142,108,240,.1); border: 1px solid rgba(196,167,255,.25); }
     .th__tips ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.55; }
     .th__group h3 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; opacity: .6; }
-    .th__item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .th__item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .th__item-text { flex: 1; min-width: 0; font-size: 13px; }
     .th__item-text p { margin: 3px 0 0; line-height: 1.5; opacity: .8; }
     .th__show { flex: none; }
     .th__na { flex: none; font-size: 11.5px; opacity: .5; padding-top: 4px; }
-    .th__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, #323232); }
+    .th__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; background: var(--surface-2, var(--lt-323232, #323232)); }
     .th__hint { font-size: 12px; opacity: .6; }
     .th__spacer { flex: 1; }
     @media (max-width: 600px) { .th__item { flex-direction: column; gap: 4px; } }

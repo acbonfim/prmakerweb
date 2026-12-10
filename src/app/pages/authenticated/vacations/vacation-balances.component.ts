@@ -166,14 +166,14 @@ import { BalanceModalComponent } from './components/balance-modal.component';
 
     .period-section {
       padding: 12px;
-      background: #f5f5f5;
+      background: var(--lt-f5f5f5, #f5f5f5);
       border-radius: 8px;
     }
 
     .period-section h4 {
       margin: 0 0 8px 0;
       font-size: 14px;
-      color: #1976d2;
+      color: var(--lt-1976d2, #1976d2);
     }
 
     .period-section p {
@@ -191,7 +191,7 @@ import { BalanceModalComponent } from './components/balance-modal.component';
       display: flex;
       justify-content: space-around;
       padding: 16px;
-      background: #e3f2fd;
+      background: var(--lt-e3f2fd, #e3f2fd);
       border-radius: 8px;
     }
 
@@ -211,15 +211,15 @@ import { BalanceModalComponent } from './components/balance-modal.component';
     .day-value {
       font-size: 20px;
       font-weight: bold;
-      color: #1976d2;
+      color: var(--lt-1976d2, #1976d2);
     }
 
     .day-value.used {
-      color: #f57c00;
+      color: var(--lt-f57c00, #f57c00);
     }
 
     .day-value.remaining {
-      color: #4caf50;
+      color: var(--lt-4caf50, #4caf50);
     }
 
     .empty-state {

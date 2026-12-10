@@ -57,7 +57,7 @@ let cache: Promise<FlowView[]> | null = null;
     .wif__lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .wif__ico { font-size: 14px; width: 14px; height: 14px; flex: none; }
     .wif__st--done { opacity: .75; }
-    .wif__st--done .wif__ico { color: #2e7d32; }
+    .wif__st--done .wif__ico { color: var(--lt-2e7d32, #2e7d32); }
     .wif__st--current { border-color: var(--wif-c); color: var(--wif-c); font-weight: 600;
                         background: color-mix(in srgb, var(--wif-c) 12%, transparent); }
     .wif__st--absent { opacity: .45; text-decoration: line-through; }

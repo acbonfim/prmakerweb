@@ -167,8 +167,8 @@ export interface UserSessionDialogData {
     .tab { border: 1px solid var(--cc-surface-border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
     .tab__head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .state { font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
-    .state--active { color: #3fb950; } .state--busy { color: #58a6ff; } .state--background { color: #8b949e; } .state--away { color: #d29922; }
-    .busy { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #58a6ff; margin-top: 6px; }
+    .state--active { color: var(--lt-3fb950, #3fb950); } .state--busy { color: var(--lt-58a6ff, #58a6ff); } .state--background { color: var(--lt-8b949e, #8b949e); } .state--away { color: var(--lt-d29922, #d29922); }
+    .busy { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--lt-58a6ff, #58a6ff); margin-top: 6px; }
     .busy mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; margin: 10px 0 0; }
     .facts div { min-width: 0; }
@@ -190,12 +190,12 @@ export interface UserSessionDialogData {
     tr.clickable { cursor: pointer; }
     tr.clickable:hover td { background: color-mix(in srgb, var(--mat-sys-on-surface) 5%, transparent); }
     tr.sel td { background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
-    .res { color: #3fb950; } .res--fail { color: #f85149; }
+    .res { color: var(--lt-3fb950, #3fb950); } .res--fail { color: var(--lt-f85149, #f85149); }
     .path { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; max-height: 320px; overflow: auto; }
     .path__item { display: flex; gap: 8px; align-items: baseline; font-size: 12.5px; padding: 3px 0; border-bottom: 1px dashed transparent; flex-wrap: wrap; }
     .path__time { color: var(--cc-text-3); font-size: 11px; min-width: 104px; font-variant-numeric: tabular-nums; }
     .path__kind { font-size: 11px; min-width: 48px; color: var(--cc-text-2); }
-    .path__item--error .path__kind { color: #f85149; }
+    .path__item--error .path__kind { color: var(--lt-f85149, #f85149); }
     .path__item--view .path__name { font-weight: 600; }
   `],
 })

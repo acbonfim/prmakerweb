@@ -6,9 +6,12 @@
         <mat-icon aria-hidden="true">chevron_left</mat-icon>
       </button>
     }
-    <div class="tabbar__scroll" #strip (scroll)="updateArrows()" (wheel)="onWheel($event)">
+    <!-- 0127: arrastar e soltar muda a ordem das abas (guardada). -->
+    <div class="tabbar__scroll" #strip (scroll)="updateArrows()" (wheel)="onWheel($event)"
+         cdkDropList cdkDropListOrientation="horizontal" cdkDropListLockAxis="x" (cdkDropListDropped)="drop($event)">
       @for (tab of tabs.tabs(); track tab.id; let i = $index) {
         <div class="tab"
+             cdkDrag [cdkDragStartDelay]="{ touch: 350, mouse: 0 }" cdkDragPreviewClass="tab-drag-preview"
              role="tab"
              tabindex="0"
              [class.tab--active]="tab.id === tabs.activeId()"
@@ -23,7 +26,11 @@
              (keydown.enter)="select(tab)"
              (keydown.space)="select(tab); $event.preventDefault()"
              (keydown)="onKey($event, i)">
-          <mat-icon class="tab__icon" aria-hidden="true">{{ tab.icon }}</mat-icon>
+          <span class="tab__icon-wrap">
+            <mat-icon class="tab__icon" aria-hidden="true">{{ tab.icon }}</mat-icon>
+            @if (waiting(tab)) { <span class="tab__pulse" aria-hidden="true"></span> }
+          </span>
+          <div *cdkDragPlaceholder class="tab tab--placeholder"></div>
           <!-- O corpo é quem trunca: o botão de fechar fica fora dele e nunca some. -->
           <div class="tab__body">
             <div class="tab__line">
@@ -76,8 +83,7 @@
     <span class="tab__status" [class]="'tab__status tab__status--' + st.tone">{{ st.text }}</span>
   }
   @if (waiting(tab)) {
-    <mat-icon class="tab__ind tab__ind--warn" aria-label="Aguardando você">hourglass_top</mat-icon>
-    @if (tall()) { <span class="tab__text tab__text--warn">Aguardando você</span> }
+    <span class="tab__wait" aria-label="Aguardando você"><mat-icon aria-hidden="true">front_hand</mat-icon>@if (tall()) { <span>Aguardando você</span> }</span>
   }
   @if (plan(tab); as p) {
     <span class="tab__plan">

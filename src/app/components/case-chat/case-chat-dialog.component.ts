@@ -1,3 +1,4 @@
+import { SpecialistAvatarComponent, SpecialistKind } from './specialist-avatar.component';
 import { CaseLiveComponent } from './case-live.component';
 import {
   AfterViewInit,
@@ -92,7 +93,7 @@ const TYPING_EVERY_MS = 4000;
 @Component({
   selector: 'app-case-chat-dialog',
   standalone: true,
-  imports: [DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
+  imports: [SpecialistAvatarComponent, DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
     PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, SpecialistToolsComponent, ComposerSuggestComponent, TokenUsageComponent, CaseChoiceComponent,
     WorkRefHighlightDirective, CaseLiveComponent],
   templateUrl: './case-chat-dialog.component.html',
@@ -118,6 +119,8 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
   readonly starters = startersOf(this.data.cardType);
   /** 0112: conversa do Especialista do PRMake (Governança) — sem ferramentas de card nem itens. */
   readonly prmake = this.data.cardType === 'prmake';
+  /** 0127: tom do robozinho do especialista. */
+  readonly spKind: SpecialistKind = this.data.cardType === 'epic' ? 'epic' : this.data.cardType === 'prmake' ? 'prmake' : 'case';
   readonly myId = (this.me?.externalId ?? '').toLowerCase();
 
   readonly chat = this.room.chat;

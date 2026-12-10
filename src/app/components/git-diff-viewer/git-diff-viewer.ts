@@ -67,30 +67,30 @@ interface FileChange {
       max-height: max(240px, calc(100dvh - 580px));
       overflow-y: auto;
       overflow-x: auto;
-      border: 1px solid #30363d;
+      border: 1px solid var(--lt-30363d, #30363d);
       border-radius: 6px;
-      background-color: #0d1117;
+      background-color: var(--lt-0d1117, #0d1117);
     }
 
     .diff-container {
       font-family: 'Courier New', monospace;
       font-size: 14px;
-      color: #c9d1d9;
+      color: var(--lt-c9d1d9, #c9d1d9);
       min-width: fit-content;
       padding: 8px;
     }
 
     .file-change {
-      border: 1px solid #30363d;
+      border: 1px solid var(--lt-30363d, #30363d);
       border-radius: 6px;
       overflow: hidden;
       min-width: 800px;
     }
 
     .file-header {
-      background-color: #161b22;
+      background-color: var(--lt-161b22, #161b22);
       padding: 12px 16px;
-      border-bottom: 1px solid #30363d;
+      border-bottom: 1px solid var(--lt-30363d, #30363d);
       position: sticky;
       top: 0;
       z-index: 10;
@@ -115,17 +115,17 @@ interface FileChange {
     }
 
     .badge.modified {
-      background-color: #9e6a03;
+      background-color: var(--lt-9e6a03, #9e6a03);
       color: #fff;
     }
 
     .badge.added {
-      background-color: #238636;
+      background-color: var(--lt-238636, #238636);
       color: #fff;
     }
 
     .badge.deleted {
-      background-color: #da3633;
+      background-color: var(--lt-da3633, #da3633);
       color: #fff;
     }
 
@@ -135,29 +135,29 @@ interface FileChange {
     }
 
     .additions {
-      color: #3fb950;
+      color: var(--lt-3fb950, #3fb950);
       font-weight: 600;
     }
 
     .deletions {
-      color: #f85149;
+      color: var(--lt-f85149, #f85149);
       font-weight: 600;
     }
 
     .diff-content {
       overflow-x: visible;
-      background-color: #0d1117;
+      background-color: var(--lt-0d1117, #0d1117);
     }
 
     .diff-table {
       width: 100%;
       border-collapse: collapse;
-      background-color: #0d1117;
+      background-color: var(--lt-0d1117, #0d1117);
       table-layout: auto;
     }
 
     .diff-table tr {
-      border-top: 1px solid #21262d;
+      border-top: 1px solid var(--lt-21262d, #21262d);
     }
 
     .line-number {
@@ -165,20 +165,20 @@ interface FileChange {
       min-width: 50px;
       padding: 2px 10px;
       text-align: right;
-      color: #6e7681;
+      color: var(--lt-6e7681, #6e7681);
       font-size: 12px;
       user-select: none;
       vertical-align: top;
-      background-color: #0d1117;
+      background-color: var(--lt-0d1117, #0d1117);
       white-space: nowrap;
     }
 
     .old-line {
-      border-right: 1px solid #21262d;
+      border-right: 1px solid var(--lt-21262d, #21262d);
     }
 
     .new-line {
-      border-right: 1px solid #21262d;
+      border-right: 1px solid var(--lt-21262d, #21262d);
     }
 
     .line-content {
@@ -210,7 +210,7 @@ interface FileChange {
     }
 
     .line-addition .line-marker {
-      color: #3fb950;
+      color: var(--lt-3fb950, #3fb950);
     }
 
     .line-deletion {
@@ -222,21 +222,21 @@ interface FileChange {
     }
 
     .line-deletion .line-marker {
-      color: #f85149;
+      color: var(--lt-f85149, #f85149);
     }
 
     .line-context {
-      background-color: #0d1117;
+      background-color: var(--lt-0d1117, #0d1117);
     }
 
     .line-info {
-      background-color: #161b22;
-      color: #6e7681;
+      background-color: var(--lt-161b22, #161b22);
+      color: var(--lt-6e7681, #6e7681);
       font-style: italic;
     }
 
     .line-info .line-number {
-      background-color: #161b22;
+      background-color: var(--lt-161b22, #161b22);
     }
 
     /* Customizar scrollbar */
@@ -246,21 +246,21 @@ interface FileChange {
     }
 
     .diff-container-wrapper::-webkit-scrollbar-track {
-      background: #161b22;
+      background: var(--lt-161b22, #161b22);
       border-radius: 6px;
     }
 
     .diff-container-wrapper::-webkit-scrollbar-thumb {
-      background: #30363d;
+      background: var(--lt-30363d, #30363d);
       border-radius: 6px;
     }
 
     .diff-container-wrapper::-webkit-scrollbar-thumb:hover {
-      background: #484f58;
+      background: var(--lt-484f58, #484f58);
     }
 
     .diff-container-wrapper::-webkit-scrollbar-corner {
-      background: #161b22;
+      background: var(--lt-161b22, #161b22);
     }
   `]
 })

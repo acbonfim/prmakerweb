@@ -79,7 +79,7 @@ export function isQaValidationStep(key: string | null | undefined): boolean {
   `,
   styles: [`
     .qa-dlg__title { display: flex; align-items: center; gap: 8px; }
-    .qa-dlg__title .mat-icon { color: #3fb950; }
+    .qa-dlg__title .mat-icon { color: var(--lt-3fb950, #3fb950); }
     .qa-dlg { min-width: min(440px, 80vw); }
     .qa-dlg__text { margin: 0 0 12px; }
     .qa-dlg__check-label { display: block; font-weight: 600; }
@@ -92,8 +92,8 @@ export function isQaValidationStep(key: string | null | undefined): boolean {
     @keyframes qa-spin { to { transform: rotate(360deg); } }
     .qa-dlg__line { display: flex; align-items: flex-start; gap: 6px; margin: 0 0 8px; }
     .qa-dlg__line .mat-icon { flex: none; font-size: 20px; width: 20px; height: 20px; }
-    .qa-dlg__line--ok { color: #7ee2a8; }
-    .qa-dlg__line--error { color: #ff9d97; }
+    .qa-dlg__line--ok { color: var(--lt-7ee2a8, #7ee2a8); }
+    .qa-dlg__line--error { color: var(--lt-ff9d97, #ff9d97); }
   `],
 })
 export class QaCompleteDialogComponent {

@@ -3,8 +3,8 @@
   display: block;
   --uc-ink-2: var(--cc-text-2);
   --uc-ink-3: var(--cc-text-3);
-  --uc-grid: #2c2c2a;
-  --uc-base: #383835;
+  --uc-grid: var(--lt-2c2c2a, #2c2c2a);
+  --uc-base: var(--lt-383835, #383835);
   --hm-empty: color-mix(in srgb, var(--mat-sys-on-surface) 5%, transparent);
 }
 
@@ -27,8 +27,8 @@
   min-width: 140px;
   padding: 8px 10px;
   border-radius: 8px;
-  background: #1a1a19;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--lt-1a1a19, #1a1a19);
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
   font-size: 12px;
   pointer-events: none;

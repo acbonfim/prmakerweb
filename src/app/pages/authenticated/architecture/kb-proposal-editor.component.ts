@@ -100,25 +100,25 @@ export function toEditable(p: { projectKey: string; sectionKey?: string | null; 
   `,
   styles: [`
     :host { display: block; }
-    .pe { border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: rgba(255,255,255,.02); transition: opacity .15s; }
+    .pe { border: 1px solid rgb(var(--ink-rgb) / .1); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: rgb(var(--ink-rgb) / .02); transition: opacity .15s; }
     .pe--off { opacity: .55; }
     .pe__row { display: flex; align-items: center; gap: 8px; }
     .pe__check { width: 17px; height: 17px; flex: none; accent-color: var(--mat-sys-primary); }
     .pe__title { flex: 1; min-width: 0; font-weight: 600 !important; }
     input, select, textarea { font: inherit; font-size: 13.5px; color: inherit; padding: 7px 10px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); outline: none; min-width: 0; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; min-width: 0; }
     input:focus, select:focus, textarea:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
-    select option, select optgroup { background: #2a2a2a; }
+    select option, select optgroup { background: var(--lt-2a2a2a, #2a2a2a); }
     .pe__st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; opacity: .8; white-space: nowrap; }
     .pe__st mat-icon { font-size: 16px; width: 16px; height: 16px; }
-    .pe__st--ok { color: #3fb950; opacity: 1; } .pe__st--bad { color: var(--mat-sys-error, #f2b8b5); opacity: 1; cursor: help; }
+    .pe__st--ok { color: var(--lt-3fb950, #3fb950); opacity: 1; } .pe__st--bad { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); opacity: 1; cursor: help; }
     .pe__reason { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: color-mix(in srgb, var(--mat-sys-on-surface) 75%, transparent); }
-    .pe__reason mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; color: #e3b341; }
+    .pe__reason mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; color: var(--lt-e3b341, #e3b341); }
     .pe__grid { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin-top: 10px; }
     .pe__grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 600; flex: 1 1 200px; min-width: 0; }
     .pe__aud { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; flex-wrap: wrap; }
     .pe__aud span { margin-right: 4px; }
-    .pe__aud button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14);
+    .pe__aud button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgb(var(--ink-rgb) / .14);
       background: transparent; color: inherit; font: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; }
     .pe__aud button mat-icon { font-size: 15px; width: 15px; height: 15px; }
     .pe__aud button.on { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent); }
@@ -127,7 +127,7 @@ export function toEditable(p: { projectKey: string; sectionKey?: string | null; 
     .pe__muted { font-size: 11.5px; opacity: .55; }
     .pe__md { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
     .pe__preview { padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 45vh; overflow: auto; overflow-wrap: anywhere; }
-    .pe__preview ::ng-deep table { border-collapse: collapse; } .pe__preview ::ng-deep th, .pe__preview ::ng-deep td { border: 1px solid rgba(255,255,255,.12); padding: 4px 8px; }
+    .pe__preview ::ng-deep table { border-collapse: collapse; } .pe__preview ::ng-deep th, .pe__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     @media (prefers-reduced-motion: reduce) { .pe { transition: none; } }
   `]
 })

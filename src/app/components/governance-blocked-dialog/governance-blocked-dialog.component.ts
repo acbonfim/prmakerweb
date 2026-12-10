@@ -29,7 +29,7 @@ import { BlockedNotice } from '../../services/governance/governance.logic';
   `,
   styles: [`
     .title { display: flex; align-items: center; gap: 8px; }
-    .title mat-icon { color: #f85149; }
+    .title mat-icon { color: var(--lt-f85149, #f85149); }
     .msg { font-size: 14px; line-height: 1.5; margin: 0 0 12px; white-space: pre-wrap; }
     .label { font-size: 12px; color: var(--cc-text-3); margin: 0 0 4px; }
     .rules { margin: 0 0 12px; padding-left: 18px; font-size: 13px; }

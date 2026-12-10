@@ -66,7 +66,7 @@ export class WiTypeIconComponent {
   styles: [`
     .wi-tc { display: flex; flex-wrap: wrap; gap: 6px; }
     .wi-tc__chip { --wi-tc: var(--mat-sys-primary); display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 7px; border-radius: 999px;
-      border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); background: none; color: var(--cc-text-2); font: inherit; font-size: 12px;
+      border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); background: none; color: var(--cc-text-2); font: inherit; font-size: 12px;
       cursor: pointer; line-height: 20px; }
     .wi-tc__chip mat-icon { font-size: 15px; width: 15px; height: 15px; color: var(--wi-tc); }
     .wi-tc__chip:hover { border-color: color-mix(in srgb, var(--wi-tc) 60%, transparent); }

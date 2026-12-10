@@ -52,15 +52,15 @@ export interface MdImageViewerData {
   `,
   styles: [`
     :host { display: block; height: 100%; }
-    .iv { display: flex; flex-direction: column; height: 100%; color: var(--mat-sys-on-surface); background: #161b22; }
-    .iv__bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 16px; border-bottom: 1px solid rgba(255,255,255,.06); background: var(--surface-2, #323232); }
+    .iv { display: flex; flex-direction: column; height: 100%; color: var(--mat-sys-on-surface); background: var(--lt-161b22, #161b22); }
+    .iv__bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 16px; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); background: var(--surface-2, var(--lt-323232, #323232)); }
     .iv__lead { color: var(--mat-sys-primary); }
     .iv__name { font-weight: 600; font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .iv__spacer { flex: 1 1 auto; }
     .iv__zoom.mat-mdc-button { min-width: 64px; font-variant-numeric: tabular-nums; }
     .iv__count { font-size: 12.5px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); margin-right: 6px; }
     .iv__wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
-    .iv__nav { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); width: 40px; height: 64px; border-radius: 10px; border: 1px solid rgba(255,255,255,.14);
+    .iv__nav { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); width: 40px; height: 64px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .14);
       display: grid; place-items: center; cursor: pointer; color: #fff; background: rgba(20,22,26,.62); padding: 0; }
     .iv__nav:hover:not(:disabled) { background: rgba(20,22,26,.85); }
     .iv__nav:disabled { opacity: .28; cursor: default; }
@@ -68,7 +68,7 @@ export interface MdImageViewerData {
     .iv__nav--prev { left: 10px; }
     .iv__nav--next { right: 10px; }
     .iv__stage { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; align-items: flex-start; justify-content: center; padding: 12px;
-      background: repeating-conic-gradient(rgba(255,255,255,.04) 0% 25%, transparent 0% 50%) 50% / 20px 20px; }
+      background: repeating-conic-gradient(rgb(var(--ink-rgb) / .04) 0% 25%, transparent 0% 50%) 50% / 20px 20px; }
     .iv__stage img { display: block; cursor: zoom-in; }
     .iv__stage--fit { align-items: center; }
     .iv__stage--fit img { max-width: 100%; max-height: 100%; object-fit: contain; }

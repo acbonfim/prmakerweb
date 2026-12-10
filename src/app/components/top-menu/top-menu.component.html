@@ -11,9 +11,22 @@
     <mat-icon>{{ isCollapsed ? 'menu' : 'menu_open' }}</mat-icon>
   </button>
 
-  <span class="env-badge" *ngIf="!isProduction">DEV</span>
+  <!-- 0127: marca + atalhos rápidos (Bancada, Base, card) a ~100px do menu. -->
+  <a class="brand" routerLink="/auth/dashboard" aria-label="PRMake — Início">
+    <span class="brand__mark">PR</span>
+    <span class="brand__name">PRMake</span>
+    @if (!isProduction) { <span class="env-badge">DEV</span> }
+  </a>
+
+  <app-quick-actions class="topbar-quick"></app-quick-actions>
 
   <span class="topbar-spacer"></span>
+
+  <!-- 0127: tema claro/escuro. -->
+  <button mat-icon-button class="topbar-icon-btn theme-btn" (click)="theme.toggle()"
+          [matTooltip]="theme.effective() === 'dark' ? 'Tema claro' : 'Tema escuro'" aria-label="Alternar tema claro/escuro">
+    <mat-icon [class.theme-btn--spin]="true">{{ theme.effective() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
 
   <!-- 0119: ferramentas ao lado do sino — tradutor. -->
   <button mat-icon-button class="topbar-icon-btn" [class.topbar-icon-btn--open]="translatorOpen"
@@ -136,6 +149,14 @@
     <mat-icon>dns</mat-icon>
     <span>Meus executores</span>
   </button>
+  <div class="pm-theme" (click)="$event.stopPropagation()">
+    <span>Tema</span>
+    <div class="pm-theme__seg">
+      <button type="button" [class.on]="theme.choice() === 'dark'" (click)="theme.set('dark')"><mat-icon>dark_mode</mat-icon>Escuro</button>
+      <button type="button" [class.on]="theme.choice() === 'light'" (click)="theme.set('light')"><mat-icon>light_mode</mat-icon>Claro</button>
+      <button type="button" [class.on]="theme.choice() === 'system'" (click)="theme.set('system')"><mat-icon>contrast</mat-icon>Sistema</button>
+    </div>
+  </div>
   <button mat-menu-item class="pm-danger" (click)="logOut()">
     <mat-icon>logout</mat-icon>
     <span>Sair</span>

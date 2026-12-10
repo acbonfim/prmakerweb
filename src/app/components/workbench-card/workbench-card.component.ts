@@ -192,7 +192,7 @@ interface CardDatum {
     .wc-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: stretch; }
     @container wcard (min-width: 760px) { .wc-top { grid-template-columns: minmax(290px, 31%) minmax(0, 1fr); } }
     .wc-box { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 10px;
-      background: var(--surface-1, #262b33); border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); }
+      background: var(--surface-1, var(--lt-262b33, #262b33)); border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wc-h { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
       text-transform: uppercase; color: var(--cc-text-2); }
     .wc-h .mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--cc-text-3); }
@@ -201,20 +201,20 @@ interface CardDatum {
 
     /* Lançar horas: uma linha (+1h +2h +4h outro OK) */
     .wc-log { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px;
-      border-top: 1px dashed var(--cc-surface-border, rgba(255,255,255,.08)); }
+      border-top: 1px dashed var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wc-log__label { display: inline-flex; align-items: center; gap: 4px; margin-right: 2px; font-size: 12px; color: var(--cc-text-2); cursor: default; }
     .wc-log__label .mat-icon { font-size: 18px; width: 18px; height: 18px; color: var(--cc-text-3); }
     .wc-log__other { display: inline-flex; align-items: center; gap: 4px; }
     .wc-log__unit { color: var(--cc-text-3); font-size: 12px; }
-    .wc-btn { flex: none; height: 28px; padding: 0 7px; border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18));
-      border-radius: 7px; background: transparent; color: #79c0ff; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    .wc-btn { flex: none; height: 28px; padding: 0 7px; border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18));
+      border-radius: 7px; background: transparent; color: var(--lt-79c0ff, #79c0ff); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
       font-variant-numeric: tabular-nums; }
-    .wc-btn:hover:not(:disabled), .wc-btn--on { background: color-mix(in srgb, #58a6ff 14%, transparent); border-color: color-mix(in srgb, #58a6ff 45%, transparent); }
+    .wc-btn:hover:not(:disabled), .wc-btn--on { background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 14%, transparent); border-color: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 45%, transparent); }
     .wc-btn:disabled { opacity: .5; cursor: default; }
     .wc-btn--primary { background: var(--mat-sys-primary); border-color: transparent; color: var(--mat-sys-on-primary); }
     .wc-btn--primary:hover:not(:disabled) { background: var(--mat-sys-primary); filter: brightness(1.08); }
     .wc-input { width: 50px; height: 28px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; font: inherit; font-size: 12.5px;
-      color: var(--cc-text-1); background: var(--surface-input, #1a1f28); border: 1px solid var(--cc-surface-border-strong, rgba(255,255,255,.18)); }
+      color: var(--cc-text-1); background: var(--surface-input, var(--lt-1a1f28, #1a1f28)); border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); }
     .wc-input:focus { outline: none; border-color: var(--mat-sys-primary); }
     .wc-link { padding: 0 2px; border: 0; background: none; color: var(--mat-sys-primary); font: inherit; font-size: 12px; cursor: pointer;
       text-transform: none; letter-spacing: 0; font-weight: 500; }
@@ -222,14 +222,14 @@ interface CardDatum {
     .wc-link:hover:not(:disabled) { text-decoration: underline; }
     .wc-link:disabled { opacity: .5; cursor: default; }
     .wc-hint { margin: 0; font-size: 12px; }
-    .wc-hint--bad { color: #f2b8b5; }
+    .wc-hint--bad { color: var(--lt-f2b8b5, #f2b8b5); }
     .wc-confirm { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 7px 8px 7px 10px; border-radius: 8px;
-      background: color-mix(in srgb, #58a6ff 9%, transparent); border: 1px solid color-mix(in srgb, #58a6ff 28%, transparent); }
+      background: color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 9%, transparent); border: 1px solid color-mix(in srgb, var(--lt-58a6ff, #58a6ff) 28%, transparent); }
     .wc-confirm > span:first-child { flex: 1 1 220px; line-height: 1.45; }
     .wc-confirm__actions { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
     .wc-msg { display: flex; align-items: flex-start; gap: 6px; padding: 6px 6px 6px 9px; border-radius: 8px;
-      color: color-mix(in srgb, #3fb950 75%, white); background: color-mix(in srgb, #3fb950 9%, transparent); }
-    .wc-msg--error { color: #f2b8b5; background: color-mix(in srgb, #f85149 10%, transparent); }
+      color: color-mix(in srgb, var(--lt-3fb950, #3fb950) 75%, white); background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 9%, transparent); }
+    .wc-msg--error { color: var(--lt-f2b8b5, #f2b8b5); background: color-mix(in srgb, var(--lt-f85149, #f85149) 10%, transparent); }
     .wc-msg .mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; margin-top: 1px; }
     .wc-msg > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
     .wc-x { flex: none; display: inline-flex; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; opacity: .7; }
@@ -245,13 +245,13 @@ interface CardDatum {
     .wc-data dt .mat-icon { flex: none; font-size: 13px; width: 13px; height: 13px; }
     .wc-data dd { margin: 0; color: var(--cc-text-1); line-height: 1.35; overflow-wrap: anywhere; }
     .wc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: auto; padding-top: 8px;
-      border-top: 1px dashed var(--cc-surface-border, rgba(255,255,255,.08)); }
+      border-top: 1px dashed var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     .wc-tags, .wc-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
     .wc-tags__icon { font-size: 15px; width: 15px; height: 15px; color: var(--cc-text-3); }
     .wc-tag { padding: 1px 8px; border-radius: 999px; font-size: 11.5px; color: var(--cc-text-2);
       background: color-mix(in srgb, var(--mat-sys-on-surface) 8%, transparent); }
     .wc-chip { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px;
-      color: var(--cc-text-1); border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); cursor: default; white-space: nowrap; }
+      color: var(--cc-text-1); border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); cursor: default; white-space: nowrap; }
     .wc-chip b { font-weight: 700; font-variant-numeric: tabular-nums; }
     .wc-chip .mat-icon { font-size: 14px; width: 14px; height: 14px; color: var(--cc-text-3); }
     .wc-chip--zero { color: var(--cc-text-3); }
@@ -267,8 +267,8 @@ interface CardDatum {
     .wc-rich ::ng-deep ul, .wc-rich ::ng-deep ol { padding-left: 20px; }
     .wc-rich ::ng-deep img { max-width: 100%; height: auto; border-radius: 6px; }
     .wc-rich ::ng-deep table { border-collapse: collapse; max-width: 100%; display: block; overflow-x: auto; }
-    .wc-rich ::ng-deep td, .wc-rich ::ng-deep th { border: 1px solid var(--cc-surface-border, rgba(255,255,255,.08)); padding: 2px 6px; }
-    .wc-rich ::ng-deep a { color: #79b8ff; }
+    .wc-rich ::ng-deep td, .wc-rich ::ng-deep th { border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); padding: 2px 6px; }
+    .wc-rich ::ng-deep a { color: var(--lt-79b8ff, #79b8ff); }
     /* Cores fixas do editor do DevOps somem no tema escuro. */
     .wc-rich ::ng-deep *[style*="color"] { color: inherit !important; }
     .wc-rich ::ng-deep *[style*="background"] { background: transparent !important; }

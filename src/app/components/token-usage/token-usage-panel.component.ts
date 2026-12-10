@@ -99,23 +99,23 @@ import { READ_SOURCE_LABELS, TokenPricingService, TokenUsage } from '../../servi
     </div>
   `,
   styles: [`
-    .tup { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; color: var(--mat-sys-on-surface, #e6e6e6); font-size: 12.5px; }
+    .tup { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; color: var(--mat-sys-on-surface, var(--lt-e6e6e6, #e6e6e6)); font-size: 12.5px; }
     .tup__head { display: flex; flex-direction: column; gap: 2px; }
     .tup__title { font-size: 13.5px; }
     .tup__sub { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); }
     .tup__table { width: 100%; border-collapse: collapse; background: transparent; color: inherit; }
     .tup__table th { text-align: left; font-weight: 500; font-size: 11px; padding: 4px 6px; color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }
-    .tup__table td { padding: 5px 6px; border-top: 1px solid rgba(255, 255, 255, .06); }
+    .tup__table td { padding: 5px 6px; border-top: 1px solid rgb(var(--ink-rgb) / .06); }
     .tup__table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .tup__part td:first-child { padding-left: 16px; }
     .tup__strong td { font-weight: 600; }
     .tup__models { margin-top: -2px; }
     .tup__hint { display: block; font-size: 10.5px; font-weight: 400; color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }
-    .tup__hint--good { color: #3fb950; }
+    .tup__hint--good { color: var(--lt-3fb950, #3fb950); }
     .tup__notes { margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; line-height: 1.45;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 72%, transparent); }
-    .tup__re td { color: #3fb950; }
-    .tup__warn td { color: #d29922; }
+    .tup__re td { color: var(--lt-3fb950, #3fb950); }
+    .tup__warn td { color: var(--lt-d29922, #d29922); }
     .tup__explored { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: 11.5px;
       color: color-mix(in srgb, var(--mat-sys-on-surface) 72%, transparent); }
     .tup__explored > span:first-child { flex-basis: 100%; }

@@ -179,44 +179,44 @@ interface Neighbor { key: string; name: string; kind: string; mapped: boolean; e
     .map__head { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
     .map__head h2 { font-size: 18px; margin: 0 0 4px; }
     .map__hint { font-size: 12.5px; margin: 0; max-width: 820px; color: color-mix(in srgb, var(--mat-sys-on-surface) 65%, transparent); }
-    .map__stat { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.06); }
+    .map__stat { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgb(var(--ink-rgb) / .06); }
     .spacer { flex: 1 1 auto; }
     .map__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0; }
     .map__search { display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: rgba(0,0,0,.25);
-      border: 1px solid rgba(255,255,255,.08); }
+      border: 1px solid rgb(var(--ink-rgb) / .08); }
     .map__search mat-icon { font-size: 17px; width: 17px; height: 17px; opacity: .6; }
     .map__search input { width: 150px; border: none; outline: none; background: transparent; color: inherit; font: inherit; font-size: 12.5px; }
     .chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font: inherit; font-size: 12px;
-      cursor: pointer; color: inherit; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+      cursor: pointer; color: inherit; background: rgb(var(--ink-rgb) / .05); border: 1px solid rgb(var(--ink-rgb) / .12); }
     .chip--off { opacity: .4; text-decoration: line-through; }
     .dot { width: 10px; height: 3px; border-radius: 2px; display: inline-block; flex: none; }
     .dot--node { width: 9px; height: 9px; border-radius: 50%; }
-    .sep { width: 1px; height: 18px; background: rgba(255,255,255,.12); margin: 0 4px; }
-    .nb__origin { margin-left: 6px; font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: rgba(63,185,80,.15); color: #3fb950; }
+    .sep { width: 1px; height: 18px; background: rgb(var(--ink-rgb) / .12); margin: 0 4px; }
+    .nb__origin { margin-left: 6px; font-size: 10.5px; padding: 0 6px; border-radius: 8px; background: rgba(63,185,80,.15); color: var(--lt-3fb950, #3fb950); }
     .nb__items { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 22px; }
     .nb__item { display: flex; align-items: center; gap: 6px; border: none; background: transparent; padding: 1px 0; color: inherit; font: inherit;
       font-size: 12px; text-align: left; cursor: pointer; opacity: .9; }
     .nb__item:hover .nb__item-title { text-decoration: underline; }
     .nb__item--static { cursor: default; }
     .nb__item--static:hover .nb__item-title { text-decoration: none; }
-    .nb__ref { flex: none; font-family: ui-monospace, monospace; font-size: 11px; padding: 0 5px; border-radius: 6px; background: rgba(255,255,255,.08);
+    .nb__ref { flex: none; font-family: ui-monospace, monospace; font-size: 11px; padding: 0 5px; border-radius: 6px; background: rgb(var(--ink-rgb) / .08);
       color: var(--mat-sys-primary); }
     .nb__item-title { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .nb__warn { font-size: 14px; width: 14px; height: 14px; opacity: .6; flex: none; }
     .chk { font-size: 12px; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; opacity: .8; }
     .map__body { display: grid; grid-template-columns: 1fr 320px; gap: 12px; }
-    .map__canvas-wrap { position: relative; min-height: max(560px, calc(100vh - 360px)); border-radius: 10px; background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.06); }
+    .map__canvas-wrap { position: relative; min-height: max(560px, calc(100vh - 360px)); border-radius: 10px; background: rgba(0,0,0,.18); border: 1px solid rgb(var(--ink-rgb) / .06); }
     .map__canvas { position: absolute; inset: 0; }
     .map__canvas--hidden { visibility: hidden; }
     .map__zoom { position: absolute; right: 6px; top: 6px; display: flex; flex-direction: column; }
     .map__state { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 24px;
       text-align: center; font-size: 13px; opacity: .8; z-index: 1; }
-    .map__state--error { color: var(--mat-sys-error, #f2b8b5); }
+    .map__state--error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); }
     .map__pick { flex-direction: column; font-size: 14px; opacity: .75; }
     .map__pick mat-icon { font-size: 32px; width: 32px; height: 32px; color: var(--mat-sys-primary); }
     .nb__edge[mattooltip], .nb__edge.mat-mdc-tooltip-trigger { cursor: help; }
-    .map__panel { max-height: max(560px, calc(100vh - 360px)); overflow-y: auto; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.03);
-      border: 1px solid rgba(255,255,255,.06); }
+    .map__panel { max-height: max(560px, calc(100vh - 360px)); overflow-y: auto; padding: 10px 12px; border-radius: 10px; background: rgb(var(--ink-rgb) / .03);
+      border: 1px solid rgb(var(--ink-rgb) / .06); }
     .panel__head { display: flex; align-items: center; gap: 8px; min-height: 36px; }
     .panel__head mat-icon { color: var(--mat-sys-primary); }
     .panel__key { display: block; margin: 0 0 2px 17px; font-size: 11.5px; opacity: .7; }
@@ -226,10 +226,10 @@ interface Neighbor { key: string; name: string; kind: string; mapped: boolean; e
     h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; opacity: .7; }
     .hub { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 6px; border: none; border-radius: 6px; background: transparent;
       color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
-    .hub:hover { background: rgba(255,255,255,.05); }
+    .hub:hover { background: rgb(var(--ink-rgb) / .05); }
     .hub__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .hub__count { font-size: 11px; font-weight: 700; padding: 0 7px; border-radius: 9px; background: color-mix(in srgb, var(--mat-sys-primary) 20%, transparent); }
-    .nb { padding: 6px 0; border-top: 1px solid rgba(255,255,255,.06); }
+    .nb { padding: 6px 0; border-top: 1px solid rgb(var(--ink-rgb) / .06); }
     .nb__name { display: flex; align-items: center; gap: 6px; border: none; background: transparent; color: inherit; font: inherit;
       font-size: 13px; font-weight: 600; cursor: pointer; padding: 2px 0; text-align: left; }
     .nb__name:hover { color: var(--mat-sys-primary); }

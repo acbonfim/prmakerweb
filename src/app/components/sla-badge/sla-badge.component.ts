@@ -66,11 +66,11 @@ export function slaTooltip(s: CardSla): string {
   styles: [`
     :host { display: inline-flex; min-width: 0; }
     /* Cores sólidas: legíveis no tema escuro, no claro e no card pintado por regra do board. */
-    .sla { --sla: #3fb950; --sla-on: #0d1117; display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%;
+    .sla { --sla: var(--lt-3fb950, #3fb950); --sla-on: var(--lt-0d1117, #0d1117); display: inline-flex; align-items: center; gap: 3px; min-width: 0; max-width: 100%;
       padding: 1px 8px 1px 5px; border-radius: 999px; background: var(--sla); color: var(--sla-on);
       font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; cursor: default; }
-    .sla--attention { --sla: #d29922; --sla-on: #1b1f24; }
-    .sla--grave { --sla: #f85149; --sla-on: #fff; }
+    .sla--attention { --sla: var(--lt-d29922, #d29922); --sla-on: var(--lt-1b1f24, #1b1f24); }
+    .sla--grave { --sla: var(--lt-f85149, #f85149); --sla-on: #fff; }
     .sla--stopped { background: transparent; color: var(--sla); box-shadow: inset 0 0 0 1px var(--sla); }
     .sla mat-icon { font-size: 14px; width: 14px; height: 14px; flex: none; }
     .sla__label { opacity: .8; font-weight: 500; }

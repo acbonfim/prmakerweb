@@ -53,7 +53,7 @@ import { KbGlossComponent } from './kb-gloss.component';
   `,
   styles: [`
     :host { display: block; }
-    .cx { margin: 12px 0 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); }
+    .cx { margin: 12px 0 6px; border-radius: 10px; border: 1px solid rgb(var(--ink-rgb) / .08); background: rgb(var(--ink-rgb) / .02); }
     .cx__head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: none; background: transparent; color: inherit;
       font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
     .cx__muted { font-size: 12px; opacity: .65; }
@@ -67,7 +67,7 @@ import { KbGlossComponent } from './kb-gloss.component';
     .cx__name { border: none; background: transparent; padding: 0; color: var(--mat-sys-primary); font: inherit; font-weight: 600; cursor: pointer; }
     .cx__name:hover { text-decoration: underline; }
     .cx__ext { font-weight: 600; cursor: help; }
-    .cx__more { border: none; background: rgba(255,255,255,.07); border-radius: 9px; padding: 0 7px; color: var(--mat-sys-primary); font: inherit; font-size: 12.5px; cursor: pointer; }
+    .cx__more { border: none; background: rgb(var(--ink-rgb) / .07); border-radius: 9px; padding: 0 7px; color: var(--mat-sys-primary); font: inherit; font-size: 12.5px; cursor: pointer; }
     .cx__tag { font-size: 12.5px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); }
     .cx__hint { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px; opacity: .55; }
     .cx__hint mat-icon { font-size: 15px; width: 15px; height: 15px; }

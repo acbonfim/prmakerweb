@@ -92,8 +92,8 @@ interface Example {
     .ex:hover { color: var(--cc-text-1); }
     .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; }
     .result { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--cc-surface-border); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-    .result--block { border-color: color-mix(in srgb, #d03b3b 60%, transparent); }
-    .result--warn { border-color: color-mix(in srgb, #d29922 60%, transparent); }
+    .result--block { border-color: color-mix(in srgb, var(--lt-d03b3b, #d03b3b) 60%, transparent); }
+    .result--warn { border-color: color-mix(in srgb, var(--lt-d29922, #d29922) 60%, transparent); }
     .result__line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .sep { color: var(--cc-text-3); }
     .hits { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }

@@ -93,15 +93,15 @@ export interface InfoFact {
   styles: [`
     :host {
       display: block;
-      background-color: var(--surface-1, #2a2a2a);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background-color: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+      border: 1px solid rgb(var(--ink-rgb) / 0.06);
       border-radius: 10px;
       padding: 8px 12px;
     }
     /* Sem espaço para as etiquetas ao lado das ações, elas descem para a linha de baixo (nunca se sobrepõem). */
     .pr-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; width: 100%; min-height: 44px; }
     .pr-info__author { display: flex; align-items: center; gap: 10px; flex: none; }
-    .pr-info__author--starter { gap: 8px; padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.08); cursor: default; }
+    .pr-info__author--starter { gap: 8px; padding-left: 14px; border-left: 1px solid rgb(var(--ink-rgb) / 0.08); cursor: default; }
     .pr-info__col { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
     .pr-info__label { font-size: 10.5px; color: color-mix(in srgb, var(--mat-sys-on-surface) 55%, transparent); }
     .pr-info__value { font-size: 13px; font-weight: 600; white-space: nowrap; }
@@ -111,7 +111,7 @@ export interface InfoFact {
     .pr-info__dates .mat-icon { font-size: 13px; width: 13px; height: 13px; color: var(--mat-sys-primary); }
 
     .pr-info__facts { flex: 1 1 200px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-      padding-left: 14px; border-left: 1px solid rgba(255, 255, 255, 0.08); }
+      padding-left: 14px; border-left: 1px solid rgb(var(--ink-rgb) / 0.08); }
     .pr-info__empty { flex: 1; font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 45%, transparent); }
 
     .pr-fact {
@@ -125,10 +125,17 @@ export interface InfoFact {
     }
     .pr-fact .mat-icon { font-size: 14px; width: 14px; height: 14px; flex: none; }
     .pr-fact__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pr-fact--ok { --fact-c: #3fb950; }
-    .pr-fact--warn { --fact-c: #d29922; }
-    .pr-fact--info { --fact-c: var(--mat-sys-primary); }
-    .pr-fact--scheduled { --fact-c: #b392f0; }
+    /* 0127: etiquetas como os chips do design system (maiores, com tom e contorno) */
+    .pr-fact { height: 30px !important; padding: 0 12px !important; border-radius: 999px !important; font-size: 12.5px !important; font-weight: 550;
+      color: var(--ds-text-1) !important; background: color-mix(in srgb, var(--fact-c, var(--ds-gray)) 13%, transparent) !important;
+      border: 1px solid color-mix(in srgb, var(--fact-c, var(--ds-gray)) 30%, transparent) !important; }
+    .pr-fact .mat-icon { font-size: 16px !important; width: 16px !important; height: 16px !important; color: color-mix(in srgb, var(--fact-c, var(--ds-gray)) 85%, var(--ds-text-1)); }
+    .pr-info__label { font-size: 11.5px !important; color: var(--ds-text-3) !important; }
+    .pr-info__value { font-size: 14px !important; font-weight: 650 !important; }
+    .pr-fact--ok { --fact-c: var(--lt-3fb950, #3fb950); }
+    .pr-fact--warn { --fact-c: var(--lt-d29922, #d29922); }
+    .pr-fact--info { --fact-c: var(--ds-blue); }
+    .pr-fact--scheduled { --fact-c: var(--lt-b392f0, #b392f0); }
     .pr-fact--muted { --fact-c: color-mix(in srgb, var(--mat-sys-on-surface) 45%, transparent); }
 
     .pr-info__actions { display: flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }

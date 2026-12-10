@@ -9,7 +9,8 @@
         <button mat-icon-button class="ck__back" (click)="showList()" matTooltip="Conversas" aria-label="Ver as conversas"><mat-icon>arrow_back</mat-icon></button>
       }
       @if (mako()) { <app-mako-avatar class="ck__mako" [size]="34" [mood]="runLabel() ? 'thinking' : 'idle'"></app-mako-avatar> }
-      @else { <span class="sp-av" aria-hidden="true"><mat-icon>{{ listing() ? 'forum' : 'psychology' }}</mat-icon></span> }
+      @else if (listing()) { <span class="sp-av" aria-hidden="true"><mat-icon>forum</mat-icon></span> }
+      @else { <app-specialist-avatar class="ck__mako" [size]="40" [kind]="spKind()" [mood]="runLabel() ? 'thinking' : 'idle'"></app-specialist-avatar> }
       @if (listing()) {
         <div class="ck__titles">
           <b>Conversas</b>
@@ -155,7 +156,7 @@
         </div>
       } @else if (!messages().length && prmake()) {
         <div class="ck__empty">
-          <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+          <app-specialist-avatar [size]="88" [kind]="spKind()"></app-specialist-avatar>
           <b>O que vamos ajustar no PRMake?</b>
           <span>O Especialista do PRMake conhece todas as skills, as regras, as ações inteligentes e as ferramentas. Ele lê, explica e — quando você
             pede — lança o ajuste sem deploy, mostrando antes o que muda e pedindo a sua confirmação.</span>
@@ -167,7 +168,7 @@
         </div>
       } @else if (!messages().length && epic()) {
         <div class="ck__empty">
-          <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+          <app-specialist-avatar [size]="88" [kind]="spKind()"></app-specialist-avatar>
           <b>O que vamos organizar neste épico?</b>
           <span>O especialista de gestão conhece o épico, os cards dele e o board do time. Ele consulta o DevOps, cria e move cards, gera relatórios, acha duplicados e escreve RCAs.</span>
           <div class="ck__starters">
@@ -178,7 +179,7 @@
         </div>
       } @else if (!messages().length) {
         <div class="ck__empty">
-          <span class="sp-av sp-av--xl"><mat-icon>psychology</mat-icon></span>
+          <app-specialist-avatar [size]="88" [kind]="spKind()"></app-specialist-avatar>
           <b>Tem alguma dúvida sobre este card?</b>
           <span>Pergunte aqui em vez de comentar no plano. O especialista já conhece o card, a análise e as decisões, e responde sem mexer no plano.</span>
           <div class="ck__starters">
@@ -197,10 +198,10 @@
             <article class="km" [class.km--mine]="isMine(m)" [class.km--spec]="m.authorKind === 'specialist'" [attr.data-key]="m.key"
                      [class.km--in]="fresh.has(m.key)" [class.km--out]="!!m.outgoing" [class.km--failed]="m.outgoing === 'failed'">
               @if (m.authorKind === 'specialist') {
-                @if (mako()) { <app-mako-avatar [size]="22" [animated]="false"></app-mako-avatar> }
-                @else { <span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span> }
+                @if (mako()) { <app-mako-avatar [size]="30" [animated]="false"></app-mako-avatar> }
+                @else { <app-specialist-avatar [size]="30" [kind]="spKind()" [animated]="false"></app-specialist-avatar> }
               }
-              @else { <app-user-avatar [name]="m.authorName" [imageUrl]="photos.photo(m.authorUserId)" [size]="24"></app-user-avatar> }
+              @else { <app-user-avatar [name]="m.authorName" [imageUrl]="photos.photo(m.authorUserId)" [size]="30"></app-user-avatar> }
               <div class="km__col">
                 <div class="km__who">
                   <b>{{ who(m) }}</b> · {{ m.createdAt | date: 'HH:mm' }}
@@ -286,7 +287,7 @@
       }
       @if (runLabel() || liveDraft()) {
         <!-- 0124: ele "do outro lado" — passos, há quanto tempo e, quando começa a escrever, o texto chegando. -->
-        <app-case-live [run]="run()" [draft]="liveDraft()" [name]="headName()" [mako]="mako()" [compact]="true"></app-case-live>
+        <app-case-live [run]="run()" [draft]="liveDraft()" [name]="headName()" [mako]="mako()" [kind]="spKind()" [compact]="true"></app-case-live>
       }
       @if (typingNames().length) {
         <div class="ck__typing">{{ typingNames().join(', ') }} {{ typingNames().length === 1 ? 'está' : 'estão' }} digitando<span class="ck__dots"><i></i><i></i><i></i></span></div>

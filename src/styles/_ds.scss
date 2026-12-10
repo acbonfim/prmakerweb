@@ -1,0 +1,376 @@
+/* ═════════════════════════════════════════════════════════════════════════════════════════════
+   0127 — Design system do PRMake (nascido do kit do Mako)
+   Tokens (--ds-*) nos dois temas, tipografia nítida (Inter com pesos reais), superfícies em camadas,
+   e as peças compartilhadas: abas em pílula (.ds-seg), cabeçalho herói (.ds-hero), cartões, chips,
+   ladrilhos de ícone, botões e o menu "mais ações" (.ds-more).
+   Tema: atributo data-theme="dark|light" no <html> (ThemeService); o escuro é o padrão.
+   ═════════════════════════════════════════════════════════════════════════════════════════════ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink-rgb: 255 255 255;
+
+  --ds-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --ds-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* fundo e superfícies (do mais fundo ao mais alto) */
+  --ds-bg: #0f1318;
+  --ds-bg-image:
+    radial-gradient(1100px 620px at 12% -12%, rgba(137, 87, 229, .20), transparent 62%),
+    radial-gradient(900px 560px at 96% -6%, rgba(88, 166, 255, .13), transparent 58%),
+    linear-gradient(180deg, #12161c 0%, #0e1115 100%);
+  --ds-surface-0: #161a20;
+  --ds-surface-1: #1f242c;
+  --ds-surface-2: #272d36;
+  --ds-surface-3: #1b2027;
+  --ds-surface-input: #14181e;
+  --ds-glass: rgba(20, 24, 30, .72);
+  --ds-card: linear-gradient(160deg, #262c35, #1f242c);
+  --ds-card-hover: linear-gradient(160deg, #2c333d, #232931);
+
+  /* texto */
+  --ds-text-1: #e9edf3;
+  --ds-text-2: #aeb7c4;
+  --ds-text-3: #808996;
+
+  /* contornos */
+  --ds-border: rgba(255, 255, 255, .07);
+  --ds-border-2: rgba(255, 255, 255, .12);
+  --ds-border-3: rgba(255, 255, 255, .22);
+
+  /* cor da marca (roxo do Mako) e tons */
+  --ds-accent: #bc8cff;
+  --ds-accent-2: #d2a8ff;
+  --ds-accent-strong: #8957e5;
+  --ds-accent-ink: #ffffff;
+  --ds-blue: #58a6ff;
+  --ds-blue-2: #79c0ff;
+  --ds-green: #3fb950;
+  --ds-amber: #e3b341;
+  --ds-orange: #ffb454;
+  --ds-red: #f85149;
+  --ds-pink: #ff6b9a;
+  --ds-teal: #39c5cf;
+  --ds-gray: #8b949e;
+
+  --ds-grad-accent: linear-gradient(135deg, color-mix(in srgb, var(--ds-accent) 46%, transparent), color-mix(in srgb, var(--ds-blue) 30%, transparent));
+  --ds-grad-bar: linear-gradient(90deg, var(--ds-blue), var(--ds-accent));
+  --ds-grad-hero: linear-gradient(160deg, color-mix(in srgb, var(--ds-accent) 14%, var(--ds-surface-2)), var(--ds-surface-2) 58%);
+
+  --ds-shadow-1: 0 1px 2px rgba(0, 0, 0, .32);
+  --ds-shadow-2: 0 6px 18px rgba(0, 0, 0, .28);
+  --ds-shadow-3: 0 18px 48px rgba(0, 0, 0, .42);
+  --ds-inset: inset 0 1px 0 rgba(255, 255, 255, .06);
+  --ds-inset-strong: inset 0 1px 0 rgba(255, 255, 255, .14);
+
+  --ds-r-xs: 8px;
+  --ds-r-sm: 10px;
+  --ds-r-md: 14px;
+  --ds-r-lg: 18px;
+  --ds-r-xl: 22px;
+  --ds-r-pill: 999px;
+
+  --ds-fs-xs: 12px;
+  --ds-fs-sm: 13px;
+  --ds-fs-md: 14px;
+  --ds-fs-lg: 16px;
+  --ds-fs-xl: 20px;
+  --ds-fs-2xl: 26px;
+
+  --ds-ease: cubic-bezier(.2, .8, .2, 1);
+  --ds-spring: cubic-bezier(.2, .8, .25, 1.15);
+  --ds-dur-1: .14s;
+  --ds-dur-2: .22s;
+  --ds-dur-3: .36s;
+
+  --ds-topbar-bg: rgba(15, 19, 24, .62);
+}
+
+/* Tema claro "suave": cinzas azulados, nada de branco chapado. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink-rgb: 26 34 50;
+
+  --ds-bg: #cfd6e0;
+  --ds-bg-image:
+    radial-gradient(1100px 620px at 12% -12%, rgba(137, 87, 229, .16), transparent 62%),
+    radial-gradient(900px 560px at 96% -6%, rgba(31, 111, 235, .12), transparent 58%),
+    linear-gradient(180deg, #d6dce5 0%, #cbd2dd 100%);
+  --ds-surface-0: #d9dfe8;
+  --ds-surface-1: #e4e9f0;
+  --ds-surface-2: #ecf0f5;
+  --ds-surface-3: #dde3eb;
+  --ds-surface-input: #f2f4f8;
+  --ds-glass: rgba(226, 231, 239, .78);
+  --ds-card: linear-gradient(160deg, #edf1f6, #e2e7ee);
+  --ds-card-hover: linear-gradient(160deg, #f2f5f9, #e7ebf1);
+
+  --ds-text-1: #172030;
+  --ds-text-2: #465265;
+  --ds-text-3: #6a7588;
+
+  --ds-border: rgba(26, 34, 50, .09);
+  --ds-border-2: rgba(26, 34, 50, .15);
+  --ds-border-3: rgba(26, 34, 50, .26);
+
+  --ds-accent: #7a4fd6;
+  --ds-accent-2: #6a3fc8;
+  --ds-accent-strong: #7048e0;
+  --ds-blue: #1f6feb;
+  --ds-blue-2: #0b5cc9;
+  --ds-green: #1a7f37;
+  --ds-amber: #9a6700;
+  --ds-orange: #b54a00;
+  --ds-red: #cf222e;
+  --ds-pink: #bf3989;
+  --ds-teal: #1b7c83;
+  --ds-gray: #5b6678;
+
+  --ds-grad-accent: linear-gradient(135deg, color-mix(in srgb, var(--ds-accent) 26%, #f3eefe), color-mix(in srgb, var(--ds-blue) 16%, #eef4ff));
+  --ds-grad-hero: linear-gradient(160deg, color-mix(in srgb, var(--ds-accent) 12%, var(--ds-surface-2)), var(--ds-surface-2) 58%);
+
+  --ds-shadow-1: 0 1px 2px rgba(31, 41, 61, .10);
+  --ds-shadow-2: 0 6px 18px rgba(31, 41, 61, .10);
+  --ds-shadow-3: 0 18px 48px rgba(31, 41, 61, .18);
+  --ds-inset: inset 0 1px 0 rgba(255, 255, 255, .55);
+  --ds-inset-strong: inset 0 1px 0 rgba(255, 255, 255, .8);
+
+  --ds-topbar-bg: rgba(214, 220, 229, .72);
+
+}
+
+/* Superfícies legadas (componentes antigos usam var(--surface-*)) seguem o design system. */
+:root {  /* Material 3 (theme-type: color-scheme) usa light-dark(); as superfícies seguem as nossas, não o branco do M3. */
+  --mat-sys-surface: var(--ds-surface-1);
+  --mat-sys-surface-container-lowest: var(--ds-surface-input);
+  --mat-sys-surface-container-low: var(--ds-surface-1);
+  --mat-sys-surface-container: var(--ds-surface-2);
+  --mat-sys-surface-container-high: var(--ds-surface-2);
+  --mat-sys-surface-container-highest: var(--ds-surface-0);
+  --mat-sys-on-surface: var(--ds-text-1);
+  --mat-sys-on-surface-variant: var(--ds-text-2);
+
+  --surface-1: var(--ds-surface-1);
+  --surface-2: var(--ds-surface-2);
+  --surface-3: var(--ds-surface-3);
+  --surface-input: var(--ds-surface-input);
+  --cc-overlay: var(--ds-surface-2);
+  --cc-special: var(--ds-accent-strong);
+  --cc-surface-border: var(--ds-border-2);
+  --cc-surface-border-strong: var(--ds-border-3);
+  --cc-text-2: var(--ds-text-2);
+  --cc-text-3: var(--ds-text-3);
+  --cc-radius-md: var(--ds-r-md);
+  --cc-elev-3: var(--ds-shadow-3);
+  --cc-mono: var(--ds-mono);
+}
+
+/* ── Tipografia nítida ──────────────────────────────────────────────────────────────────────── */
+html, body {
+  font-family: var(--ds-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+body {
+  font-size: var(--ds-fs-md);
+  line-height: 1.5;
+  background: var(--ds-bg) !important;
+  color: var(--ds-text-1);
+}
+code, pre, kbd, samp, .mono { font-family: var(--ds-mono); font-feature-settings: normal; }
+.ds-num, .tabular { font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { letter-spacing: -.012em; }
+
+/* Fundo da área logada (substitui o gradiente azul antigo). */
+.page-container { background: var(--ds-bg-image) !important; background-attachment: fixed !important; }
+
+/* Barras de rolagem finas, no tom do tema. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--ink-rgb) / .18) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--ink-rgb) / .16); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--ink-rgb) / .28); }
+
+:focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in srgb, var(--ds-accent) 34%, transparent); }
+
+/* Troca de tema suave (só cor; sem layout). */
+:root.ds-theme-anim, :root.ds-theme-anim * {
+  transition: background-color .28s ease, border-color .28s ease, color .2s ease, fill .2s ease !important;
+}
+
+/* ── Abas em pílula (as do Mako) ───────────────────────────────────────────────────────────── */
+.ds-seg {
+  display: flex; gap: 2px; padding: 4px; border-radius: var(--ds-r-md);
+  background: color-mix(in srgb, #000 22%, transparent); border: 1px solid var(--ds-border);
+  overflow-x: auto; scrollbar-width: none;
+}
+:root[data-theme="light"] .ds-seg { background: rgb(var(--ink-rgb) / .06); }
+.ds-seg::-webkit-scrollbar { display: none; }
+.ds-seg__tab {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 36px; padding: 0 14px; border: 0; border-radius: 11px; cursor: pointer; white-space: nowrap;
+  background: none; color: var(--ds-text-2); font: inherit; font-size: 13.5px; font-weight: 500;
+  transition: background-color var(--ds-dur-2) ease, color var(--ds-dur-2) ease, box-shadow var(--ds-dur-2) ease, transform var(--ds-dur-1) ease;
+}
+.ds-seg--fill .ds-seg__tab { flex: 1 0 auto; }
+.ds-seg__tab mat-icon { font-size: 19px; width: 19px; height: 19px; }
+.ds-seg__tab:hover { color: var(--ds-text-1); background: rgb(var(--ink-rgb) / .05); }
+.ds-seg__tab:active { transform: scale(.97); }
+.ds-seg__tab.on {
+  color: var(--ds-text-1); font-weight: 650; background: var(--ds-grad-accent);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .25), inset 0 0 0 1px color-mix(in srgb, var(--ds-accent-2) 40%, transparent);
+}
+:root[data-theme="light"] .ds-seg__tab.on { box-shadow: 0 2px 8px rgba(31, 41, 61, .12), inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 35%, transparent); }
+.ds-seg__n {
+  font-style: normal; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: rgb(var(--ink-rgb) / .12); color: var(--ds-text-1); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.ds-seg__tab.on .ds-seg__n { background: var(--ds-accent-2); color: #1b1f24; }
+:root[data-theme="light"] .ds-seg__tab.on .ds-seg__n { color: #fff; }
+.ds-seg__n--warn { background: var(--ds-amber) !important; color: #1b1300 !important; }
+.ds-seg__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ds-amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-amber) 25%, transparent); }
+
+/* ── Cabeçalho herói (o do Mako) ───────────────────────────────────────────────────────────── */
+.ds-hero {
+  position: relative; border-radius: var(--ds-r-xl); padding: 16px 18px;
+  background: var(--ds-grad-hero);
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 22%, var(--ds-border));
+  box-shadow: var(--ds-shadow-2), var(--ds-inset);
+}
+.ds-hero__title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--ds-text-1); }
+.ds-hero__meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--ds-text-2); }
+.ds-hero__meta mat-icon { font-size: 16px; width: 16px; height: 16px; vertical-align: -3px; margin-right: 3px; }
+
+/* ── Cartões ───────────────────────────────────────────────────────────────────────────────── */
+.ds-card {
+  border-radius: var(--ds-r-md); background: var(--ds-card); border: 1px solid var(--ds-border);
+  box-shadow: var(--ds-inset); color: var(--ds-text-1);
+}
+.ds-card--hover { transition: border-color var(--ds-dur-2) ease, transform var(--ds-dur-2) var(--ds-ease), box-shadow var(--ds-dur-2) ease; cursor: pointer; }
+.ds-card--hover:hover { border-color: var(--ds-border-3); transform: translateY(-1px); box-shadow: var(--ds-shadow-2), var(--ds-inset); }
+.ds-card--bar { position: relative; overflow: hidden; }
+.ds-card--bar::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--ds-grad-bar); }
+.ds-panel { border-radius: var(--ds-r-lg); background: color-mix(in srgb, var(--ds-surface-1) 88%, transparent); border: 1px solid var(--ds-border); box-shadow: var(--ds-shadow-1); }
+
+/* ── Chips / pílulas com tom ───────────────────────────────────────────────────────────────── */
+.ds-chip {
+  --tone: var(--ds-gray);
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: var(--ds-r-pill);
+  font-size: 12.5px; font-weight: 550; white-space: nowrap; color: var(--ds-text-1);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+}
+.ds-chip mat-icon { font-size: 16px; width: 16px; height: 16px; color: color-mix(in srgb, var(--tone) 85%, var(--ds-text-1)); }
+.ds-chip--sm { height: 22px; padding: 0 8px; font-size: 11.5px; }
+[data-tone="accent"] { --tone: var(--ds-accent); }
+[data-tone="blue"] { --tone: var(--ds-blue); }
+[data-tone="green"] { --tone: var(--ds-green); }
+[data-tone="amber"] { --tone: var(--ds-amber); }
+[data-tone="orange"] { --tone: var(--ds-orange); }
+[data-tone="red"] { --tone: var(--ds-red); }
+[data-tone="pink"] { --tone: var(--ds-pink); }
+[data-tone="teal"] { --tone: var(--ds-teal); }
+[data-tone="gray"] { --tone: var(--ds-gray); }
+
+/* ── Ladrilho de ícone (o dos itens do feed) ───────────────────────────────────────────────── */
+.ds-tile {
+  --tone: var(--ds-accent); --size: 46px;
+  width: var(--size); height: var(--size); flex: none; border-radius: calc(var(--size) * .3); display: grid; place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--tone) 34%, var(--ds-surface-2)), color-mix(in srgb, var(--tone) 10%, var(--ds-surface-0)));
+  box-shadow: var(--ds-inset-strong), 0 6px 14px rgba(0, 0, 0, .3);
+  color: color-mix(in srgb, var(--tone) 80%, #fff);
+}
+:root[data-theme="light"] .ds-tile { box-shadow: var(--ds-inset-strong), 0 4px 10px rgba(31, 41, 61, .12); color: color-mix(in srgb, var(--tone) 85%, #000); }
+.ds-tile mat-icon { font-size: calc(var(--size) * .5); width: calc(var(--size) * .5); height: calc(var(--size) * .5); }
+.ds-tile--sm { --size: 34px; }
+.ds-tile--lg { --size: 56px; }
+
+/* ── Botões ────────────────────────────────────────────────────────────────────────────────── */
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 16px;
+  border-radius: var(--ds-r-sm); border: 1px solid var(--ds-border-2); cursor: pointer; white-space: nowrap;
+  background: rgb(var(--ink-rgb) / .04); color: var(--ds-text-1); font: inherit; font-size: 13.5px; font-weight: 600;
+  transition: background-color var(--ds-dur-1) ease, border-color var(--ds-dur-1) ease, transform var(--ds-dur-1) ease, box-shadow var(--ds-dur-2) ease;
+}
+.ds-btn mat-icon { font-size: 19px; width: 19px; height: 19px; }
+.ds-btn:hover { background: rgb(var(--ink-rgb) / .08); border-color: var(--ds-border-3); }
+.ds-btn:active { transform: scale(.97); }
+.ds-btn--primary { background: var(--ds-accent-strong); border-color: transparent; color: var(--ds-accent-ink); box-shadow: 0 4px 14px color-mix(in srgb, var(--ds-accent-strong) 35%, transparent); }
+.ds-btn--primary:hover { background: color-mix(in srgb, var(--ds-accent-strong) 88%, #fff); border-color: transparent; }
+.ds-btn--ghost { background: none; border-color: transparent; }
+.ds-btn--sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.ds-btn--lg { height: 44px; padding: 0 20px; font-size: 14.5px; border-radius: 12px; }
+.ds-btn__n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgb(var(--ink-rgb) / .1); font-size: 11.5px; line-height: 20px; text-align: center; }
+.ds-iconbtn {
+  display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: var(--ds-r-sm); border: 0; cursor: pointer;
+  background: none; color: var(--ds-text-2); transition: background-color var(--ds-dur-1) ease, color var(--ds-dur-1) ease;
+}
+.ds-iconbtn:hover, .ds-iconbtn.on { background: rgb(var(--ink-rgb) / .08); color: var(--ds-text-1); }
+.ds-iconbtn mat-icon { font-size: 21px; width: 21px; height: 21px; }
+
+/* ── Popover "mais ações" (ações pouco usadas) ─────────────────────────────────────────────── */
+.ds-pop {
+  min-width: 240px; padding: 6px; border-radius: var(--ds-r-md);
+  background: var(--ds-surface-2); border: 1px solid var(--ds-border-2); box-shadow: var(--ds-shadow-3);
+  animation: ds-pop-in .18s var(--ds-ease);
+}
+.ds-pop__title { padding: 8px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-3); }
+.ds-pop__item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 10px; border: 0; border-radius: var(--ds-r-sm);
+  background: none; color: var(--ds-text-1); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer;
+}
+.ds-pop__item:hover { background: rgb(var(--ink-rgb) / .07); }
+.ds-pop__item mat-icon { font-size: 20px; width: 20px; height: 20px; color: var(--ds-text-2); }
+.ds-pop__item small { display: block; font-size: 12px; color: var(--ds-text-3); }
+.ds-pop__sep { height: 1px; margin: 6px 4px; background: var(--ds-border); }
+@keyframes ds-pop-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* ── Seções ────────────────────────────────────────────────────────────────────────────────── */
+.ds-sec { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-3); }
+.ds-sec mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+/* ── Animações de entrada ──────────────────────────────────────────────────────────────────── */
+@keyframes ds-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ds-fade { from { opacity: 0; } to { opacity: 1; } }
+.ds-rise { animation: ds-rise .42s var(--ds-ease) both; }
+.ds-stagger > * { animation: ds-rise .42s var(--ds-ease) both; }
+.ds-stagger > *:nth-child(2) { animation-delay: .04s; }
+.ds-stagger > *:nth-child(3) { animation-delay: .08s; }
+.ds-stagger > *:nth-child(4) { animation-delay: .12s; }
+.ds-stagger > *:nth-child(5) { animation-delay: .16s; }
+.ds-stagger > *:nth-child(n+6) { animation-delay: .2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ds-rise, .ds-stagger > *, .ds-pop { animation: none !important; }
+}
+
+/* ── Material sob o design system ──────────────────────────────────────────────────────────── */
+.mat-mdc-menu-panel {
+  border-radius: var(--ds-r-md) !important; background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-border-2); box-shadow: var(--ds-shadow-3) !important;
+}
+.mat-mdc-menu-item { min-height: 42px !important; border-radius: 8px; margin: 0 6px; width: calc(100% - 12px) !important; }
+.mat-mdc-menu-content { padding: 6px 0 !important; }
+.mat-mdc-dialog-surface { border-radius: var(--ds-r-lg) !important; background: var(--ds-surface-1) !important; border: 1px solid var(--ds-border); }
+.mat-mdc-tooltip-surface, .mdc-tooltip__surface {
+  background: color-mix(in srgb, var(--ds-surface-2) 94%, #000) !important; color: var(--ds-text-1) !important;
+  border: 1px solid var(--ds-border-2); border-radius: 8px !important; font-size: 12.5px !important; box-shadow: var(--ds-shadow-2);
+}
+.mat-mdc-unelevated-button.mat-primary, .mat-mdc-raised-button.mat-primary {
+  --mdc-filled-button-container-color: var(--ds-accent-strong); --mdc-filled-button-label-text-color: #fff;
+  --mat-button-filled-container-color: var(--ds-accent-strong); --mat-button-filled-label-text-color: #fff;
+}
+.mat-mdc-button-base { --mdc-text-button-container-shape: 10px; --mdc-filled-button-container-shape: 10px; --mdc-outlined-button-container-shape: 10px; --mdc-protected-button-container-shape: 10px;
+  --mat-button-text-container-shape: 10px; --mat-button-filled-container-shape: 10px; --mat-button-outlined-container-shape: 10px; --mat-button-protected-container-shape: 10px; letter-spacing: 0 !important; }
+.mat-mdc-card { border-radius: var(--ds-r-md) !important; }
+
+/* Menu "mais ações" (mat-menu com título e descrição curta por item). */
+.ds-more-menu.mat-mdc-menu-panel { min-width: 280px !important; }
+.ds-more-menu .ds-pop__title { padding: 6px 16px 4px; }
+.ds-more-menu .mat-mdc-menu-item .mat-mdc-menu-item-text { display: flex; flex-direction: column; }
+.ds-more-menu .mat-mdc-menu-item small { display: block; font-size: 12px; line-height: 1.3; color: var(--ds-text-3); }
+.ds-more-menu .mat-mdc-menu-item { min-height: 52px !important; }

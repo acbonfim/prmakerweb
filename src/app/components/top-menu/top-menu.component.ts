@@ -35,6 +35,8 @@ import {ExecutorsDialogComponent} from '../executors-dialog/executors-dialog.com
 import {AccessesDialogComponent} from '../accesses-dialog/accesses-dialog.component';
 import {AiUsageDialogComponent} from '../ai-usage-dialog/ai-usage-dialog.component';
 import {BackNavigationService} from '../../services/back-navigation.service';
+import {ThemeService} from '../../services/theme.service';
+import {QuickActionsComponent} from '../quick-actions/quick-actions.component';
 import {SetupGuideService} from '../setup-guide/setup-guide.service';
 import {GitHubConnectService} from '../github-connect/github-connect.service';
 import {GITHUB_PLUGIN} from '../github-connect/github-connect.logic';
@@ -72,7 +74,8 @@ interface AutoCompleteCompleteEvent {
     CdkOverlayOrigin,
     CcPopoverComponent,
     TranslatorPanelComponent,
-    VpnLauncherComponent
+    VpnLauncherComponent,
+    QuickActionsComponent
   ],
   styleUrls: ['./top-menu.component.css']
 })
@@ -81,6 +84,8 @@ export class TopMenuComponent implements OnInit {
   @Input() isCollapsed: boolean = false;
   @Output() selectedUserEmit = new EventEmitter<void>();
   readonly back = inject(BackNavigationService);
+  /** 0127: tema claro/escuro. */
+  readonly theme = inject(ThemeService);
   @ViewChild('translatorPopover') private translatorPopover?: CcPopoverComponent;
   @ViewChild('translator') private translatorPanel?: TranslatorPanelComponent;
   /** 0119: tradutor aberto (o botão fica marcado e sem dica). */

@@ -50,17 +50,17 @@ import { LEVEL_LABEL, MakoUsage, tokens, usd } from '../../../../services/mako.l
     .gm__hint { font-size: 13px; opacity: .7; }
     .gm__days { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.2); }
     .gm__days button { border: 0; background: none; color: inherit; font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 9px; cursor: pointer; opacity: .75; }
-    .gm__days button.on { background: color-mix(in srgb, #bc8cff 30%, transparent); opacity: 1; font-weight: 600; }
+    .gm__days button.on { background: color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 30%, transparent); opacity: 1; font-weight: 600; }
     .gm__kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 14px 0; }
-    .gm__kpis > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); }
+    .gm__kpis > div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgb(var(--ink-rgb) / .08); }
     .gm__kpis span { font-size: 12px; opacity: .7; } .gm__kpis b { font-size: 20px; font-variant-numeric: tabular-nums; }
     .gm__table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .gm__table th, .gm__table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.07); }
+    .gm__table th, .gm__table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgb(var(--ink-rgb) / .07); }
     .gm__table th { font-size: 12px; font-weight: 600; opacity: .7; }
     .num { text-align: right !important; font-variant-numeric: tabular-nums; }
     .gm__split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
     .gm__split h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; margin: 0 0 6px; }
-    .gm__split p { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; margin: 0; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 13.5px; }
+    .gm__split p { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 10px; margin: 0; padding: 6px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); font-size: 13.5px; }
     .gm__split small { opacity: .6; min-width: 28px; text-align: right; }
     .gm__empty { padding: 18px; text-align: center; opacity: .7; }
   `]

@@ -4,14 +4,14 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  background-color: var(--surface-3, #252525);
+  background-color: var(--surface-3, var(--lt-252525, #252525));
   border-radius: 10px;
   padding: 10px 16px;
 }
 .header-icon { color: var(--mat-sys-primary); }
 .header-title { font-size: 20px; font-weight: 500; }
 .header-actions { display: flex; align-items: center; gap: 6px; }
-.pill--demo { background: color-mix(in srgb, #d29922 24%, transparent); }
+.pill--demo { background: color-mix(in srgb, var(--lt-d29922, #d29922) 24%, transparent); }
 
 /* Selo do modo global */
 .mode {
@@ -29,11 +29,11 @@
   cursor: pointer;
 }
 .mode__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cc-text-3); }
-.mode--off .mode__dot { background: #8b949e; }
-.mode--monitor { border-color: color-mix(in srgb, #3987e5 60%, transparent); }
-.mode--monitor .mode__dot { background: #3987e5; }
-.mode--enforce { border-color: color-mix(in srgb, #3fb950 60%, transparent); }
-.mode--enforce .mode__dot { background: #3fb950; box-shadow: 0 0 0 3px color-mix(in srgb, #3fb950 25%, transparent); }
+.mode--off .mode__dot { background: var(--lt-8b949e, #8b949e); }
+.mode--monitor { border-color: color-mix(in srgb, var(--lt-3987e5, #3987e5) 60%, transparent); }
+.mode--monitor .mode__dot { background: var(--lt-3987e5, #3987e5); }
+.mode--enforce { border-color: color-mix(in srgb, var(--lt-3fb950, #3fb950) 60%, transparent); }
+.mode--enforce .mode__dot { background: var(--lt-3fb950, #3fb950); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lt-3fb950, #3fb950) 25%, transparent); }
 
 /* Abas internas */
 .gov-tabs {

@@ -260,7 +260,7 @@ export class KbAttachDropDirective {
     .att__btn { width: 34px; height: 34px; padding: 0; opacity: .75; }
     .att__btn:hover { opacity: 1; }
     .att__btn mat-icon { font-size: 20px; width: 20px; height: 20px; margin: 0 !important; }
-    .att__btn--live { color: #ef5350; opacity: 1; animation: att-pulse 1.1s infinite ease-in-out; }
+    .att__btn--live { color: var(--lt-ef5350, #ef5350); opacity: 1; animation: att-pulse 1.1s infinite ease-in-out; }
     @keyframes att-pulse { 50% { transform: scale(1.15); } }
   `]
 })
@@ -308,16 +308,16 @@ export class KbAttachToolsComponent {
     :host { display: block; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 260px; padding: 3px 4px 3px 6px; border-radius: 10px; font-size: 12px;
-      background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
-    .chip--warn { border-color: #ffb74d; }
+      background: rgb(var(--ink-rgb) / .06); border: 1px solid rgb(var(--ink-rgb) / .14); }
+    .chip--warn { border-color: var(--lt-ffb74d, #ffb74d); }
     .chip img { width: 28px; height: 28px; object-fit: cover; border-radius: 6px; }
     .chip mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .chip__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .chip__size { opacity: .6; font-size: 11px; }
     .chip__x { display: inline-flex; border: none; background: none; color: inherit; cursor: pointer; padding: 2px; border-radius: 50%; opacity: .7; }
-    .chip__x:hover { opacity: 1; background: rgba(255,255,255,.12); }
+    .chip__x:hover { opacity: 1; background: rgb(var(--ink-rgb) / .12); }
     .chip__x mat-icon { font-size: 14px; width: 14px; height: 14px; }
-    .chips__msg { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: #ffb74d; }
+    .chips__msg { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--lt-ffb74d, #ffb74d); }
     .chips__msg mat-icon { font-size: 15px; width: 15px; height: 15px; }
   `]
 })

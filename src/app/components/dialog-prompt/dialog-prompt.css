@@ -16,8 +16,8 @@
   align-items: center;
   gap: 12px;
   padding: 16px 20px;
-  background: var(--surface-3, #252525);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: var(--surface-3, var(--lt-252525, #252525));
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.07);
 }
 
 .ai-title {
@@ -152,11 +152,11 @@
   color: var(--mat-sys-primary);
 }
 
-.ai-section-label.success mat-icon { color: #66bb6a; }
+.ai-section-label.success mat-icon { color: var(--lt-66bb6a, #66bb6a); }
 
 .ai-panel {
-  background: var(--surface-1, #2a2a2a);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--surface-1, var(--lt-2a2a2a, #2a2a2a));
+  border: 1px solid rgb(var(--ink-rgb) / 0.06);
   border-radius: 12px;
   padding: 16px;
 }
@@ -164,12 +164,12 @@
 .ai-scroll {
   overflow: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.18) transparent;
 }
 
 .ai-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
 .ai-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgb(var(--ink-rgb) / 0.16);
   border-radius: 8px;
 }
 
@@ -206,8 +206,8 @@
   gap: 8px;
   padding: 14px 20px !important;
   margin: 0 !important;
-  background: var(--surface-3, #252525);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--surface-3, var(--lt-252525, #252525));
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.08);
   box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.28);
   z-index: 2;
 }
@@ -299,7 +299,7 @@
 
 .markdown-viewer h1 {
   font-size: 1.7em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgb(var(--ink-rgb) / 0.1);
   padding-bottom: 0.3em;
 }
 
@@ -323,7 +323,7 @@
   overflow: auto;
   font-size: 85%;
   line-height: 1.45;
-  background: var(--surface-input, #161b22);
+  background: var(--surface-input, var(--lt-161b22, #161b22));
   border-radius: 8px;
   margin-bottom: 14px;
 }
@@ -333,7 +333,7 @@
 .markdown-viewer blockquote {
   padding: 0 1em;
   color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent);
-  border-left: 0.25em solid rgba(255, 255, 255, 0.12);
+  border-left: 0.25em solid rgb(var(--ink-rgb) / 0.12);
   margin: 0 0 14px;
 }
 

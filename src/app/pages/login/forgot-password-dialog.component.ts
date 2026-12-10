@@ -63,9 +63,9 @@ import { AuthService } from '../../services/auth.service';
     mat-dialog-content { min-width: 380px; max-width: 440px; }
     .hint { font-size: 14px; opacity: 0.8; margin: 0 0 12px; }
     .full { width: 100%; }
-    .err { color: #ef5350; font-size: 13px; margin: 4px 0 0; }
+    .err { color: var(--lt-ef5350, #ef5350); font-size: 13px; margin: 4px 0 0; }
     .sent { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0; }
-    .sent mat-icon { font-size: 44px; width: 44px; height: 44px; color: #34c76a; }
+    .sent mat-icon { font-size: 44px; width: 44px; height: 44px; color: var(--lt-34c76a, #34c76a); }
   `]
 })
 export class ForgotPasswordDialogComponent {

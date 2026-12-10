@@ -147,18 +147,18 @@ let seq = 0;
         transform: translate(calc(var(--mk-yaw, 0) * 4px), calc(var(--mk-pitch, 0) * 3px));
         transition: transform 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
       }
-      .mk__teeth path { fill: #fff; stroke: #d9dde3; stroke-width: 0.8; stroke-linejoin: round; }
-      .mk__ball { fill: #23262d; }
+      .mk__teeth path { fill: #fff; stroke: var(--lt-d9dde3, #d9dde3); stroke-width: 0.8; stroke-linejoin: round; }
+      .mk__ball { fill: var(--lt-23262d, #23262d); }
       .mk__eye { transform-origin: center; }
       .mk__pupil {
         transform: translate(calc(var(--mk-yaw, 0) * 2.4px), calc(var(--mk-pitch, 0) * 2.4px));
         transition: transform 0.25s ease-out;
       }
-      .mk__happy { fill: none; stroke: #23262d; stroke-width: 4; stroke-linecap: round; opacity: 0; }
-      .mk__mouth { fill: none; stroke: #6b4a3a; stroke-width: 3; stroke-linecap: round; }
+      .mk__happy { fill: none; stroke: var(--lt-23262d, #23262d); stroke-width: 4; stroke-linecap: round; opacity: 0; }
+      .mk__mouth { fill: none; stroke: var(--lt-6b4a3a, #6b4a3a); stroke-width: 3; stroke-linecap: round; }
       .mk__arm { transform-origin: 80% 20%; }
       .mk__arm--r { transform-origin: 20% 20%; }
-      .mk__dots { opacity: 0; fill: #9a8cff; }
+      .mk__dots { opacity: 0; fill: var(--lt-9a8cff, #9a8cff); }
 
       :host(.mako-avatar--blink) .mk__eye { transform: scaleY(0.08); transition: transform 0.07s ease-in; }
       :host(.mako-avatar--happy) .mk__ball,

@@ -217,7 +217,7 @@ const TEXT_KINDS: ReadonlySet<string> = new Set(['comment', 'timeline', 'pr-text
     </ng-template>
   `,
   styles: [`
-    :host { display: block; min-width: 0; --wdl-add: #2ea043; --wdl-del: #e5534b; --wdl-merged: #a371f7; --wdl-wait: #d29922; --wdl-gray: #8b949e; }
+    :host { display: block; min-width: 0; --wdl-add: var(--lt-2ea043, #2ea043); --wdl-del: var(--lt-e5534b, #e5534b); --wdl-merged: var(--lt-a371f7, #a371f7); --wdl-wait: var(--lt-d29922, #d29922); --wdl-gray: var(--lt-8b949e, #8b949e); }
     .wdl { display: flex; flex-direction: column; gap: 12px; min-width: 0; font-size: 13px; }
     .wdl__group { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .wdl__group-title { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 600; color: var(--cc-text-2); }

@@ -141,30 +141,30 @@ interface ReviewSection {
     .gr__meta { margin: 0 0 8px; font-size: 12.5px; }
     .gr__label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; margin-bottom: 8px; }
     input, textarea { font: inherit; font-size: 13.5px; font-weight: 400; color: inherit; padding: 8px 10px; border-radius: 8px;
-      border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); outline: none; }
+      border: 1px solid rgb(var(--ink-rgb) / .14); background: rgba(0,0,0,.25); outline: none; }
     input:focus, textarea:focus { border-color: color-mix(in srgb, var(--mat-sys-primary) 70%, transparent); }
     input[type=checkbox] { padding: 0; width: 16px; height: 16px; accent-color: var(--mat-sys-primary); }
     input:disabled, textarea:disabled { opacity: .5; }
     .gr__warn, .gr__note, .gr__error { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; }
-    .gr__warn { background: rgba(210,153,34,.14); color: #d29922; }
-    .gr__note { background: rgba(255,255,255,.05); }
-    .gr__error { color: var(--mat-sys-error, #f2b8b5); background: rgba(242,184,181,.08); }
+    .gr__warn { background: rgba(210,153,34,.14); color: var(--lt-d29922, #d29922); }
+    .gr__note { background: rgb(var(--ink-rgb) / .05); }
+    .gr__error { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); background: rgba(242,184,181,.08); }
     .gr__warn mat-icon, .gr__note mat-icon, .gr__error mat-icon { font-size: 17px; width: 17px; height: 17px; flex: none; }
-    .gr__badge { font-size: 11px; padding: 0 8px; border-radius: 9px; background: rgba(255,255,255,.08); }
-    .gr__friendly { border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 12px 2px; margin: 0 0 12px; }
+    .gr__badge { font-size: 11px; padding: 0 8px; border-radius: 9px; background: rgb(var(--ink-rgb) / .08); }
+    .gr__friendly { border: 1px solid rgb(var(--ink-rgb) / .1); border-radius: 8px; padding: 8px 12px 2px; margin: 0 0 12px; }
     .gr__friendly legend label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; padding: 0 4px; }
-    .gr__sec { border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; transition: opacity .15s; }
+    .gr__sec { border: 1px solid rgb(var(--ink-rgb) / .1); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; transition: opacity .15s; }
     .gr__sec--off { opacity: .55; }
     .gr__sec-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
     .gr__sec-head code { font-size: 11.5px; opacity: .7; }
     .gr__check { display: inline-flex; }
     .gr__title { flex: 1 1 220px; min-width: 0; font-weight: 600; }
     .gr__chip { font-size: 11px; padding: 0 8px; border-radius: 9px; background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent); }
-    .gr__chip--warn { background: rgba(210,153,34,.16); color: #d29922; cursor: help; }
-    .gr__ok { color: #3fb950; } .gr__bad { color: var(--mat-sys-error, #f2b8b5); cursor: help; }
+    .gr__chip--warn { background: rgba(210,153,34,.16); color: var(--lt-d29922, #d29922); cursor: help; }
+    .gr__ok { color: var(--lt-3fb950, #3fb950); } .gr__bad { color: var(--mat-sys-error, var(--lt-f2b8b5, #f2b8b5)); cursor: help; }
     .gr__md { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.5; }
     .gr__preview { padding: 8px 12px; border-radius: 8px; background: rgba(0,0,0,.2); font-size: 14px; line-height: 1.6; max-height: 50vh; overflow: auto; overflow-wrap: anywhere; }
-    .gr__preview ::ng-deep table { border-collapse: collapse; } .gr__preview ::ng-deep th, .gr__preview ::ng-deep td { border: 1px solid rgba(255,255,255,.12); padding: 4px 8px; }
+    .gr__preview ::ng-deep table { border-collapse: collapse; } .gr__preview ::ng-deep th, .gr__preview ::ng-deep td { border: 1px solid rgb(var(--ink-rgb) / .12); padding: 4px 8px; }
     .gr__thinking { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--mat-sys-primary) 10%, transparent); }
     .gr__thinking div { display: flex; flex-direction: column; font-size: 13px; }
     .gr__thinking div span { font-size: 12px; opacity: .7; }
