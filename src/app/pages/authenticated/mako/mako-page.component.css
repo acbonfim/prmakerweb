@@ -1,6 +1,9 @@
 :host { display: block; }
+/* Visão expandida: a tela ocupa o painel inteiro e rola por dentro (cabeçalho fixo em cima, compositor da conversa embaixo). */
+:host(.mk-host--embedded) { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
 .mk-page { max-width: 1120px; margin: 0 auto; padding: 18px 20px 120px; color: var(--mat-sys-on-surface); }
-.mk-page--embedded { max-width: none; height: 100%; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.mk-page--embedded { max-width: none; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.mk-page--embedded .mk-head { flex: none; }
 .mk-page--embedded .mk-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 22px 24px; scrollbar-width: thin; }
 
 /* 0124: o Mako e as abas num cartão só — arredondado, com respiro, as abas como um grupo (segmentado) dentro dele. */
@@ -42,8 +45,8 @@
 .mk-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 16px; text-align: center; font-size: 14px; opacity: .85; }
 .mk-empty a { color: #79c0ff; cursor: pointer; }
 
-.mk-chat { height: calc(100dvh - var(--cime-topbar-total, 70px) - var(--cime-tabs-h, 30px) - 260px); min-height: 460px; display: flex; overflow: hidden; }
-.mk-page--embedded .mk-chat { height: 100%; min-height: 0; }
+.mk-chat { flex-direction: column; height: calc(100dvh - var(--cime-topbar-total, 70px) - var(--cime-tabs-h, 30px) - 260px); min-height: 460px; display: flex; overflow: hidden; }
+.mk-page--embedded .mk-chat { flex-direction: column; height: 100%; min-height: 0; }
 .mk-page--embedded .mk-body:has(.mk-chat) { overflow: hidden; display: flex; flex-direction: column; }
 .mk-chat__box { flex: 1; min-height: 0; }
 

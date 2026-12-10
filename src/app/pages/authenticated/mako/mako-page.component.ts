@@ -51,6 +51,7 @@ interface TaskDraft {
   standalone: true,
   imports: [DatePipe, NgTemplateOutlet, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, MatSlideToggleModule, CaseCompactComponent, MakoAvatarComponent,
     MakoFeedItemComponent],
+  host: { '[class.mk-host--embedded]': 'embedded' },
   templateUrl: './mako-page.component.html',
   styleUrls: ['./mako-page.component.css']
 })

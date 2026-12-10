@@ -6,7 +6,8 @@ import { MakoTab } from '../../services/mako.logic';
  * 0124: visão expandida do Mako — a tela com as abas num painel grande por cima do que está aberto (sem mudar a rota), crescendo
  * a partir do botão/popover. "Ir para a tela" (dentro dela) é quem leva à rota `auth/mako`.
  */
-export async function openMakoExpanded(dialog: MatDialog, origin?: HTMLElement | null, tab: MakoTab = 'feed'): Promise<MatDialogRef<unknown>> {
+export async function openMakoExpanded(dialog: MatDialog, origin?: HTMLElement | null, tab: MakoTab = 'feed',
+  closeTo?: () => HTMLElement | null | undefined): Promise<MatDialogRef<unknown>> {
   const open = dialog.openDialogs.find((d) => (d.componentInstance as { embedded?: boolean } | null)?.embedded === true && d.id.startsWith('mako-'));
   if (open) return open;
   const { MakoPageComponent } = await import('../../pages/authenticated/mako/mako-page.component');
@@ -24,6 +25,6 @@ export async function openMakoExpanded(dialog: MatDialog, origin?: HTMLElement |
     restoreFocus: true,
     ...(morph ? { enterAnimationDuration: 0, exitAnimationDuration: 0 } : {})
   });
-  if (morph) morphDialogFromOrigin(ref, morph);
+  if (morph) morphDialogFromOrigin(ref, morph, { closeTo });
   return ref;
 }
