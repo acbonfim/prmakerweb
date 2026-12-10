@@ -38,6 +38,13 @@ export interface WorkItemFile {
   stepKey?: string | null;
   createdBy?: string | null;
   updatedAt?: string | null;
+  /**
+   * Evidência grande demais: o PRMake não guardou o conteúdo (tamanho 0) — o original fica só no Azure DevOps e este é o
+   * tamanho dele em bytes. null = conteúdo guardado normalmente.
+   */
+  remoteSize?: number | null;
+  /** Este arquivo é a leitura em texto (`<evidência>.leitura.md`) da evidência com este id. */
+  readingOfId?: string | null;
 }
 
 /** Resultado da lista: `unavailable` = servidor sem o endpoint (404) — a tela mostra um aviso discreto. */
@@ -106,7 +113,9 @@ export function normalizeFiles(raw: unknown): WorkItemFile[] {
     if (seen.has(key)) continue;
     seen.add(key);
     const origin = source === 'plan' && (r.origin === 'evidence' || r.origin === 'comment') ? r.origin : null;
-    out.push({ ...r, id: `${r.id}`, name: `${r.name}`.trim(), kind: normalizeFileKind(r.kind), source, origin } as WorkItemFile);
+    const remoteSize = r.remoteSize != null && isFinite(Number(r.remoteSize)) && Number(r.remoteSize) >= 0 ? Number(r.remoteSize) : null;
+    const readingOfId = r.readingOfId != null && `${r.readingOfId}`.trim() ? `${r.readingOfId}`.trim() : null;
+    out.push({ ...r, id: `${r.id}`, name: `${r.name}`.trim(), kind: normalizeFileKind(r.kind), source, origin, remoteSize, readingOfId } as WorkItemFile);
   }
   return out.sort(compareFiles);
 }
@@ -133,6 +142,60 @@ export function fileSourceChip(f: Pick<WorkItemFile, 'source' | 'origin'>): File
   if (f.origin === 'evidence') return { label: 'DevOps', tooltip: 'Evidência do card no Azure DevOps (anexo ou imagem da descrição/discussion)', icon: 'cloud_download' };
   if (f.origin === 'comment') return { label: 'comentário', tooltip: 'Anexado num comentário do plano', icon: 'chat_bubble_outline' };
   return { label: 'plano', tooltip: 'Arquivo do plano ligado ao item', icon: 'account_tree' };
+}
+
+/** Evidência guardada só no DevOps (grande demais para o PRMake): não há conteúdo para abrir nem baixar daqui. */
+export function isRemoteFile(f: Pick<WorkItemFile, 'remoteSize'> | null | undefined): boolean {
+  return f?.remoteSize != null;
+}
+
+const sameId = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && `${a}`.toLowerCase() === `${b}`.toLowerCase();
+
+/** A leitura em texto de uma evidência (o arquivo com `readingOfId` = id dela), se já existe. */
+export function readingOf(files: readonly WorkItemFile[], f: Pick<WorkItemFile, 'id' | 'source'>): WorkItemFile | null {
+  if (f.source === 'document' || f.source === 'case') return null;
+  return files.find((x) => sameId(x.readingOfId, f.id) && (x.source ?? 'item') === (f.source ?? 'item')) ?? null;
+}
+
+/** A evidência de que este arquivo é a leitura (null se não é leitura ou a evidência não está na lista). */
+export function evidenceOfReading(files: readonly WorkItemFile[], reading: Pick<WorkItemFile, 'readingOfId' | 'source'>): WorkItemFile | null {
+  if (!reading.readingOfId) return null;
+  return files.find((x) => sameId(x.id, reading.readingOfId) && (x.source ?? 'item') === (reading.source ?? 'item')) ?? null;
+}
+
+/**
+ * O que abrir ao clicar no arquivo: ele mesmo; na evidência só do DevOps, a leitura dela (o conteúdo guardado está vazio);
+ * null = evidência só do DevOps ainda sem leitura (a tela mostra `NO_READING_HINT`).
+ */
+export function openTargetOf(files: readonly WorkItemFile[], f: WorkItemFile): WorkItemFile | null {
+  if (!isRemoteFile(f)) return f;
+  return readingOf(files, f);
+}
+
+export const NO_READING_HINT = 'Ainda sem leitura — a análise transforma este arquivo em texto.';
+
+/** Selo da evidência só do DevOps: "Só no DevOps · 250.0 MB". */
+export function remoteChip(f: Pick<WorkItemFile, 'remoteSize'>): FileSourceChip | null {
+  if (!isRemoteFile(f)) return null;
+  const size = fileSizeLabel(f.remoteSize);
+  return {
+    label: size ? `Só no DevOps · ${size}` : 'Só no DevOps',
+    tooltip: 'Arquivo grande demais para guardar no PRMake: o original fica só no card do Azure DevOps. A leitura em texto mostra o que ele tem.',
+    icon: 'cloud'
+  };
+}
+
+/** Selo da leitura: "Leitura de #12" (o número da evidência) — explica o que é o `.leitura.md`. */
+export function readingChip(files: readonly WorkItemFile[], f: WorkItemFile): FileSourceChip | null {
+  if (!f.readingOfId) return null;
+  const ev = evidenceOfReading(files, f);
+  const label = ev?.number != null ? `Leitura de #${ev.number}` : 'Leitura de evidência';
+  const what = ev ? `"${ev.name}"` : 'uma evidência do card';
+  return {
+    label,
+    tooltip: `Texto escrito a partir de ${what}: o que aparece e o que se ouve (quadros do vídeo com o tempo, texto na tela, áudio, arquivos de dentro do zip…)`,
+    icon: 'subject'
+  };
 }
 
 /**
@@ -215,7 +278,8 @@ export function fileSizeLabel(bytes: number | null | undefined): string {
 /** Linha de detalhes: tamanho · data · #sub-tarefa · "do plano". */
 export function fileMeta(f: WorkItemFile, formatNumber: (n: number) => string = (n) => `#${n}`, withSource = true): string {
   const parts: string[] = [];
-  const size = fileSizeLabel(f.size);
+  // Só no DevOps: o tamanho guardado é 0 — o original aparece no selo "Só no DevOps · 250.0 MB".
+  const size = isRemoteFile(f) ? '' : fileSizeLabel(f.size);
   if (size) parts.push(size);
   if (f.createdAt) {
     const d = new Date(f.createdAt);

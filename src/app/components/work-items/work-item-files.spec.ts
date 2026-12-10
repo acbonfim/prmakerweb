@@ -21,7 +21,14 @@ import {
   normalizeFiles,
   resolveFileContentUrl,
   evidenceCaption,
-  evidenceImages
+  evidenceImages,
+  evidenceOfReading,
+  isRemoteFile,
+  NO_READING_HINT,
+  openTargetOf,
+  readingChip,
+  readingOf,
+  remoteChip
 } from './work-item-files';
 
 const f = (p: Partial<WorkItemFile>): WorkItemFile => ({ id: '1', name: 'a.md', kind: 'analysis', ...p } as WorkItemFile);
@@ -219,5 +226,65 @@ describe('0092 — evidências da validação', () => {
     expect(evidenceCaption('qa/01_login.png')).toBe('01 · login');
     expect(evidenceCaption('final.png')).toBe('final');
     expect(evidenceCaption('04.png')).toBe('04');
+  });
+});
+
+describe('evidência só no DevOps e leitura em texto', () => {
+  const MB = 1024 * 1024;
+  const video = f({ id: 'AAA-1', number: 7, name: 'gravacao.mp4', kind: 'evidence', source: 'plan', origin: 'evidence', size: 0, remoteSize: 250 * MB });
+  const small = f({ id: 'bbb-2', number: 8, name: 'clip.mp4', kind: 'evidence', source: 'plan', origin: 'evidence', size: 3 * MB });
+  const readingOfVideo = f({ id: 'r1', number: 9, name: 'gravacao.mp4.leitura.md', kind: 'analysis', source: 'plan', readingOfId: 'aaa-1' });
+  const readingOfSmall = f({ id: 'r2', number: 10, name: 'clip.mp4.leitura.md', kind: 'analysis', source: 'plan', readingOfId: 'bbb-2' });
+
+  it('normaliza remoteSize e readingOfId (vazios e inválidos viram null)', () => {
+    const [a, b, c] = normalizeFiles([
+      { id: '1', name: 'a.mp4', kind: 'evidence', source: 'plan', remoteSize: 1024, readingOfId: ' ' },
+      { id: '2', name: 'b.md', kind: 'analysis', source: 'plan', remoteSize: 'x', readingOfId: 'abc' },
+      { id: '3', name: 'c.md', kind: 'analysis', source: 'plan' }
+    ]).sort((x, y) => x.id.localeCompare(y.id));
+    expect(a.remoteSize).toBe(1024);
+    expect(a.readingOfId).toBeNull();
+    expect(b.remoteSize).toBeNull();
+    expect(b.readingOfId).toBe('abc');
+    expect(c.remoteSize).toBeNull();
+    expect(c.readingOfId).toBeNull();
+  });
+
+  it('remota: selo "Só no DevOps · tamanho" e a linha de detalhes não mostra "0 B"', () => {
+    expect(isRemoteFile(video)).toBeTrue();
+    expect(isRemoteFile(small)).toBeFalse();
+    expect(remoteChip(video)?.label).toBe('Só no DevOps · 250.0 MB');
+    expect(remoteChip(f({ remoteSize: 0 }))?.label).toBe('Só no DevOps · 0 B');
+    expect(remoteChip(small)).toBeNull();
+    expect(fileMeta(video)).not.toContain('0 B');
+    expect(fileMeta(small)).toContain('3.0 MB');
+    // A origem continua "DevOps".
+    expect(fileSourceChip(video)?.label).toBe('DevOps');
+  });
+
+  it('acha a leitura da evidência (id sem diferença de maiúsculas) e a evidência da leitura', () => {
+    const files = [video, small, readingOfVideo, readingOfSmall];
+    expect(readingOf(files, video)?.id).toBe('r1');
+    expect(readingOf(files, small)?.id).toBe('r2');
+    expect(readingOf(files, readingOfVideo)).toBeNull();
+    expect(readingOf([video], video)).toBeNull();
+    expect(evidenceOfReading(files, readingOfVideo)?.id).toBe('AAA-1');
+    expect(evidenceOfReading(files, video)).toBeNull();
+  });
+
+  it('abrir: remota abre a leitura; sem leitura, nada (aviso); as outras abrem elas mesmas', () => {
+    const files = [video, small, readingOfVideo];
+    expect(openTargetOf(files, video)?.id).toBe('r1');
+    expect(openTargetOf([video], video)).toBeNull();
+    expect(openTargetOf(files, small)).toBe(small);
+    expect(NO_READING_HINT).toContain('Ainda sem leitura');
+  });
+
+  it('selo da leitura: "Leitura de #n" com o número da evidência', () => {
+    const files = [video, readingOfVideo];
+    expect(readingChip(files, readingOfVideo)?.label).toBe('Leitura de #7');
+    expect(readingChip(files, readingOfVideo)?.tooltip).toContain('gravacao.mp4');
+    expect(readingChip([readingOfVideo], readingOfVideo)?.label).toBe('Leitura de evidência');
+    expect(readingChip(files, video)).toBeNull();
   });
 });

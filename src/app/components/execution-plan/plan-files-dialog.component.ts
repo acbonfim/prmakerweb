@@ -13,6 +13,15 @@ import {
 import { CliipboardService } from '../../services/cliipboard.service';
 import { FileViewKind, FileViewerComponent, fileViewKind } from '../file-viewer/file-viewer.component';
 import { ARTIFACT_GROUPS, ArtifactGroup, ExecutionArtifact } from './execution-plan.model';
+import { NO_READING_HINT, fileSizeLabel } from '../work-items/work-item-files';
+
+/**
+ * Campos da evidência grande e da leitura em texto: `remoteSize` = o PRMake não guardou o conteúdo (o original fica só no
+ * DevOps, este é o tamanho dele); `readingOfId` = este arquivo é a leitura (`.leitura.md`) da evidência com esse id.
+ */
+type PlanFile = ExecutionArtifact & { remoteSize?: number | null; readingOfId?: string | null };
+
+const sameId = (a: string | null | undefined, b: string | null | undefined) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
 export interface PlanFilesDialogData {
   planId: string;
@@ -80,8 +89,9 @@ interface Preview {
                 <span class="pf__item-name">{{ a.name }}</span>
                 <span class="pf__item-meta">
                   @if (a.id === docId) { Gerado na hora: etapas, documentos e o código que muda } @else {
-                  {{ size(a.size) }} · {{ time(a.updatedAt || a.createdAt) }} }
+                  {{ remoteLabel(a) || size(a.size) }} · {{ time(a.updatedAt || a.createdAt) }} }
                   @if (a.stepKey && data.stepTitle(a.stepKey); as st) { · {{ st }} }
+                  @if (readingLabel(a); as rl) { · {{ rl }} }
                 </span>
               </span>
             </button>
@@ -95,10 +105,22 @@ interface Preview {
             <div class="pf__state"><mat-icon class="pf__spin">progress_activity</mat-icon> Carregando…</div>
           } @else if (error()) {
             <div class="pf__state pf__state--error"><mat-icon>error_outline</mat-icon> {{ error() }}</div>
+          } @else if (remoteSelected(); as r) {
+            <div class="pf__state"><mat-icon>cloud</mat-icon>
+              <span>{{ remoteLabel(r) }} — arquivo grande demais para guardar no PRMake; o original fica só no card do Azure DevOps.</span>
+              @if (readingOf(r); as rd) {
+                <button mat-flat-button color="primary" (click)="openFile(rd)"><mat-icon>subject</mat-icon> Ver leitura</button>
+              } @else {
+                <span>{{ noReadingHint }}</span>
+              }
+            </div>
           } @else if (preview(); as p) {
             <app-file-viewer [name]="p.artifact.name" [contentType]="p.artifact.contentType" [kind]="p.artifact.kind"
                              [description]="p.artifact.description" [blob]="p.blob" [card]="data.cardNumber" [bar]="true" [actions]="true">
               <ng-container viewerActions>
+                @if (readingOf(p.artifact); as rd) {
+                  <button mat-stroked-button (click)="openFile(rd)" matTooltip="Abrir o texto escrito a partir deste arquivo"><mat-icon>subject</mat-icon> Ver leitura</button>
+                }
                 @if (p.kind !== 'none' && p.kind !== 'pdf') {
                   <button mat-icon-button (click)="copy()" [matTooltip]="p.kind === 'image' ? 'Copiar imagem' : 'Copiar conteúdo'" aria-label="Copiar">
                     <mat-icon>content_copy</mat-icon>
@@ -174,6 +196,9 @@ export class PlanFilesDialogComponent implements OnDestroy {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly zipping = signal(false);
+  readonly noReadingHint = NO_READING_HINT;
+  /** Evidência só no DevOps escolhida: não há conteúdo para mostrar (nem copiar/baixar) — só o aviso e a leitura. */
+  readonly remoteSelected = signal<PlanFile | null>(null);
 
   readonly list = computed(() => {
     const group = ARTIFACT_GROUPS.find((g) => g.id === this.groupId())!;
@@ -192,6 +217,11 @@ export class PlanFilesDialogComponent implements OnDestroy {
       const current = untracked(() => this.preview());
       const target = list.find((a) => a.id === id) ?? (id ? null : list[0] ?? null);
       if (!target) return;
+      if ((target as PlanFile).remoteSize != null) {
+        untracked(() => this.showRemote(target));
+        return;
+      }
+      untracked(() => this.remoteSelected.set(null));
       if (!current || current.artifact.id !== target.id || current.artifact.sha256 !== target.sha256) {
         untracked(() => this.loadPreview(target));
       }
@@ -206,10 +236,49 @@ export class PlanFilesDialogComponent implements OnDestroy {
     this.groupId.set(id);
     this.selectedId.set(null);
     this.preview.set(null);
+    this.remoteSelected.set(null);
   }
 
   select(a: ExecutionArtifact): void {
     this.selectedId.set(a.id);
+  }
+
+  /** Abre um arquivo de outra aba (a leitura de uma evidência fica em Análises). */
+  openFile(a: ExecutionArtifact): void {
+    const group = ARTIFACT_GROUPS.find((g) => g.kinds.includes(a.kind));
+    if (group && group.id !== this.groupId()) {
+      this.groupId.set(group.id);
+      this.preview.set(null);
+    }
+    this.selectedId.set(a.id);
+  }
+
+  /** "Só no DevOps · 250.0 MB" (vazio = arquivo guardado normalmente). */
+  remoteLabel(a: ExecutionArtifact): string {
+    const remote = (a as PlanFile).remoteSize;
+    return remote == null ? '' : `Só no DevOps · ${fileSizeLabel(remote)}`;
+  }
+
+  /** A leitura em texto da evidência, se já existe. */
+  readingOf(a: ExecutionArtifact): ExecutionArtifact | null {
+    return this.all().find((x) => sameId((x as PlanFile).readingOfId, a.id)) ?? null;
+  }
+
+  /** "Leitura de #12" no `.leitura.md` (o número da evidência). */
+  readingLabel(a: ExecutionArtifact): string {
+    const of = (a as PlanFile).readingOfId;
+    if (!of) return '';
+    const ev = this.all().find((x) => sameId(x.id, of));
+    return ev ? `Leitura de #${ev.number}` : 'Leitura de evidência';
+  }
+
+  private showRemote(a: ExecutionArtifact): void {
+    this.sub?.unsubscribe();
+    this.selectedId.set(a.id);
+    this.loading.set(false);
+    this.error.set(null);
+    this.preview.set(null);
+    this.remoteSelected.set(a);
   }
 
   private loadPreview(a: ExecutionArtifact): void {
