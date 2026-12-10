@@ -37,6 +37,9 @@ import {
   WorkItem,
   WorkItemCatalog,
   WorkItemLive,
+  WorkItemLiveActivity,
+  MAX_ACTIVITY_HISTORY,
+  mergeActivities,
   WorkItemsUpdatedPayload,
   WorkTask,
   WorkTaskAction,
@@ -170,6 +173,7 @@ const FLASH_MS = 1_600;
         @if (live()) { <span class="wie__progress-run"></span> }
       </div>
 
+      <div class="wie__main" [class.wie__main--side]="sideShown()">
       <div class="wie__body">
         @if (error()) { <div class="wie__note wie__note--err"><mat-icon>error_outline</mat-icon><span>{{ error() }}</span><button mat-button (click)="reload()">Tentar de novo</button></div> }
 
@@ -183,57 +187,18 @@ const FLASH_MS = 1_600;
           <div class="wie__note wie__note--muted"><mat-icon>signal_cellular_connected_no_internet_0_bar</mat-icon><span>Sem sinal do executor há {{ q }} — ele pode estar num comando longo.</span></div>
         }
 
-        <!-- Perguntas do PRMake (plano do item): responder aqui, sem ir para a aba Execução. Elas destravam o Claude — o
-             "Já resolvi" fica para as outras esperas (sem acesso, credencial…). -->
-        @if (questionsShown().length && item()?.planId; as planId) {
-          <app-work-item-questions [planId]="planId" [questions]="questionsShown()" [taskLabel]="waitingLabel()"
-                                   (answered)="onAnswered($event)"></app-work-item-questions>
-        } @else if (resolvable(); as rt) {
-          <!-- "Já resolvi": o Claude parou esperando a pessoa (sem acesso, credencial, decisão…) — ela destrava daqui -->
-          <div class="wie__unblock" role="group" [attr.aria-label]="'Destravar ' + num(rt.number)">
-            <div class="wie__unblock-head">
-              <mat-icon>front_hand</mat-icon>
-              <span>O Claude parou em <b>{{ num(rt.number) }}</b> esperando você. Resolva o que ele pede e avise para ele continuar.</span>
-            </div>
-            <!-- Card 78655: o problema numa linha (o detalhe e como resolver ficam na sub-tarefa) -->
-            @if (pendency(); as pd) {
-              <app-task-pendency variant="compact" [pendency]="pd" [planId]="item()?.planId" [card]="card() || item()?.cardNumber"
-                                 [readOnly]="readOnly()" (confirmed)="onPlanChanged()" />
-            }
-            <!-- Nota compacta: uma linha que cresce com o texto; o botão do canto abre uma área maior para escrever com calma -->
-            <div class="wie__unblock-compose" [class.wie__unblock-compose--open]="resolveWide()">
-              <textarea #resolveEl class="wie__unblock-note" rows="1" [value]="resolveNote()" (input)="onResolveInput($any($event.target))"
-                        (keydown.control.enter)="resolve(rt)" (keydown.meta.enter)="resolve(rt)"
-                        placeholder="O que você fez (opcional, o Claude lê ao retomar)"
-                        aria-label="O que você fez para destravar"></textarea>
-              <button mat-icon-button class="wie__unblock-grow" type="button" (click)="toggleResolveWide(resolveEl)"
-                      [matTooltip]="resolveWide() ? 'Diminuir' : 'Aumentar para escrever mais'"
-                      [attr.aria-label]="resolveWide() ? 'Diminuir a nota' : 'Aumentar a nota'" [attr.aria-expanded]="resolveWide()">
-                <mat-icon>{{ resolveWide() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
-              </button>
-            </div>
-            <div class="wie__unblock-actions">
-              <button mat-button (click)="openTask(item()!, rt)">{{ pendency() ? 'Ver detalhes e como resolver' : 'Ver a sub-tarefa' }}</button>
-              @if (!readOnly()) {
-                <button mat-flat-button color="primary" (click)="resolve(rt)" [disabled]="busyTask() === rt.number"
-                        matTooltip="A sub-tarefa volta a andar e o Claude retoma o item de onde parou">
-                  <mat-icon>lock_open</mat-icon>Já resolvi — continuar
-                </button>
-              }
-            </div>
-          </div>
-        }
-
         @if (live()) {
           <div class="wie__now" aria-live="polite">
             @if (liveData()?.activity; as a) {
               <mat-icon class="wie__now-ico">{{ actIcon(a.tool) }}</mat-icon>
-              <span class="wie__now-text"><b>Agora:</b> {{ a.label }}</span>
+              <span class="wie__now-text"><b>Agora:</b> {{ a.label }}
+                @if (nowDetail(); as d) { <span class="wie__now-detail">{{ d }}</span> }
+              </span>
               <small class="wie__now-age">{{ ago(a.at) }}</small>
             } @else if (item()?.status === 'queued') {
               <mat-icon class="wie__now-ico">schedule</mat-icon><span class="wie__now-text">Na fila do executor — começa em instantes.</span>
             } @else if (item()?.status === 'waiting') {
-              <mat-icon class="wie__now-ico">front_hand</mat-icon><span class="wie__now-text">{{ resolvable() ? 'Aguardando você — veja acima o que destravar.' : personTurn() ? 'Aguardando você — ' + num(personTurn()!.number) + ' ' + personTurn()!.title + '.' : mergeWait() ? 'Aguardando o merge — ' + mergeWait() + '.' : 'Aguardando uma ação para continuar.' }}</span>
+              <mat-icon class="wie__now-ico">front_hand</mat-icon><span class="wie__now-text">{{ questionsShown().length ? 'Aguardando suas respostas — responda ao lado.' : resolvable() ? 'Aguardando você — veja ao lado o que destravar.' : personTurn() ? 'Aguardando você — ' + num(personTurn()!.number) + ' ' + personTurn()!.title + '.' : mergeWait() ? 'Aguardando o merge — ' + mergeWait() + '.' : 'Aguardando uma ação para continuar.' }}</span>
             } @else {
               <mat-icon class="wie__now-ico wie__pulse">psychology</mat-icon><span class="wie__now-text">{{ item()?.activity || 'Pensando…' }}</span>
             }
@@ -361,12 +326,14 @@ const FLASH_MS = 1_600;
           <div class="wie__feed-wrap">
             <ol #feedEl class="wie__feed" (scroll)="onFeedScroll()" aria-label="Atividades da execução">
               @for (e of feed(); track $index) {
-                <li class="wie__entry wie__entry--{{ e.source }}" [class.wie__entry--err]="e.kind === 'error' || e.kind === 'failed'">
+                <li class="wie__entry wie__entry--{{ e.source }}" [class.wie__entry--err]="e.kind === 'error' || e.kind === 'failed' || e.tool === 'Error'"
+                    [class.wie__entry--say]="e.tool === 'Say'" [class.wie__entry--todo]="e.tool === 'TodoWrite'">
                   <time class="wie__entry-at" [attr.datetime]="e.at">{{ e.at | date:'HH:mm:ss' }}</time>
                   <mat-icon class="wie__entry-ico">{{ entryIcon(e) }}</mat-icon>
                   <span class="wie__entry-text">
                     @if (e.taskNumber) { <span class="wie__num">{{ num(e.taskNumber) }}</span> }
                     @if (e.source === 'log') { <span class="wie__md" [innerHTML]="e.text | planMarkdown"></span> } @else { {{ e.text }} }
+                    @if (e.detail) { <span class="wie__entry-detail">{{ e.detail }}</span> }
                   </span>
                 </li>
               } @empty {
@@ -378,6 +345,75 @@ const FLASH_MS = 1_600;
             }
           </div>
         </section>
+      </div>
+
+        <!-- O que precisa da pessoa (perguntas, decisão, a vez dela, destravar) numa coluna própria à direita: sempre à
+             vista, sem rolar a sessão. Em largura curta a coluna sobe para cima do corpo. -->
+        @if (sideShown()) {
+          <aside class="wie__side" role="complementary" aria-label="O que precisa de você">
+            <!-- Perguntas do PRMake (plano do item): responder aqui, sem ir para a aba Execução. Elas destravam o Claude — o
+                 "Já resolvi" fica para as outras esperas (sem acesso, credencial…). -->
+            @if (questionsShown().length && item()?.planId; as planId) {
+              <app-work-item-questions [planId]="planId" [questions]="questionsShown()" [taskLabel]="waitingLabel()"
+                                       (answered)="onAnswered($event)"></app-work-item-questions>
+            } @else if (resolvable(); as rt) {
+              <!-- "Já resolvi": o Claude parou esperando a pessoa (sem acesso, credencial, decisão…) — ela destrava daqui -->
+              <div class="wie__unblock" role="group" [attr.aria-label]="'Destravar ' + num(rt.number)">
+                <div class="wie__unblock-head">
+                  <mat-icon>front_hand</mat-icon>
+                  <span>O Claude parou em <b>{{ num(rt.number) }}</b> esperando você. Resolva o que ele pede e avise para ele continuar.</span>
+                </div>
+                <!-- Card 78655: o problema numa linha (o detalhe e como resolver ficam na sub-tarefa) -->
+                @if (pendency(); as pd) {
+                  <app-task-pendency variant="compact" [pendency]="pd" [planId]="item()?.planId" [card]="card() || item()?.cardNumber"
+                                     [readOnly]="readOnly()" (confirmed)="onPlanChanged()" />
+                }
+                <!-- Nota compacta: uma linha que cresce com o texto; o botão do canto abre uma área maior para escrever com calma -->
+                <div class="wie__unblock-compose" [class.wie__unblock-compose--open]="resolveWide()">
+                  <textarea #resolveEl class="wie__unblock-note" rows="1" [value]="resolveNote()" (input)="onResolveInput($any($event.target))"
+                            (keydown.control.enter)="resolve(rt)" (keydown.meta.enter)="resolve(rt)"
+                            placeholder="O que você fez (opcional, o Claude lê ao retomar)"
+                            aria-label="O que você fez para destravar"></textarea>
+                  <button mat-icon-button class="wie__unblock-grow" type="button" (click)="toggleResolveWide(resolveEl)"
+                          [matTooltip]="resolveWide() ? 'Diminuir' : 'Aumentar para escrever mais'"
+                          [attr.aria-label]="resolveWide() ? 'Diminuir a nota' : 'Aumentar a nota'" [attr.aria-expanded]="resolveWide()">
+                    <mat-icon>{{ resolveWide() ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+                  </button>
+                </div>
+                <div class="wie__unblock-actions">
+                  <button mat-button (click)="openTask(item()!, rt)">{{ pendency() ? 'Ver detalhes e como resolver' : 'Ver a sub-tarefa' }}</button>
+                  @if (!readOnly()) {
+                    <button mat-flat-button color="primary" (click)="resolve(rt)" [disabled]="busyTask() === rt.number"
+                            matTooltip="A sub-tarefa volta a andar e o Claude retoma o item de onde parou">
+                      <mat-icon>lock_open</mat-icon>Já resolvi — continuar
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else if (personTurn(); as pt) {
+              <!-- A vez da pessoa numa sub-tarefa dela (validar, aprovar, abrir o chamado…) -->
+              <div class="wie__unblock" role="group" [attr.aria-label]="'Sua vez em ' + num(pt.number)">
+                <div class="wie__unblock-head">
+                  <mat-icon>front_hand</mat-icon>
+                  <span>É a sua vez em <b>{{ num(pt.number) }}</b> — {{ pt.title }}.</span>
+                </div>
+                @if (pt.description) { <div class="wie__unblock-why wie__md-block" [innerHTML]="pt.description | planMarkdown"></div> }
+                <div class="wie__unblock-actions">
+                  <button mat-button (click)="openTask(item()!, pt)">Ver a sub-tarefa</button>
+                  @for (a of readOnly() || openTicket(pt) ? [] : userActions(pt); track a) {
+                    <button mat-stroked-button (click)="taskAct(pt, a)" [disabled]="busyTask() === pt.number">
+                      <mat-icon>{{ actionLook(a).icon }}</mat-icon>{{ actionLook(a).label }}
+                    </button>
+                  }
+                </div>
+              </div>
+            } @else if (mergeWait(); as mw) {
+              <div class="wie__unblock wie__unblock--merge" role="group" aria-label="Aguardando o merge">
+                <div class="wie__unblock-head"><mat-icon>merge</mat-icon><span>Aguardando o merge — {{ mw }}.</span></div>
+              </div>
+            }
+          </aside>
+        }
       </div>
 
       @if (item(); as it) {
@@ -423,7 +459,21 @@ const FLASH_MS = 1_600;
     .wie__progress { position: relative; height: 3px; background: rgba(255,255,255,.08); overflow: hidden; flex: none; }
     .wie__progress-fill { position: absolute; inset: 0 auto 0 0; transition: width .5s ease; }
     .wie__progress-run { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(88,166,255,.75), transparent); background-size: 40% 100%; background-repeat: no-repeat; }
-    .wie__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+    .wie { container: wie / inline-size; }
+    .wie__main { flex: 1; min-height: 0; display: flex; }
+    .wie__body { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+    /* O que precisa da pessoa: coluna própria à direita, rola sozinha e fica sempre à vista. */
+    .wie__side { flex: 0 0 clamp(280px, 42%, 460px); min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; border-left: 1px solid rgba(210,153,34,.35); background: rgba(210,153,34,.035); }
+    .wie__side app-work-item-questions { flex: none; }
+    .wie__unblock--merge { background: rgba(163,113,247,.08); border-color: rgba(163,113,247,.4); }
+    .wie__unblock--merge .wie__unblock-head { color: #c297ff; }
+    .wie__md-block ::ng-deep p:last-child { margin-bottom: 0; }
+    /* Sessão estreita (Especialista aberto, tela menor): a coluna sobe para cima do corpo, com altura limitada. */
+    @container wie (max-width: 640px) {
+      .wie__main--side { flex-direction: column; }
+      .wie__side { flex: 0 1 auto; max-height: 48vh; order: -1; border-left: 0; border-bottom: 1px solid rgba(210,153,34,.35); }
+    }
     .wie__note { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; font-size: 12.5px;
       background: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--mat-sys-primary) 25%, transparent); }
     .wie__note mat-icon { font-size: 17px; width: 17px; height: 17px; flex: none; }
@@ -527,6 +577,12 @@ const FLASH_MS = 1_600;
     .wie__entry--err, .wie__entry--err .wie__entry-ico { color: #f85149; }
     .wie__entry-text { flex: 1; min-width: 0; overflow-wrap: anywhere; display: inline; }
     .wie__entry-text .wie__num { margin-right: 4px; font-size: 11.5px; }
+    .wie__entry-detail { display: block; color: var(--cc-text-3); font-size: 11.5px; line-height: 1.4; }
+    .wie__entry--say .wie__entry-text { color: var(--mat-sys-on-surface); }
+    .wie__entry--say .wie__entry-ico { color: #bc8cff; }
+    .wie__entry--say .wie__entry-detail { color: var(--cc-text-2); }
+    .wie__entry--todo .wie__entry-ico { color: #3fb950; }
+    .wie__now-detail { display: block; color: var(--cc-text-2); font-size: 11.5px; line-height: 1.4; }
     .wie__md ::ng-deep p { display: inline; margin: 0; }
     .wie__md ::ng-deep a { color: var(--mat-sys-primary); }
     .wie__entry--empty { padding: 8px 2px; }
@@ -554,16 +610,6 @@ const FLASH_MS = 1_600;
       .wie--celebrate .wie__final-ico { animation: wie-pop .6s cubic-bezier(.2,1.6,.4,1); }
       .wie__entry:last-child { animation: wie-in .35s ease-out; }
     }
-    @keyframes wie-spin { to { transform: rotate(360deg); } }
-    @keyframes wie-fade { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-    @keyframes wie-bob { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-2px) rotate(-6deg); } 75% { transform: translateY(-1px) rotate(6deg); } }
-    @keyframes wie-ring { 0% { opacity: .8; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.25); } }
-    @keyframes wie-slide { 0% { background-position: -40% 0; } 100% { background-position: 140% 0; } }
-    @keyframes wie-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,0); } 50% { box-shadow: 0 0 0 3px rgba(88,166,255,.14); } }
-    @keyframes wie-flash { 0% { background: rgba(88,166,255,.22); } 100% { background: transparent; } }
-    @keyframes wie-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
-    @keyframes wie-done { 0% { box-shadow: 0 0 0 0 rgba(63,185,80,.5); border-color: rgba(63,185,80,.8); } 100% { box-shadow: 0 0 0 14px rgba(63,185,80,0); } }
-    @keyframes wie-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { .wie__progress-fill, .wie__task { transition: none; } .wie__progress-run { display: none; } }
     @media (max-width: 560px) { .wie__task-label { display: none; } .wie__feed { max-height: 260px; } }
   `]
@@ -578,6 +624,8 @@ export class WorkItemExecutionComponent {
   readonly openDetails = output<number>();
   /** Item recarregado (a lista aproveita para atualizar a linha sem outro GET). */
   readonly itemChange = output<WorkItem>();
+  /** Chegou pergunta/decisão/vez da pessoa (nova nesta sessão) — a Bancada recolhe o Especialista para dar espaço. */
+  readonly needsYou = output<number>();
 
   private api = inject(WorkItemsService);
   private actions = inject(WorkItemActionsService);
@@ -668,6 +716,22 @@ export class WorkItemExecutionComponent {
     const t = this.item()?.status === 'waiting' ? mergeWaitTask(this.item()) : null;
     return t ? openPrTitles(t).join(', ') : '';
   });
+  /** Coluna da direita: o que precisa da pessoa (perguntas, destravar, a vez dela, o merge). */
+  readonly sideShown = computed(() =>
+    !!(this.questionsShown().length && this.item()?.planId) || !!this.resolvable() || !!this.personTurn() || !!this.mergeWait());
+  /**
+   * Assinatura do que pede uma decisão da pessoa agora (perguntas abertas, sub-tarefa para destravar, a vez dela) — muda
+   * quando chega algo novo. O merge fica de fora: pode levar dias e não é motivo para mexer na tela.
+   */
+  private readonly needsYouKey = computed(() => {
+    if (this.readOnly()) return '';
+    const open = this.questionsShown().filter((q) => q.status === 'open').map((q) => q.id);
+    if (open.length) return `q:${open.join(',')}`;
+    const rt = this.resolvable();
+    if (rt) return `r:${rt.number}`;
+    const pt = this.personTurn();
+    return pt ? `p:${pt.number}` : '';
+  });
   readonly status = computed(() => this.item()?.status ?? (this.liveData()?.status as WorkItem['status'] | undefined) ?? null);
   readonly live = computed(() => isExecutingItem(this.status() ? { status: this.status()! } : null));
   readonly running = computed(() => this.status() === 'running' || this.status() === 'reverting');
@@ -687,7 +751,18 @@ export class WorkItemExecutionComponent {
     const it = this.item();
     return it ? itemProgress(it) : { done: 0, total: 0, pct: 0 };
   });
-  readonly feed = computed<LiveFeedEntry[]>(() => buildLiveFeed(this.liveData()));
+  /** Atividades vistas desde que a sessão abriu (o `/live` traz só as últimas; as antigas continuam no feed). */
+  private readonly activities = signal<WorkItemLiveActivity[]>([]);
+  readonly feed = computed<LiveFeedEntry[]>(() => {
+    const live = this.liveData();
+    return live ? buildLiveFeed({ ...live, recent: this.activities() }, MAX_ACTIVITY_HISTORY) : [];
+  });
+  /** Complemento da atividade atual ("Agora"), achado no histórico. */
+  readonly nowDetail = computed(() => {
+    const a = this.liveData()?.activity;
+    if (!a) return null;
+    return a.detail ?? this.activities().find((x) => x.at === a.at && x.label === a.label)?.detail ?? null;
+  });
   readonly prs = computed(() => pullRequestLinks(this.item()));
 
   /** Sub-tarefa em foco: a que roda/espera; com o item vivo e nenhuma rodando, a próxima pendente. */
@@ -753,6 +828,7 @@ export class WorkItemExecutionComponent {
   private stopLive: (() => void) | null = null;
   private liveCard: string | null = null;
   private flashTimer: ReturnType<typeof setTimeout> | null = null;
+  private needsYouSent = '';
   private celebrateTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -792,6 +868,16 @@ export class WorkItemExecutionComponent {
           this.filesFlashTimer = setTimeout(() => this.filesFlash.set(false), 2400);
         }
         this.filesSeen = count;
+      });
+    });
+
+    // Pergunta/decisão nova para a pessoa: avisa uma vez por assinatura (a Bancada recolhe o Especialista).
+    effect(() => {
+      const key = this.needsYouKey();
+      untracked(() => {
+        if (!key || key === this.needsYouSent) return;
+        this.needsYouSent = key;
+        this.needsYou.emit(this.number());
       });
     });
 
@@ -837,6 +923,8 @@ export class WorkItemExecutionComponent {
     this.current = n;
     this.item.set(null);
     this.liveData.set(null);
+    this.activities.set([]);
+    this.needsYouSent = '';
     this.browser.set(null);
     this.error.set(null);
     this.flashed.set(new Set());
@@ -874,6 +962,7 @@ export class WorkItemExecutionComponent {
       next: (l) => {
         if (s2 !== this.liveSeq || n !== this.current) return;
         this.liveData.set(l ? { ...l, recent: l.recent ?? [], logs: l.logs ?? [] } : null);
+        if (l) this.activities.update((prev) => mergeActivities(prev, l));
       },
       // Sem o `/live` (servidor antigo ou falha passageira): a sessão segue só com o item e o histórico dele.
       error: () => {}

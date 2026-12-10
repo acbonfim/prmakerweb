@@ -373,7 +373,8 @@
         }
 
         <app-work-item-list [card]="card()" [cardType]="cardType()" [openItem]="openItem()" [openSessionOf]="sessionOf()"
-                            (countChange)="onCountChange($event)" (executingChange)="onExecuting($event)" (claudeChange)="onClaudeItems($event)"></app-work-item-list>
+                            (countChange)="onCountChange($event)" (executingChange)="onExecuting($event)" (claudeChange)="onClaudeItems($event)"
+                            (needsYou)="onNeedsYou()"></app-work-item-list>
       </div>
 
       <!-- 0094: Relatado — itens de outros cards relacionados a este (menção/manual), somente leitura -->

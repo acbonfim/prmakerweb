@@ -889,6 +889,8 @@ export interface WorkItemLiveRequest {
 export interface WorkItemLiveActivity {
   label: string;
   tool?: string | null;
+  /** Complemento do rótulo: a descrição que o Claude deu ao comando, o trecho lido, o resto do que ele escreveu. */
+  detail?: string | null;
   at: string;
 }
 
@@ -921,6 +923,7 @@ export interface LiveFeedEntry {
   source: 'activity' | 'log';
   kind?: string | null;
   tool?: string | null;
+  detail?: string | null;
   taskNumber?: number | null;
 }
 
@@ -998,12 +1001,45 @@ export function requestStatusLabel(status: string | null | undefined): string {
 /** Ícone da ferramenta usada pelo Claude (mesma regra do plano). */
 export function activityIcon(tool: string | null | undefined): string {
   if (!tool) return 'bolt';
+  if (tool === ACTIVITY_SAY) return 'chat_bubble_outline';
+  if (tool === ACTIVITY_TODO) return 'checklist_rtl';
+  if (tool === ACTIVITY_ERROR) return 'error_outline';
   if (tool === 'Read') return 'menu_book';
   if (tool === 'Grep' || tool === 'Glob') return 'search';
   if (tool === 'Edit' || tool === 'Write' || tool === 'MultiEdit') return 'edit';
   if (tool.startsWith('mcp__prmake__')) return 'checklist';
   if (tool === 'Task' || tool === 'Agent') return 'hub';
   return 'terminal';
+}
+
+/** Ferramentas "virtuais" do executor: o que o Claude escreveu, a lista de tarefas dele e a ferramenta que falhou. */
+export const ACTIVITY_SAY = 'Say';
+export const ACTIVITY_TODO = 'TodoWrite';
+export const ACTIVITY_ERROR = 'Error';
+
+/** Quantas atividades a sessão guarda enquanto está aberta (o servidor devolve só as últimas 40). */
+export const MAX_ACTIVITY_HISTORY = 400;
+
+/**
+ * Histórico das atividades enquanto a sessão está aberta: o `/live` traz só as últimas, e as que saem da janela continuam
+ * no feed (sem repetir; a mais nova por último).
+ */
+export function mergeActivities(prev: readonly WorkItemLiveActivity[], live: Pick<WorkItemLive, 'recent' | 'activity'> | null | undefined,
+  max = MAX_ACTIVITY_HISTORY): WorkItemLiveActivity[] {
+  const incoming = [...(live?.recent ?? []), ...(live?.activity ? [live.activity] : [])];
+  if (!incoming.length) return prev as WorkItemLiveActivity[];
+  const key = (a: WorkItemLiveActivity) => `${a.at}|${a.label}`;
+  const seen = new Map(prev.map((a) => [key(a), a] as const));
+  let changed = false;
+  for (const a of incoming) {
+    if (!a?.label) continue;
+    const k = key(a);
+    const old = seen.get(k);
+    if (!old || (!old.detail && a.detail)) { seen.set(k, old ? { ...old, ...a } : a); changed = true; }
+  }
+  if (!changed) return prev as WorkItemLiveActivity[];
+  const time = (s: string) => { const t = Date.parse(s); return isNaN(t) ? 0 : t; };
+  return [...seen.values()].sort((a, b) => time(a.at) - time(b.at)).slice(-max);
 }
 
 /**
@@ -1021,7 +1057,7 @@ export function buildLiveFeed(live: Pick<WorkItemLive, 'recent' | 'logs' | 'acti
     entries.push(e);
   };
   for (const a of [...(live.recent ?? []), ...(live.activity ? [live.activity] : [])]) {
-    push({ at: a.at, text: a.label, source: 'activity', tool: a.tool ?? null });
+    push({ at: a.at, text: a.label, source: 'activity', tool: a.tool ?? null, detail: a.detail ?? null });
   }
   for (const l of live.logs ?? []) {
     push({ at: l.at, text: l.text, source: 'log', kind: l.kind, taskNumber: l.taskNumber ?? null });
