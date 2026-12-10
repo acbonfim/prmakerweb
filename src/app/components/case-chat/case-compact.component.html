@@ -282,8 +282,9 @@
           }
         }
       }
-      @if (runLabel(); as label) {
-        <div class="ck__work" role="status" aria-live="polite">@if (mako()) { <app-mako-avatar [size]="22" mood="thinking" [followPointer]="false"></app-mako-avatar> } @else { <span class="sp-av sp-av--sm"><mat-icon>psychology</mat-icon></span> }<span class="ck__spin"></span>{{ label }}</div>
+      @if (runLabel() || liveDraft()) {
+        <!-- 0124: ele "do outro lado" — passos, há quanto tempo e, quando começa a escrever, o texto chegando. -->
+        <app-case-live [run]="run()" [draft]="liveDraft()" [name]="headName()" [mako]="mako()" [compact]="true"></app-case-live>
       }
       @if (typingNames().length) {
         <div class="ck__typing">{{ typingNames().join(', ') }} {{ typingNames().length === 1 ? 'está' : 'estão' }} digitando<span class="ck__dots"><i></i><i></i><i></i></span></div>

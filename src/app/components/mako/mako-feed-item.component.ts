@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,7 +26,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
 @Component({
   selector: 'app-mako-feed-item',
   standalone: true,
-  imports: [MatIconModule, MatTooltipModule, MatButtonModule, PlanMarkdownPipe, GitDiffViewerComponent],
+  imports: [MatIconModule, MatTooltipModule, MatButtonModule, PlanMarkdownPipe, GitDiffViewerComponent, CodeRefHostDirective],
   template: `
     @let i = item();
     <article class="mfi" [class.mfi--compact]="compact()" [class.mfi--done]="!!i.resolvedAt" [class.mfi--new]="!i.readAt && !i.resolvedAt"
@@ -33,7 +34,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
       <span class="mfi__icon" aria-hidden="true"><mat-icon>{{ icon() }}</mat-icon>
         @if (i.bumps > 0 && !i.resolvedAt) { <span class="mfi__back" matTooltip="Voltou para a frente: continua relevante"><mat-icon>replay</mat-icon></span> }
       </span>
-      <div class="mfi__main">
+      <div class="mfi__main" [appCodeRefHost]="i.card ?? ''">
         <h3 class="mfi__title">{{ i.title }}</h3>
         @if (i.body) { <div class="mfi__body" [innerHTML]="i.body | planMarkdown:'case'"></div> }
 
@@ -59,7 +60,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
               </button>
             }
             @case ('wait') {
-              <button type="button" class="mfw mfw--card" (click)="openCard($any(w).card, $any(w).item)">
+              <button type="button" class="mfw mfw--card" #waitBtn (click)="openItem(waitBtn, $any(w).item)">
                 <mat-icon>pending_actions</mat-icon>
                 <span>Item <b>#{{ $any(w).item }}</b> · sub-tarefa #{{ $any(w).task }} · desde {{ since($any(w).since) }}</span>
                 <mat-icon class="mfw__go">chevron_right</mat-icon>
@@ -73,6 +74,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
                   <a [href]="pr.url" target="_blank" rel="noopener"><b>{{ repo(pr.repository) }} #{{ pr.number }}</b></a>
                   <span class="mfw__branch">{{ pr.source }} → {{ pr.target }}</span>
                   <button type="button" class="mfw__cardlink" (click)="openCard(pr.card)">#{{ pr.card }}</button>
+                  @if (pr.author) { <span class="mfw__author"><mat-icon>person</mat-icon>{{ pr.author }}</span> }
                 </div>
                 <div class="mfw__pr-actions">
                   <button mat-stroked-button type="button" (click)="toggleDiff(pr)" [disabled]="busy()"><mat-icon>difference</mat-icon>{{ diffOpen() ? 'Fechar diff' : 'Ver diff' }}</button>
@@ -178,6 +180,8 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfw__pr-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13.5px; }
     .mfw__pr-head a { color: #58a6ff; text-decoration: none; }
     .mfw__branch { font-family: var(--cc-mono, monospace); font-size: 12px; opacity: .8; }
+    .mfw__author { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; opacity: .85; }
+    .mfw__author mat-icon { font-size: 15px; width: 15px; height: 15px; }
     .mfw__cardlink { border: 0; background: rgba(88,166,255,.14); color: #79c0ff; border-radius: 999px; padding: 1px 8px; cursor: pointer; font: inherit; font-size: 12px; }
     .mfw__pr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .mfw__pr-actions button { --mdc-outlined-button-container-height: 32px; --mdc-filled-button-container-height: 32px; font-size: 13px; }
@@ -233,6 +237,7 @@ export class MakoFeedItemComponent {
   readonly left = computed(() => countdown(String((this.widget() as { at?: string })?.at ?? '')));
   readonly canReview = computed(() => this.roles.has('admin') || this.roles.has('support'));
 
+  private readonly refHost = viewChild(CodeRefHostDirective);
   readonly busy = signal(false);
   readonly diffOpen = signal(false);
   readonly diff = signal<unknown | null>(null);
@@ -246,10 +251,17 @@ export class MakoFeedItemComponent {
     this.mako.remove(this.item().id).subscribe({ error: () => this.snack.open('Não consegui tirar do feed agora.', 'Ok', { duration: 3000 }) });
   }
 
-  openCard(card: string, item?: number): void {
+  /** 0124: o card abre no modal do card (o mesmo da Bancada e da Mesa) — sem sair da tela. */
+  async openCard(card: string): Promise<void> {
     if (!card) return;
     if (/^E\d+$/i.test(card)) { void this.router.navigate(['/auth/desk'], { queryParams: { epic: card.slice(1) } }); return; }
-    void this.router.navigate(['/auth/workbench'], { queryParams: item ? { card, item } : { card } });
+    const { openDevOpsCardDialog } = await import('../devops/devops-card-dialog.component');
+    openDevOpsCardDialog(this.dialog, { cardId: card, context: 'workbench' });
+  }
+
+  /** 0124: o item de trabalho abre no popover do item (o mesmo da conversa). */
+  openItem(anchor: HTMLElement, number: number): void {
+    if (number) this.refHost()?.openWorkItemAt(anchor, number);
   }
 
   since(iso: string): string {

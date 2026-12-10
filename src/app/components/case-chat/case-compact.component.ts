@@ -1,4 +1,5 @@
 import { MakoAvatarComponent } from '../mako/mako-avatar.component';
+import { CaseLiveComponent } from './case-live.component';
 import { Component, ElementRef, Injector, OnDestroy, ViewChild, afterNextRender, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -50,7 +51,7 @@ const TYPING_EVERY_MS = 4000;
   selector: 'app-case-compact',
   standalone: true,
   imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
-    ComposerSuggestComponent, WorkRefHighlightDirective, MakoAvatarComponent],
+    ComposerSuggestComponent, WorkRefHighlightDirective, MakoAvatarComponent, CaseLiveComponent],
   templateUrl: './case-compact.component.html',
   styleUrls: ['./case-compact.component.css']
 })
@@ -157,6 +158,8 @@ export class CaseCompactComponent implements OnDestroy {
   readonly messages = computed<CaseViewMessage[]>(() => this.room()?.view() ?? []);
   readonly run = computed(() => this.chat()?.run ?? null);
   readonly working = computed(() => isRunActive(this.run()));
+  /** 0124: o texto que ele está escrevendo agora (rascunho em tempo real; some quando a resposta gravada chega). */
+  readonly liveDraft = computed(() => this.room()?.live() ?? null);
   readonly runLabel = computed(() => {
     const r = this.run();
     if (!r || !isRunActive(r)) return null;
@@ -172,7 +175,9 @@ export class CaseCompactComponent implements OnDestroy {
   readonly files = computed(() => this.chat()?.files ?? []);
   readonly people = computed(() => this.chat()?.participants ?? []);
   /** Com 2+ pessoas o especialista só entra com "?" ou @especialista — a caixa lembra e a mensagem que não chamou ganha "Chamar". */
-  readonly placeholder = computed(() => composerHint(this.callers(), this.working()));
+  readonly placeholder = computed(() => this.mako()
+    ? (this.working() ? 'Escreva — o Mako lê quando terminar' : 'Fale com o Mako… (/ comandos, # item, cole prints e arquivos)')
+    : composerHint(this.callers(), this.working()));
   readonly silent = computed(() => this.working() ? new Set<string>() : silentTail(this.messages(), this.callers()));
   /** 0112: o Especialista do PRMake responde toda mensagem — conta como uma pessoa só para o "chamar". */
   private readonly callers = computed(() => answersEveryMessage(this.cardType()) ? 1 : this.people().length);

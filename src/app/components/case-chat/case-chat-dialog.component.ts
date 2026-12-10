@@ -1,3 +1,4 @@
+import { CaseLiveComponent } from './case-live.component';
 import {
   AfterViewInit,
   Component,
@@ -93,7 +94,7 @@ const TYPING_EVERY_MS = 4000;
   standalone: true,
   imports: [DatePipe, FormsModule, MatDialogModule, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, MatBadgeModule,
     PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, SpecialistToolsComponent, ComposerSuggestComponent, TokenUsageComponent, CaseChoiceComponent,
-    WorkRefHighlightDirective],
+    WorkRefHighlightDirective, CaseLiveComponent],
   templateUrl: './case-chat-dialog.component.html',
   styleUrls: ['./case-chat-dialog.component.css']
 })
@@ -168,6 +169,9 @@ export class CaseChatDialogComponent implements AfterViewInit, OnDestroy {
   /** As do servidor e, no fim, as que estão saindo deste navegador (⏱). */
   readonly messages = computed<CaseViewMessage[]>(() => this.room.view());
   readonly run = computed(() => this.chat()?.run ?? null);
+  /** 0124: o texto que ele está escrevendo agora (rascunho em tempo real). */
+  readonly liveDraft = computed(() => this.room.live());
+  readonly liveName = this.data.cardType === 'mako' ? 'Mako' : this.data.cardType === 'epic' ? 'Especialista de gestão' : specialistNameOf(this.data.cardType);
   readonly working = computed(() => isRunActive(this.run()));
   readonly proposalsById = computed(() => new Map((this.chat()?.proposals ?? []).map((p) => [p.id, p])));
   readonly actionsById = computed(() => new Map((this.chat()?.actions ?? []).map((a) => [a.id, a])));

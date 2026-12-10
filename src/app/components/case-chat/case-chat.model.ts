@@ -211,7 +211,7 @@ export type CaseDelivery = 'sending' | 'failed' | 'sent' | 'read';
 /** Sinal de tempo real da conversa (grupo do card `execplan:{card}`). */
 export interface CaseChatRealtimePayload {
   cardNumber: string;
-  action: 'message' | 'edited' | 'deleted' | 'typing' | 'seen' | 'run' | 'activity' | 'point' | 'proposal' | 'action' | 'cleared'
+  action: 'message' | 'edited' | 'deleted' | 'typing' | 'seen' | 'run' | 'activity' | 'point' | 'proposal' | 'action' | 'cleared' | 'draft'
     /** 0116: conversas do caso mudaram (no grupo do caso, com `key`) / esta conversa a mais foi excluída. */
     | 'threads' | 'threadDeleted';
   /** 0116: a conversa que mudou (action `threads`). */
@@ -225,6 +225,9 @@ export interface CaseChatRealtimePayload {
   userId?: string | null;
   /** `seen` do especialista (leu até `number`). */
   specialist?: boolean;
+  /** 0124: rascunho da resposta (action `draft`). */
+  text?: string;
+  done?: boolean;
 }
 
 export const CASE_CHAT_EVENT = 'caseChatUpdated';

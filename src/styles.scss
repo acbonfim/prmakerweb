@@ -786,6 +786,20 @@ a.re-ref.re-ref[href]:focus-visible {
 }
 a.re-ref code { color: inherit; font-size: 1em; }
 
+/* 0124: card do DevOps citado (card #78123, AB#78123) — o clique abre o modal do card */
+a.card-ref.card-ref[href] {
+  color: #d2a8ff;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline dotted color-mix(in srgb, #d2a8ff 65%, transparent);
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+a.card-ref.card-ref[href]:hover,
+a.card-ref.card-ref[href]:focus-visible { background: color-mix(in srgb, #d2a8ff 14%, transparent); text-decoration-style: solid; }
+
 /* 0090: itens de trabalho (#123) na conversa do especialista — o clique abre o popover do item */
 a.wi-ref.wi-ref[href] {
   color: #79c0ff;
@@ -1123,3 +1137,11 @@ img.md-attachment.md-attachment--loading {
 @media (prefers-reduced-motion: reduce) {
   .mako-avatar .mk__body, .mako-avatar .mk__shadow, .mako-avatar .mk__arm--r, .mako-avatar .mk__dots circle { animation: none; }
 }
+
+/* 0124: o especialista/Mako "do outro lado" (app-case-live) — globais pelo mesmo motivo das animações mako e wie acima. */
+@keyframes live-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes live-dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes live-caret { to { visibility: hidden; } }
+@keyframes live-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes live-spin { to { transform: rotate(360deg); } }
+@keyframes live-orb { 0%, 100% { box-shadow: 0 0 0 0 rgba(154,123,255,0); transform: scale(1); } 50% { box-shadow: 0 0 0 5px rgba(154,123,255,.22); transform: scale(1.06); } }
