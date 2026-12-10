@@ -25,8 +25,7 @@ import {UsageTrackerService} from '../../services/usage/usage-tracker.service';
 import {Router, RouterModule} from '@angular/router';
 import {UserPendingService} from '../../services/user-pending.service';
 import {RoleService} from '../../services/role.service';
-import {parseEpicKey} from '../epics/epic.logic';
-import {ExecutionUserAction, ExecutionUserPending} from '../execution-plan/execution-plan.model';
+import {ExecutionUserPending} from '../execution-plan/execution-plan.model';
 import {UserIntegrationService} from '../../services/user-integration.service';
 import {MyIntegrationsDialogComponent} from '../my-integrations-dialog/my-integrations-dialog.component';
 import {MyApiKeyDialogComponent} from '../my-api-key-dialog/my-api-key-dialog.component';
@@ -36,6 +35,7 @@ import {AccessesDialogComponent} from '../accesses-dialog/accesses-dialog.compon
 import {AiUsageDialogComponent} from '../ai-usage-dialog/ai-usage-dialog.component';
 import {BackNavigationService} from '../../services/back-navigation.service';
 import {ThemeService} from '../../services/theme.service';
+import {openPendingItem, pendingIcon, pendingLabel} from './pending-nav';
 import {QuickActionsComponent} from '../quick-actions/quick-actions.component';
 import {SetupGuideService} from '../setup-guide/setup-guide.service';
 import {GitHubConnectService} from '../github-connect/github-connect.service';
@@ -188,28 +188,11 @@ export class TopMenuComponent implements OnInit {
   private roles = inject(RoleService);
 
   openPending(item: ExecutionUserPending) {
-    // 0099 (ajustes 2): pendência de épico (E<n>) abre na Mesa; management sem papel de dev não acessa a Bancada —
-    // o card abre no painel da Mesa.
-    const epic = parseEpicKey(`${item.cardNumber ?? ''}`);
-    if (epic && this.roles.canUseDesk) {
-      this.router.navigate(['/auth/desk'], { queryParams: { epic, tab: 'items' } });
-    } else if (this.roles.canUseWorkbench) {
-      this.router.navigate(['/auth/workbench'], { queryParams: { card: item.cardNumber } });
-    } else {
-      this.router.navigate(['/auth/desk'], { queryParams: { card: item.cardNumber } });
-    }
+    openPendingItem(this.router, this.roles, item);
   }
 
-  pendingIcon(action: ExecutionUserAction): string {
-    return action.type === 'question' ? 'help' : action.type === 'unblock' ? 'front_hand' : 'person';
-  }
-
-  pendingLabel(action: ExecutionUserAction): string {
-    const plain = (t?: string | null) => (t ?? '').replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim();
-    if (action.type === 'question') return plain(action.text) || 'Pergunta';
-    if (action.type === 'unblock') return `${action.title}: ${plain(action.text) || 'aguardando você'}`;
-    return `Sua vez: ${action.title}`;
-  }
+  readonly pendingIcon = pendingIcon;
+  readonly pendingLabel = pendingLabel;
 
   /** Integrações de uso pessoal (feature 0002): status para o indicador de pendência do menu. */
   readonly integrations = inject(UserIntegrationService);
