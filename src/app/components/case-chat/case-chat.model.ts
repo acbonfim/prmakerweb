@@ -232,6 +232,8 @@ export const SPECIALIST_NAME = 'Especialista do caso';
 /** 0112: conversa do Especialista do PRMake (Governança) — chave fixa, não é card. */
 export const PRMAKE_CHAT_KEY = 'PRMAKE';
 export const PRMAKE_SPECIALIST_NAME = 'Especialista do PRMake';
+/** 0123: o Mako, assistente pessoal (conversa MAKO-<id>, só da pessoa). */
+export const MAKO_NAME = 'Mako';
 
 /** O especialista está trabalhando (na fila, pego ou rodando). */
 export const isRunActive = (r?: ExecutionRequest | null) => !!r && (r.status === 'queued' || r.status === 'claimed' || r.status === 'running');
@@ -304,22 +306,40 @@ export const PRMAKE_QUICK: CaseSuggestion[] = [
   { icon: 'star', label: 'Principais regras de cada skill', short: 'Regras', text: 'Quais são as principais regras de cada skill? Uma linha por skill, com o que mudou pela governança.' }
 ];
 
+/** 0123: conversa vazia do Mako. */
+export const MAKO_STARTERS: CaseSuggestion[] = [
+  { icon: 'wb_sunny', label: 'Como está o meu dia?', short: 'Meu dia', text: 'Como está o meu dia? Cards comigo, o que mudou desde ontem e o que eu devo fazer primeiro.' },
+  { icon: 'hourglass_bottom', label: 'Onde estou travado?', short: 'Travado', text: 'Onde eu estou travado? O que está esperando chamado, merge, QA ou cliente, e desde quando.' },
+  { icon: 'event', label: 'Agendar algo para amanhã', short: 'Agendar', text: 'Quero agendar uma tarefa para amanhã às 8h: ' },
+  { icon: 'rate_review', label: 'PRs para revisar', short: 'PRs', text: 'Quais PRs abertos no PRMake estão esperando revisão?' },
+  { icon: 'menu_book', label: 'Dúvida sobre a Solvace', short: 'Dúvida', text: 'Tenho uma dúvida sobre uma regra da Solvace: ' }
+];
+
+/** 0123: atalhos da conversa do Mako. */
+export const MAKO_QUICK: CaseSuggestion[] = [
+  { icon: 'wb_sunny', label: 'Meu dia', text: 'Como está o meu dia? Cards comigo, o que mudou desde ontem e o que eu devo fazer primeiro.' },
+  { icon: 'hourglass_bottom', label: 'Onde estou travado?', short: 'Travado', text: 'Onde eu estou travado? O que está esperando chamado, merge, QA ou cliente, e desde quando.' },
+  { icon: 'event', label: 'Agendar', text: 'Agende para ' },
+  { icon: 'psychology', label: 'O que você sabe de mim', short: 'Memória', text: 'O que você já sabe de mim? Resuma a sua memória em tópicos.' },
+  { icon: 'lightbulb', label: 'Ideias', text: 'Me dê 3 ideias do que você pode fazer por mim hoje.' }
+];
+
 /** 0112: nome do especialista na conversa (o do PRMake tem nome próprio; caso e épico mantêm o de sempre). */
 export function specialistNameOf(cardType: string | null | undefined): string {
-  return cardType === 'prmake' ? PRMAKE_SPECIALIST_NAME : SPECIALIST_NAME;
+  return cardType === 'mako' ? MAKO_NAME : cardType === 'prmake' ? PRMAKE_SPECIALIST_NAME : SPECIALIST_NAME;
 }
 
 /** 0112: sugestões da conversa vazia por tipo de conversa. */
 export function startersOf(cardType: string | null | undefined): CaseSuggestion[] {
-  return cardType === 'prmake' ? PRMAKE_STARTERS : cardType === 'epic' ? EPIC_STARTERS : CASE_STARTERS;
+  return cardType === 'mako' ? MAKO_STARTERS : cardType === 'prmake' ? PRMAKE_STARTERS : cardType === 'epic' ? EPIC_STARTERS : CASE_STARTERS;
 }
 
 /** 0112: atalhos sobre o compositor por tipo de conversa. */
 export function quickOf(cardType: string | null | undefined): CaseSuggestion[] {
-  return cardType === 'prmake' ? PRMAKE_QUICK : cardType === 'epic' ? EPIC_QUICK : CASE_QUICK;
+  return cardType === 'mako' ? MAKO_QUICK : cardType === 'prmake' ? PRMAKE_QUICK : cardType === 'epic' ? EPIC_QUICK : CASE_QUICK;
 }
 
 /** 0112: o Especialista do PRMake responde toda mensagem (não precisa de ? nem @especialista com várias pessoas). */
 export function answersEveryMessage(cardType: string | null | undefined): boolean {
-  return cardType === 'prmake';
+  return cardType === 'prmake' || cardType === 'mako';
 }

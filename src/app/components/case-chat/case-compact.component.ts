@@ -1,3 +1,4 @@
+import { MakoAvatarComponent } from '../mako/mako-avatar.component';
 import { Component, ElementRef, Injector, OnDestroy, ViewChild, afterNextRender, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -49,7 +50,7 @@ const TYPING_EVERY_MS = 4000;
   selector: 'app-case-compact',
   standalone: true,
   imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, MatTooltipModule, PlanMarkdownPipe, CodeRefHostDirective, UserAvatarComponent, CaseChoiceComponent,
-    ComposerSuggestComponent, WorkRefHighlightDirective],
+    ComposerSuggestComponent, WorkRefHighlightDirective, MakoAvatarComponent],
   templateUrl: './case-compact.component.html',
   styleUrls: ['./case-compact.component.css']
 })
@@ -62,6 +63,8 @@ export class CaseCompactComponent implements OnDestroy {
   readonly epic = computed(() => this.cardType() === 'epic');
   /** 0112: conversa do Especialista do PRMake na Governança (não é card: sem itens nem ferramentas de card). */
   readonly prmake = computed(() => this.cardType() === 'prmake');
+  /** 0123: conversa do Mako (assistente pessoal) — o mascote no lugar do ícone e o nome dele. */
+  readonly mako = computed(() => this.cardType() === 'mako');
   /** Sugestões da conversa vazia e atalhos sobre o campo — as mesmas da conversa grande. */
   readonly starters = computed(() => startersOf(this.cardType()));
   readonly quick = computed(() => quickOf(this.cardType()));
@@ -107,6 +110,7 @@ export class CaseCompactComponent implements OnDestroy {
   readonly photos = inject(UserPhotoService);
   // Na Mesa a principal é o Especialista de gestão (o mesmo nome do cabeçalho).
   readonly specialistName = computed(() => this.epic() ? 'Especialista de gestão' : specialistNameOf(this.cardType()));
+  readonly headName = computed(() => this.mako() ? 'Mako' : this.prmake() ? 'Especialista do PRMake' : this.epic() ? 'Especialista de gestão' : 'Especialista do caso');
   private composerSvc = inject(CaseComposerService);
   /** 0090: `/` comandos e ferramentas, `#` itens de trabalho (o mesmo do modal). */
   readonly composer = new CaseComposer(this.composerSvc, () => this.card(), () => this.cardType());

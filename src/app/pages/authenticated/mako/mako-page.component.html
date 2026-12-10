@@ -1,0 +1,306 @@
+<div class="mk-page">
+  <header class="mk-hero">
+    <app-mako-avatar class="mk-hero__avatar" [size]="88" [mood]="mood()"></app-mako-avatar>
+    <div class="mk-hero__text">
+      <h1>Mako</h1>
+      <span class="mk-hero__status" [class.on]="state()?.working">{{ label() }}</span>
+      @if (state(); as s) {
+        <span class="mk-hero__chips">
+          <span><mat-icon>schedule</mat-icon>{{ s.activeTasks }} {{ s.activeTasks === 1 ? 'tarefa ligada' : 'tarefas ligadas' }}</span>
+          <span><mat-icon>person</mat-icon>perfil {{ s.profile === 'gestao' ? 'gestão' : 'desenvolvimento' }}</span>
+        </span>
+      }
+    </div>
+  </header>
+
+  <nav class="mk-tabs" role="tablist" aria-label="Mako">
+    @for (t of tabs; track t) {
+      <button type="button" role="tab" class="mk-tab" [class.on]="tab() === t" [attr.aria-selected]="tab() === t" (click)="select(t)">
+        <mat-icon>{{ tabLabels[t].icon }}</mat-icon><span>{{ tabLabels[t].label }}</span>
+        @if (t === 'feed' && state()?.feedUnread) { <i class="mk-tab__n">{{ state()?.feedUnread }}</i> }
+        @if (t === 'conversa' && state()?.unread) { <i class="mk-tab__n">{{ state()?.unread }}</i> }
+        @if (t === 'sugestoes' && state()?.suggestionsOpen) { <i class="mk-tab__n">{{ state()?.suggestionsOpen }}</i> }
+      </button>
+    }
+  </nav>
+
+  <section class="mk-body">
+    @switch (tab()) {
+      <!-- ── Conversa ─────────────────────────────────────────────── -->
+      @case ('conversa') {
+        @if (key(); as k) {
+          <div class="mk-chat"><app-case-compact class="mk-chat__box" [card]="k" [cardType]="'mako'"></app-case-compact></div>
+        } @else { <p class="mk-loading">Preparando o Mako…</p> }
+      }
+
+      <!-- ── Feed ─────────────────────────────────────────────────── -->
+      @case ('feed') {
+        <div class="mk-feed">
+          <div class="mk-feed__head">
+            <h2>Feed</h2>
+            <button mat-button (click)="markAllRead()"><mat-icon>done_all</mat-icon>Marcar tudo como lido</button>
+          </div>
+          @if (feed(); as f) {
+            @if (f.highlights.length) {
+              <h3 class="mk-sec"><mat-icon>bolt</mat-icon>Em destaque</h3>
+              <div class="mk-highlights">
+                @for (i of f.highlights; track i.id) {
+                  <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+                }
+              </div>
+            }
+            @if (cards()?.length) {
+              <h3 class="mk-sec"><mat-icon>handyman</mat-icon>Cards que você está tratando</h3>
+              <div class="mk-cards">
+                @for (c of cards(); track c.cardNumber) {
+                  @let info = cardInfo()[c.cardNumber];
+                  <button type="button" class="mk-card" (click)="openCard(c.cardNumber)">
+                    <span class="mk-card__top"><b>#{{ c.cardNumber }}</b>
+                      @if (info?.state) { <span class="mk-card__state">{{ info?.state }}</span> }
+                      <span class="mk-card__age">{{ age(c.updatedAt) }}</span></span>
+                    <span class="mk-card__title">{{ info?.title || 'Card ' + c.cardNumber }}</span>
+                    <span class="mk-card__line">{{ cardLine(c) }}</span>
+                  </button>
+                }
+              </div>
+            }
+            <h3 class="mk-sec"><mat-icon>dynamic_feed</mat-icon>Tudo</h3>
+            @for (i of f.items; track i.id) {
+              <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+            } @empty {
+              <div class="mk-empty"><app-mako-avatar [size]="96" mood="happy" [followPointer]="false"></app-mako-avatar>
+                <b>Ainda não tem nada aqui.</b>
+                <span>Ligue as tarefas que fazem sentido para você em <a (click)="select('sugestoes')">Sugestões</a> — eu aviso o que importar.</span></div>
+            }
+            @for (i of olderItems(); track i.id) {
+              <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+            }
+            @if (f.items.length >= 40) {
+              <button mat-button class="mk-more" (click)="loadMore()" [disabled]="moreLoading()">{{ moreLoading() ? 'Carregando…' : 'Mais antigos' }}</button>
+            }
+          } @else { <p class="mk-loading">Abrindo o feed…</p> }
+        </div>
+      }
+
+      <!-- ── Sugestões ────────────────────────────────────────────── -->
+      @case ('sugestoes') {
+        <div class="mk-ideas">
+          @if (suggestions(); as s) {
+            @if (s.suggestions.length) {
+              <h2>Ideias do Mako</h2>
+              <div class="mk-idea-list">
+                @for (i of s.suggestions; track i.id) {
+                  <div class="mk-idea">
+                    <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+                    <button mat-button class="mk-idea__no" (click)="dismissSuggestion(i)">Agora não</button>
+                  </div>
+                }
+              </div>
+            }
+            <h2>O que eu posso fazer por você</h2>
+            <p class="mk-hint">Liga e pronto: os monitores rodam sem IA (só avisam quando há algo novo); as tarefas com <mat-icon inline>auto_awesome</mat-icon> usam o
+              modelo mais barato que dá conta. Peça qualquer outra coisa na conversa — eu crio a tarefa.</p>
+            <div class="mk-templates">
+              @for (t of s.templates; track t.key) {
+                <article class="mk-tpl" [class.on]="t.active">
+                  <span class="mk-tpl__icon"><mat-icon>{{ t.icon }}</mat-icon></span>
+                  <div class="mk-tpl__text">
+                    <b>{{ t.title }} @if (t.recommended) { <em>para o seu perfil</em> }</b>
+                    <span>{{ t.description }}</span>
+                    <small><mat-icon>schedule</mat-icon>{{ t.scheduleText }} · @if (t.kind === 'monitor') { sem IA } @else { <mat-icon>auto_awesome</mat-icon>{{ levelLabels[t.level] }} }</small>
+                  </div>
+                  @if (t.taskId) {
+                    <mat-slide-toggle [checked]="t.active" (change)="toggleTemplate(t.taskId, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
+                  } @else {
+                    <button mat-flat-button class="mk-tpl__go" (click)="activate(t.key)" [disabled]="busy()">Ligar</button>
+                  }
+                </article>
+              }
+            </div>
+          } @else { <p class="mk-loading">Abrindo as sugestões…</p> }
+        </div>
+      }
+
+      <!-- ── Rastreamento ─────────────────────────────────────────── -->
+      @case ('rastreamento') {
+        <div class="mk-track">
+          <div class="mk-feed__head">
+            <h2>Tarefas</h2>
+            <button mat-flat-button (click)="newTask()"><mat-icon>add</mat-icon>Nova tarefa</button>
+          </div>
+
+          @if (draft(); as d) {
+            <form class="mk-form" (ngSubmit)="saveTask()">
+              <label>O que fazer<input name="title" [(ngModel)]="d.title" placeholder="Ex.: Abrir os PRs da release 1.2" required maxlength="200"></label>
+              <label>Instruções para o Mako (cole aqui a mensagem do release manager, a lista de cards…)
+                <textarea name="instruction" [(ngModel)]="d.instruction" rows="5" required
+                          placeholder="Ex.: Abrir PR para qa nos repositórios revamp-backend e revamp-frontend da branch release/1.2 e me avisar com os links."></textarea></label>
+              <div class="mk-form__row">
+                <label>Tipo
+                  <select name="kind" [(ngModel)]="d.kind">
+                    <option value="once">Uma vez</option><option value="recurring">Repetir</option><option value="reminder">Só lembrar (sem IA)</option>
+                  </select></label>
+                @if (d.kind === 'once') {
+                  <label>Quando<input type="datetime-local" name="at" [(ngModel)]="d.at" required></label>
+                } @else {
+                  <label>Repetir
+                    <select name="every" [(ngModel)]="d.every">
+                      <option value="weekdays">Dias úteis</option><option value="daily">Todo dia</option><option value="weekly">Semanal</option><option value="hours">A cada N horas</option>
+                    </select></label>
+                  @if (d.every === 'hours') { <label>Horas<input type="number" min="1" max="168" name="hours" [(ngModel)]="d.hours"></label> }
+                  @else { <label>Horário<input type="time" name="time" [(ngModel)]="d.time"></label> }
+                }
+                @if (d.kind !== 'reminder') {
+                  <label>Modelo
+                    <select name="level" [(ngModel)]="d.level">
+                      <option value="light">{{ levelLabels['light'] }}</option><option value="standard">{{ levelLabels['standard'] }}</option><option value="heavy">{{ levelLabels['heavy'] }}</option>
+                    </select></label>
+                }
+              </div>
+              @if (d.kind !== 'once' && d.every === 'weekly') {
+                <div class="mk-days" role="group" aria-label="Dias da semana">
+                  @for (n of weekdayNames; track $index) {
+                    <button type="button" [class.on]="d.weekdays.includes($index)" (click)="toggleWeekday($index)">{{ n }}</button>
+                  }
+                </div>
+              }
+              <div class="mk-form__actions">
+                <button mat-button type="button" (click)="draft.set(null)">Cancelar</button>
+                <button mat-flat-button type="submit" [disabled]="busy() || !d.title.trim() || !d.instruction.trim()">Salvar</button>
+              </div>
+            </form>
+          }
+
+          @if (tracking(); as tr) {
+            <div class="mk-tasks">
+              @for (t of tr.tasks; track t.id) {
+                <article class="mk-task" [class.off]="!t.enabled">
+                  <div class="mk-task__text">
+                    <b>{{ t.title }}</b>
+                    <small>{{ t.scheduleText }} · {{ t.serverSide ? 'sem IA' : levelLabels[t.level] }}
+                      @if (t.nextRunAt && t.enabled) { · próxima {{ t.nextRunAt | date:'dd/MM HH:mm' }} }
+                      @if (t.running) { · <b class="mk-run-now">rodando</b> }
+                      @if (t.lastStatus && !t.running) { · última: {{ nameOf(runLabels, t.lastStatus) }} }</small>
+                  </div>
+                  <div class="mk-task__actions">
+                    <button mat-icon-button (click)="runTask(t)" matTooltip="Rodar agora" [disabled]="t.running"><mat-icon>play_arrow</mat-icon></button>
+                    @if (t.kind !== 'once') { <button mat-icon-button (click)="skipTask(t)" matTooltip="Pular a próxima"><mat-icon>skip_next</mat-icon></button> }
+                    @if (!t.templateKey || t.templateKey === 'lembrete') { <button mat-icon-button (click)="editTask(t)" matTooltip="Editar"><mat-icon>edit</mat-icon></button> }
+                    <button mat-icon-button (click)="deleteTask(t)" matTooltip="Apagar"><mat-icon>delete_outline</mat-icon></button>
+                    <mat-slide-toggle [checked]="t.enabled" (change)="toggleTask(t, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
+                  </div>
+                </article>
+              } @empty { <p class="mk-hint">Nenhuma tarefa. Crie uma aqui, ligue uma em Sugestões ou peça na conversa ("me lembra amanhã às 9h de…").</p> }
+            </div>
+
+            <h2>Execuções</h2>
+            <div class="mk-runs">
+              @for (r of tr.runs; track r.id) {
+                <div [class]="runStatusClass(r)">
+                  <span class="run__status">{{ nameOf(runLabels, r.status) }}</span>
+                  <b>{{ r.taskTitle }}</b>
+                  <span class="run__sum">{{ r.summary }}</span>
+                  <span class="run__meta">{{ r.startedAt | date:'dd/MM HH:mm' }}@if (r.model) { · {{ r.model }} }@if (r.costUsd) { · US$ {{ r.costUsd.toFixed(3) }} }</span>
+                </div>
+              } @empty { <p class="mk-hint">Nada rodou ainda.</p> }
+            </div>
+
+            <h2>O que você fez no PRMake</h2>
+            <p class="mk-hint">É daqui que o Mako aprende a sua rotina (telas, ações e cards — nunca o conteúdo das mensagens).</p>
+            <div class="mk-days-usage">
+              @for (d of tr.days; track d.day) {
+                <article class="mk-usage">
+                  <b>{{ d.day | date:'EEE dd/MM' }} · ~{{ d.activeMinutes }} min</b>
+                  @if (d.screens.length) { <span><mat-icon>web</mat-icon>@for (s of d.screens.slice(0, 5); track s.name) { {{ s.name }} {{ s.count }}min{{ $last ? '' : ',' }} }</span> }
+                  @if (d.actions.length) { <span><mat-icon>touch_app</mat-icon>@for (a of d.actions.slice(0, 6); track a.name) { {{ a.name }} ×{{ a.count }}{{ $last ? '' : ',' }} }</span> }
+                  @if (d.cards.length) { <span><mat-icon>view_kanban</mat-icon>@for (c of d.cards.slice(0, 10); track c) { #{{ c }} }</span> }
+                </article>
+              } @empty { <p class="mk-hint">Sem uso registrado nos últimos 7 dias.</p> }
+            </div>
+          } @else { <p class="mk-loading">Abrindo o rastreamento…</p> }
+        </div>
+      }
+
+      <!-- ── Conectores ───────────────────────────────────────────── -->
+      @case ('conectores') {
+        <div class="mk-conn">
+          <h2>Conectores</h2>
+          <p class="mk-hint">O Mako usa estes conectores pelo executor <b>na sua máquina</b>, só para ler e só quando você liga — nada sai do seu computador sem você pedir.</p>
+          @for (c of connectors() ?? []; track c.key) {
+            <article class="mk-tpl" [class.on]="c.enabled">
+              <span class="mk-tpl__icon"><mat-icon>{{ c.icon }}</mat-icon></span>
+              <div class="mk-tpl__text"><b>{{ c.name }}</b><span>{{ c.description }}</span>
+                <small [class.warn]="c.status === 'needs-permission'">{{ connectorStatus(c) }}
+                  @if (c.status === 'needs-permission') { · <a (click)="askMachineCheck()">pedir ao Mako para conferir</a> }</small></div>
+              <mat-slide-toggle [checked]="c.enabled" (change)="setConnector(c, $event.checked)" [attr.aria-label]="'Ligar ' + c.name"></mat-slide-toggle>
+            </article>
+          }
+        </div>
+      }
+
+      <!-- ── Memória ──────────────────────────────────────────────── -->
+      @case ('memoria') {
+        <div class="mk-mem">
+          <h2>O que o Mako sabe de você</h2>
+          <p class="mk-hint">Ele grava uma frase por coisa que aprende (e você pode ensinar). 📌 = vale sempre, entra em todo pedido.</p>
+          <form class="mk-mem__add" (ngSubmit)="addMemory()">
+            <input name="text" [(ngModel)]="memoryText" placeholder="Ex.: Minha daily é às 10:30" maxlength="500">
+            <select name="kind" [(ngModel)]="memoryKind">
+              @for (k of ['preference', 'routine', 'responsibility', 'fact']; track k) { <option [value]="k">{{ memoryKinds[k] }}</option> }
+            </select>
+            <label class="mk-mem__pin"><input type="checkbox" name="pinned" [(ngModel)]="memoryPinned">📌</label>
+            <button mat-flat-button type="submit" [disabled]="!memoryText.trim()">Ensinar</button>
+          </form>
+          @for (m of memories() ?? []; track m.id) {
+            <article class="mk-memory" [class.pinned]="m.pinned">
+              @if (editingMemory() === m.id) {
+                <input class="mk-memory__edit" [(ngModel)]="memoryEditText" (keydown.enter)="saveMemory(m)" maxlength="500">
+                <button mat-icon-button (click)="saveMemory(m)" matTooltip="Salvar"><mat-icon>check</mat-icon></button>
+              } @else {
+                <span class="mk-memory__kind">{{ nameOf(memoryKinds, m.kind) }}</span>
+                <span class="mk-memory__text">{{ m.text }}</span>
+                <span class="mk-memory__src">{{ nameOf(memorySources, m.source) }}</span>
+                <button mat-icon-button (click)="pinMemory(m)" [matTooltip]="m.pinned ? 'Desafixar' : 'Fixar (vale sempre)'"><mat-icon [class.mk-pin-on]="m.pinned">push_pin</mat-icon></button>
+                <button mat-icon-button (click)="startEditMemory(m)" matTooltip="Editar"><mat-icon>edit</mat-icon></button>
+                <button mat-icon-button (click)="deleteMemory(m)" matTooltip="Esquecer"><mat-icon>delete_outline</mat-icon></button>
+              }
+            </article>
+          } @empty { <p class="mk-hint">Nada ainda — converse com o Mako ou ensine aqui.</p> }
+        </div>
+      }
+
+      <!-- ── Permissões ───────────────────────────────────────────── -->
+      @case ('permissoes') {
+        <div class="mk-perm">
+          <h2>Este dispositivo · {{ deviceName }}</h2>
+          <p class="mk-hint">O Mako só usa o que você permitir. "Permitir" abre o pedido do próprio navegador; o resultado fica registrado aqui.</p>
+          @for (p of browserPermissions(); track p.key) {
+            @let st = stateOf(p.key);
+            <article class="mk-tpl" [class.on]="st === 'granted'">
+              <span class="mk-tpl__icon"><mat-icon>{{ p.icon }}</mat-icon></span>
+              <div class="mk-tpl__text"><b>{{ p.name }}</b><span>{{ p.description }}</span></div>
+              <span class="mk-perm__state" [attr.data-state]="st">{{ nameOf(permissionLabels, st) }}</span>
+              @if (st !== 'granted' && st !== 'unavailable') { <button mat-stroked-button (click)="request(p.key)">Permitir</button> }
+            </article>
+          }
+          <button mat-button (click)="checkBrowser(true)"><mat-icon>refresh</mat-icon>Conferir de novo</button>
+
+          <h2>Máquina do executor</h2>
+          <p class="mk-hint">Calendário, Contatos, Outlook, pastas e Chrome são conferidos pelo Mako na sua máquina (o sistema pode pedir para você clicar em "Permitir").</p>
+          @for (m of machines(); track m.device) {
+            <h3 class="mk-sec"><mat-icon>computer</mat-icon>{{ m.label || m.device }} <small>conferido {{ m.seenAt | date:'dd/MM HH:mm' }}</small></h3>
+            @for (p of machinePermissions(); track p.key) {
+              @let st = machineState(m, p.key);
+              <article class="mk-tpl mk-tpl--sm" [class.on]="st === 'granted'">
+                <span class="mk-tpl__icon"><mat-icon>{{ p.icon }}</mat-icon></span>
+                <div class="mk-tpl__text"><b>{{ p.name }}</b><span>{{ p.description }}</span></div>
+                <span class="mk-perm__state" [attr.data-state]="st">{{ nameOf(permissionLabels, st) }}</span>
+              </article>
+            }
+          } @empty { <p class="mk-hint">Nenhuma máquina conferida ainda.</p> }
+          <button mat-stroked-button (click)="askMachineCheck()"><mat-icon>fact_check</mat-icon>Pedir ao Mako para conferir esta máquina</button>
+        </div>
+      }
+    }
+  </section>
+</div>

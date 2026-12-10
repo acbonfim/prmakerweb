@@ -10,7 +10,8 @@ export type WorkItemCardType = 'bug' | 'user-story';
  * 0112: `prmake` = conversa `PRMAKE` do Especialista do PRMake na Governança (não é card do DevOps nem épico: sem
  * ferramentas de card, sem itens, sem links da Bancada).
  */
-export type CaseCardType = WorkItemCardType | 'epic' | 'prmake';
+/** 0123: 'mako' = a conversa pessoal do Mako (MAKO-<id>), não é card. */
+export type CaseCardType = WorkItemCardType | 'epic' | 'prmake' | 'mako';
 
 /** Nome do ícone SVG do Bug (joaninha vermelha, como no Azure DevOps). */
 export const WI_BUG_ICON = 'wi-bug';
