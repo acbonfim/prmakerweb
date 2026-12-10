@@ -1,9 +1,12 @@
 import { Component, ElementRef, OnInit, computed, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { StorageService } from '../../../services/storage.service';
 import { RoleService } from '../../../services/role.service';
+import { openPendingItem, pendingLabel } from '../../../components/top-menu/pending-nav';
+import { ExecutionUserPending } from '../../../components/execution-plan/execution-plan.model';
 import { HomeCardsComponent } from '../../../components/home-cards/home-cards.component';
 import { MakoAvatarComponent } from '../../../components/mako/mako-avatar.component';
 import { MakoFeedItemComponent } from '../../../components/mako/mako-feed-item.component';
@@ -24,7 +27,7 @@ import { UserPendingService } from '../../../services/user-pending.service';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
   standalone: true,
-  imports: [MatIconModule, HomeCardsComponent, MakoAvatarComponent, MakoFeedItemComponent],
+  imports: [MatIconModule, MatMenuModule, HomeCardsComponent, MakoAvatarComponent, MakoFeedItemComponent],
 })
 export class HomeComponent implements OnInit {
   private storageService = inject(StorageService);
@@ -35,7 +38,9 @@ export class HomeComponent implements OnInit {
   readonly mako = inject(MakoService);
   readonly pending = inject(UserPendingService);
   /** 0099 (ajustes 2): links para a Bancada só para quem a acessa. */
-  readonly canUseWorkbench = inject(RoleService).canUseWorkbench;
+  private readonly roles = inject(RoleService);
+  readonly canUseWorkbench = this.roles.canUseWorkbench;
+  readonly pendingLabel = pendingLabel;
 
   currentUser: any = null;
   greeting = '';
@@ -82,8 +87,9 @@ export class HomeComponent implements OnInit {
     void openMakoExpanded(this.dialog, null, tab);
   }
 
-  openPending(): void {
-    void this.router.navigate(['/auth/workbench']);
+  /** Pendência escolhida na lista: abre o card na Bancada (ou o épico na Mesa), como o sino do topo. */
+  openPending(item: ExecutionUserPending): void {
+    openPendingItem(this.router, this.roles, item);
   }
 
   scrollTo(id: string): void {

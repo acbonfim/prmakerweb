@@ -55,3 +55,13 @@
   .hm-hero__mako { width: 56px !important; height: 56px !important; }
   .hm-feed__list { padding: 2px 12px; }
 }
+
+/* Lista do "aguardando você" (vai para o overlay: global) */
+::ng-deep .hm-pending-menu.mat-mdc-menu-panel { max-width: 420px !important; }
+::ng-deep .hm-pending-menu .hm-pnd.mat-mdc-menu-item { height: auto; min-height: 56px; padding-top: 8px; padding-bottom: 8px; align-items: flex-start; }
+::ng-deep .hm-pending-menu .hm-pnd .mat-icon { color: var(--ds-amber); margin-top: 2px; }
+::ng-deep .hm-pending-menu .hm-pnd b { font-weight: 700; }
+::ng-deep .hm-pending-menu .hm-pnd small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; margin-top: 2px; }
+::ng-deep .hm-pending-menu .hm-pnd__n { font-style: normal; display: inline-block; margin: 0 2px 0 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+  background: var(--ds-amber); color: #1b1300; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+::ng-deep .hm-pending-menu .hm-pnd__empty { padding: 4px 16px 12px; font-size: 13px; color: var(--ds-text-2); max-width: 320px; line-height: 1.45; }

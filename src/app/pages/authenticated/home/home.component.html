@@ -9,7 +9,9 @@
       <p class="hm-hero__line">{{ summary() }}</p>
     </div>
     <div class="hm-stats">
-      <button type="button" class="hm-stat" data-tone="amber" (click)="openPending()">
+      <!-- Aguardando você: abre a lista das pendências (as mesmas do sino); cada uma leva ao card/épico certo -->
+      <button type="button" class="hm-stat" data-tone="amber" [matMenuTriggerFor]="pendingMenu" (menuOpened)="pending.refresh()"
+              [attr.aria-label]="pending.total() + ' pendências aguardando você — ver a lista'">
         <span class="ds-tile ds-tile--sm" data-tone="amber"><mat-icon>front_hand</mat-icon></span>
         <span><b class="ds-num">{{ pending.total() }}</b><small>aguardando você</small></span>
       </button>
@@ -23,6 +25,23 @@
       </button>
     </div>
   </section>
+
+  <mat-menu #pendingMenu="matMenu" class="ds-more-menu hm-pending-menu" xPosition="after">
+    <div class="ds-pop__title" (click)="$event.stopPropagation()">{{ pending.total() ? 'Aguardando você' : 'Nada aguardando você' }}</div>
+    @for (item of pending.items(); track item.planId) {
+      <button mat-menu-item class="hm-pnd" (click)="openPending(item)">
+        <mat-icon>{{ item.cardNumber?.toString()?.startsWith('E') ? 'space_dashboard' : 'construction' }}</mat-icon>
+        <span>
+          <b>{{ item.cardNumber?.toString()?.startsWith('E') ? item.cardNumber : 'card #' + item.cardNumber }}</b>
+          <em class="hm-pnd__n">{{ item.count }}</em> · {{ item.title }}
+          @for (a of item.actions.slice(0, 2); track $index) { <small>{{ pendingLabel(a) }}</small> }
+          @if (item.actions.length > 2) { <small>+{{ item.actions.length - 2 }}</small> }
+        </span>
+      </button>
+    } @empty {
+      <div class="hm-pnd__empty" (click)="$event.stopPropagation()">Quando um plano do Claude precisar de você (pergunta, etapa sua ou algo para liberar), aparece aqui.</div>
+    }
+  </mat-menu>
 
   @if (highlights().length) {
     <section class="hm-sec" id="hm-highlights">
