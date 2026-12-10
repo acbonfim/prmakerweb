@@ -11,8 +11,9 @@
   color-scheme: dark;
   --ink-rgb: 255 255 255;
 
-  --ds-font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-  --ds-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Fonte do sistema: SF Pro (Apple), Segoe UI Variable (Windows 11), Segoe UI, Roboto (Android/Linux) — com o hinting de cada sistema. */
+  --ds-font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  --ds-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace;
 
   /* fundo e superfícies (do mais fundo ao mais alto) */
   --ds-bg: #0f1318;
@@ -31,8 +32,8 @@
 
   /* texto */
   --ds-text-1: #e9edf3;
-  --ds-text-2: #aeb7c4;
-  --ds-text-3: #808996;
+  --ds-text-2: #c3cad4;
+  --ds-text-3: #9ba4b1;
 
   /* contornos */
   --ds-border: rgba(255, 255, 255, .07);
@@ -107,8 +108,8 @@
   --ds-card-hover: linear-gradient(160deg, #f2f5f9, #e7ebf1);
 
   --ds-text-1: #172030;
-  --ds-text-2: #465265;
-  --ds-text-3: #6a7588;
+  --ds-text-2: #3b4555;
+  --ds-text-3: #566174;
 
   --ds-border: rgba(26, 34, 50, .09);
   --ds-border-2: rgba(26, 34, 50, .15);
@@ -169,11 +170,12 @@
 /* ── Tipografia nítida ──────────────────────────────────────────────────────────────────────── */
 html, body {
   font-family: var(--ds-font);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-optical-sizing: auto;
-  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+}
+/* Suavização fina só em tela Retina/alta densidade: em monitor comum ela afina e clareia o texto. */
+@media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) {
+  html, body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 }
 body {
   font-size: var(--ds-fs-md);
