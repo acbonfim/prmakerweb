@@ -32,6 +32,12 @@ export class MakoService {
   readonly cards = signal<HomeCard[] | null>(null);
   /** Muda a cada atualização do servidor (as abas abertas releem o que mostram). */
   readonly version = signal(0);
+  /**
+   * Chegou novidade agora (item novo não lido, ou mais novidades no contador): o botão do Mako pula e mostra o título por uns
+   * segundos. `at` muda a cada chegada.
+   */
+  readonly arrival = signal<{ at: number; title: string | null } | null>(null);
+  private knownIds: Set<string> | null = null;
 
   private started = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -83,7 +89,9 @@ export class MakoService {
   }
 
   private setState(s: MakoState): void {
-    this.notifyIfNew(this.state(), s);
+    const prev = this.state();
+    this.notifyIfNew(prev, s);
+    if (prev && s.feedUnread > prev.feedUnread) this.arrive(null);
     this.state.set(s);
     const group = executionPlanGroup(s.key);
     if (group !== this.group) {
@@ -116,21 +124,41 @@ export class MakoService {
     this.refreshTimer = setTimeout(() => {
       this.refreshTimer = null;
       this.refreshState();
-      if (this.feed()) this.loadFeed().catch(() => undefined);
+      // Atualização em segundo plano: não marca como visto (o contador do botão continua até a pessoa abrir o feed).
+      if (this.feed()) this.loadFeed(false).catch(() => undefined);
       this.version.update((v) => v + 1);
     }, REFRESH_DEBOUNCE_MS);
   }
 
   // ── Feed ──────────────────────────────────────────────────────────────────────────────────────
 
-  loadFeed(): Promise<MakoFeed> {
-    return firstValueFrom(this.http.get<MakoFeed>(`${this.baseUrl}/feed`, { params: new HttpParams().set('take', 40) }))
+  /** @param seen false = só atualizar (tempo real): o servidor não zera as novidades e o contador fica. */
+  loadFeed(seen = true): Promise<MakoFeed> {
+    return firstValueFrom(this.http.get<MakoFeed>(`${this.baseUrl}/feed`, { params: new HttpParams().set('take', 40).set('seen', seen) }))
       .then((f) => {
+        this.detectArrivals(f);
         this.feed.set(f);
         const s = this.state();
-        if (s) this.state.set({ ...s, feedUnread: 0 });
+        if (seen && s) this.state.set({ ...s, feedUnread: 0 });
         return f;
       });
+  }
+
+  /** Item não lido que não estava na última leitura do feed = chegou agora. */
+  private detectArrivals(f: MakoFeed): void {
+    const all = [...f.highlights, ...f.items];
+    const known = this.knownIds;
+    this.knownIds = new Set(all.map((i) => i.id));
+    if (!known) return;
+    const fresh = all.filter((i) => !known.has(i.id) && !i.readAt && !i.resolvedAt);
+    if (fresh.length) this.arrive(fresh[0].title);
+  }
+
+  private arrive(title: string | null): void {
+    const cur = this.arrival();
+    // O mesmo instante (estado + feed da mesma novidade): fica o que tem título.
+    if (cur && Date.now() - cur.at < 1500 && !title) return;
+    this.arrival.set({ at: Date.now(), title: title ?? cur?.title ?? null });
   }
 
   more(before: string): Observable<MakoFeed> {

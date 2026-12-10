@@ -1,5 +1,5 @@
 import { CdkConnectedOverlay, CdkOverlayOrigin, ConnectedPosition } from '@angular/cdk/overlay';
-import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -30,8 +30,12 @@ const RADIUS = 20;
   imports: [MatIconModule, MatTooltipModule, CdkOverlayOrigin, CdkConnectedOverlay, MakoAvatarComponent, CaseCompactComponent, MakoFeedItemComponent],
   template: `
     @if (!onPage()) {
-      <div class="ml" [class.ml--news]="news()" [class.ml--open]="open()" [class.ml--working]="working()">
-        @if (bubble(); as b) { <span class="ml__bubble" aria-hidden="true"><b>Mako</b>{{ b }}</span> }
+      <div class="ml" [class.ml--news]="news()" [class.ml--open]="open()" [class.ml--working]="working()" [class.ml--arrive]="!!fresh()">
+        @if (bubble(); as b) {
+          <!-- Novidade que acabou de chegar: o balão chama (clicável) — abre as novidades -->
+          <button type="button" class="ml__bubble" [class.ml__bubble--news]="!!fresh() && !working()" (click)="toggle()"
+                  [attr.aria-label]="'Mako: ' + b"><b>{{ fresh() && !working() ? 'Novidade do Mako' : 'Mako' }}</b>{{ b }}</button>
+        }
         <button type="button" class="ml__btn" cdkOverlayOrigin #origin="cdkOverlayOrigin" #button
                 [attr.aria-expanded]="open()" aria-haspopup="dialog" [attr.aria-label]="'Mako — ' + label()"
                 [matTooltip]="open() ? '' : 'Mako — ' + label()" matTooltipPosition="left" (click)="toggle()">
@@ -100,7 +104,17 @@ const RADIUS = 20;
       background: color-mix(in srgb, var(--lt-1d2030, #1d2030) 92%, transparent); border: 1px solid color-mix(in srgb, var(--lt-bc8cff, #bc8cff) 30%, transparent);
       box-shadow: 0 6px 16px rgb(var(--shade-rgb, 0 0 0) / calc(.4 * var(--shade-k, 1))); font-size: 12.5px; color: var(--mat-sys-on-surface); text-align: center; animation: mako-in .25s ease both; }
     .ml__bubble b { font-size: 13px; }
-    @media (prefers-reduced-motion: reduce) { .ml__glow, .ml__glow::after { animation: none !important; } }
+    /* Novidade chegando: balão clicável com o título, e um pulso mais forte no botão */
+    button.ml__bubble { pointer-events: auto; cursor: pointer; font: inherit; font-size: 12.5px; }
+    .ml__bubble--news { max-width: 280px; text-align: left; border-color: color-mix(in srgb, var(--ds-accent) 60%, transparent);
+      background: linear-gradient(150deg, color-mix(in srgb, var(--ds-accent) 22%, var(--ds-surface-2)), var(--ds-surface-2)); color: var(--ds-text-1);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; animation: ml-bubble-in .42s cubic-bezier(.2,.8,.25,1.2) both; }
+    .ml__bubble--news b { display: block; color: var(--ds-accent); font-size: 11.5px; letter-spacing: .03em; text-transform: uppercase; }
+    .ml--arrive .ml__btn { animation: ml-arrive 1.1s cubic-bezier(.3,.7,.4,1) 3; }
+    @keyframes ml-bubble-in { from { opacity: 0; transform: translateX(10px) scale(.94); } to { opacity: 1; transform: none; } }
+    @keyframes ml-arrive { 0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 0 rgba(188,140,255,.0); }
+      40% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 10px rgba(188,140,255,.28); } }
+    @media (prefers-reduced-motion: reduce) { .ml__glow, .ml__glow::after, .ml--arrive .ml__btn, .ml__bubble--news { animation: none !important; } }
     @media (max-width: 768px) { :host { right: 12px; bottom: 12px; } .ml__btn { width: 56px; height: 56px; } .ml__bubble { display: none; } }
 
     .mlp { width: min(430px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 120px)); display: flex; flex-direction: column; overflow: hidden;
@@ -146,13 +160,33 @@ export class MakoLauncherComponent {
     return s ? s.unread + s.feedUnread : 0;
   });
   readonly feedCount = computed(() => this.state()?.feedUnread ?? 0);
-  readonly mood = computed<MakoMood>(() => (this.working() ? 'thinking' : this.news() ? 'excited' : 'idle'));
-  /** Balão ao lado do botão: o que o Mako está fazendo (como o "Verificando calendário" do Muse). */
-  readonly bubble = computed(() => (this.working() && !this.open() ? this.state()?.activity || 'Pensando…' : null));
+  /** Novidade que acabou de chegar (por ~9 s): o Mako pula e o balão mostra o título. */
+  readonly fresh = signal<{ at: number; title: string | null } | null>(null);
+  readonly mood = computed<MakoMood>(() => (this.working() ? 'thinking' : this.fresh() || this.news() ? 'excited' : 'idle'));
+  /** Balão ao lado do botão: o que o Mako está fazendo (como o "Verificando calendário" do Muse) ou a novidade que chegou. */
+  readonly bubble = computed(() => {
+    if (this.open()) return null;
+    if (this.working()) return this.state()?.activity || 'Pensando…';
+    const f = this.fresh();
+    return f ? f.title || 'Chegou coisa nova para você.' : null;
+  });
+  /** Prévia do popover: o que não foi lido primeiro (destaques e novidades), depois o resto. */
   readonly preview = computed(() => {
     const f = this.feed();
     if (!f) return [] as MakoFeedItem[];
-    return [...f.highlights, ...f.items.filter((i) => !i.resolvedAt)].slice(0, 8);
+    const all = [...f.highlights, ...f.items.filter((i) => !i.resolvedAt && !f.highlights.some((h) => h.id === i.id))];
+    return [...all.filter((i) => !i.readAt), ...all.filter((i) => !!i.readAt)].slice(0, 8);
+  });
+  private freshTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly onArrival = effect(() => {
+    const a = this.mako.arrival();
+    if (!a) return;
+    untracked(() => {
+      if (this.open()) return;
+      this.fresh.set(a);
+      if (this.freshTimer) clearTimeout(this.freshTimer);
+      this.freshTimer = setTimeout(() => this.fresh.set(null), 9000);
+    });
   });
 
   readonly open = signal(false);

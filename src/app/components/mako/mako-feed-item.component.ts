@@ -35,14 +35,18 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
         @if (i.bumps > 0 && !i.resolvedAt) { <span class="mfi__back" matTooltip="Voltou para a frente: continua relevante"><mat-icon>replay</mat-icon></span> }
       </span>
       <div class="mfi__main" [appCodeRefHost]="i.card ?? ''">
-        <!-- 0127: no compacto, clicar no item abre "ver mais"; recolhido, o texto inteiro aparece na dica -->
-        <div class="mfi__read" [class.mfi__read--open]="expanded()" (click)="toggleMore($event)"
-             [matTooltip]="compact() && !expanded() && long() ? plain() : ''" matTooltipClass="plan-tooltip" matTooltipShowDelay="350"
-             [attr.role]="compact() && long() ? 'button' : null" [attr.aria-expanded]="compact() && long() ? expanded() : null">
+        <!-- No compacto, o texto longo fica em 3 linhas: o botão "ver mais" abre e fecha (o texto continua selecionável);
+             parado sobre o botão, o texto inteiro aparece na dica. -->
+        <div class="mfi__read" [class.mfi__read--open]="expanded()">
           <h3 class="mfi__title">{{ i.title }}</h3>
           @if (i.body) { <div class="mfi__body" #body [innerHTML]="i.body | planMarkdown:'case'"></div> }
-          @if (compact() && long()) { <span class="mfi__more">{{ expanded() ? 'ver menos' : 'ver mais' }}<mat-icon>{{ expanded() ? 'expand_less' : 'expand_more' }}</mat-icon></span> }
         </div>
+        @if (compact() && long()) {
+          <button type="button" class="mfi__more" (click)="toggleMore()" [attr.aria-expanded]="expanded()"
+                  [matTooltip]="expanded() ? '' : plain()" matTooltipClass="plan-tooltip" matTooltipShowDelay="350">
+            {{ expanded() ? 'ver menos' : 'ver mais' }}<mat-icon>{{ expanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        }
 
         @if (widget(); as w) {
           @switch (w.type) {
@@ -170,10 +174,11 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfi__body { font-size: 14.5px; line-height: 1.5; color: color-mix(in srgb, var(--mat-sys-on-surface) 86%, transparent); overflow-wrap: anywhere; }
     .mfi--compact .mfi__body { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     /* 0127: ver mais / ver menos */
-    .mfi--compact .mfi__read[role='button'] { cursor: pointer; border-radius: 10px; margin: -4px -6px; padding: 4px 6px; transition: background-color .15s ease; }
-    .mfi--compact .mfi__read[role='button']:hover { background: rgb(var(--ink-rgb) / .04); }
     .mfi--compact .mfi__read--open .mfi__body { display: block; -webkit-line-clamp: unset; overflow: visible; }
-    .mfi__more { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--ds-accent); }
+    .mfi__more { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; padding: 2px 6px 2px 0; border: 0; border-radius: 6px; background: none; cursor: pointer;
+      font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ds-accent); }
+    .mfi__more:hover { text-decoration: underline; }
+    .mfi__more:focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); outline-offset: 1px; }
     .mfi__more mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .mfi__body :is(p, ul) { margin: 0 0 6px; } .mfi__body a { color: var(--lt-58a6ff, #58a6ff); }
 
@@ -274,7 +279,7 @@ export class MakoFeedItemComponent {
   private readonly refHost = viewChild(CodeRefHostDirective);
   readonly busy = signal(false);
   readonly diffOpen = signal(false);
-  /** 0127: "ver mais" no compacto (clicar no item abre e fecha). */
+  /** 0127: "ver mais" no compacto (o botão abre e fecha). */
   readonly expanded = signal(false);
   readonly plain = computed(() => [this.item().title, plainText(this.item().body ?? '')].filter(Boolean).join('\n\n'));
   /** Medido na tela: o texto passou das 3 linhas do compacto (ou já está aberto). */
@@ -287,10 +292,7 @@ export class MakoFeedItemComponent {
     this.long.set(el.scrollHeight > el.clientHeight + 2);
   });
 
-  toggleMore(e: Event): void {
-    if (!this.compact() || !this.long()) return;
-    // Links, cards citados e botões dentro do texto continuam funcionando.
-    if ((e.target as HTMLElement).closest('a, button, [data-ref], .code-ref, .work-ref')) return;
+  toggleMore(): void {
     this.expanded.update((v) => !v);
   }
   readonly diff = signal<unknown | null>(null);

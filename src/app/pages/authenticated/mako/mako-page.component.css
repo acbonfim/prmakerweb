@@ -171,3 +171,5 @@
 .mk-live mat-icon { animation: live-orb 2.4s ease-in-out infinite; border-radius: 50%; }
 .mk-live.warn { color: var(--lt-ffb454, #ffb454); }
 .mk-live.warn mat-icon { animation: none; }
+/* Filtro do monitor (ex.: "Só lane squad sustain") */
+.mk-tpl__text small.mk-tpl__filter { opacity: 1; color: var(--ds-accent); font-weight: 600; }
