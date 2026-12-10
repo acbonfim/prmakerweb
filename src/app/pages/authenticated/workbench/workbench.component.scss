@@ -870,3 +870,6 @@
 .wb-card__sub { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
 .wb-card__sub:empty { display: none; }
 .wb-card__title { -webkit-line-clamp: 1; }
+/* 0127 (ajuste 1): as etiquetas fazem parte do cartão herói — sem a caixa própria (fundo quadrado) e com o mesmo respiro do cabeçalho */
+.wb-info { background: none; border: 0; border-top: 1px solid var(--ds-border); border-radius: 0; margin: 0 18px; padding: 12px 0 16px; }
+.wb-head { padding: 16px 18px 12px; }

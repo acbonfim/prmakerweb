@@ -609,3 +609,6 @@
 .dk-seg--sm .dk-seg__btn { flex: 0 0 auto; height: 30px; }
 .dk-count { min-width: 20px; height: 20px; line-height: 20px; border-radius: 999px !important; font-weight: 700; }
 .dk-seg__btn--on .dk-count { background: var(--ds-accent-2) !important; color: var(--lt-1b1f24, #1b1f24) !important; }
+/* 0127: "Novo épico" só com o ícone (dica no hover) */
+.dk-rail__new.ds-iconbtn { width: 34px; height: 34px; margin-left: auto; color: #fff; background: var(--ds-accent-strong); box-shadow: 0 4px 12px color-mix(in srgb, var(--ds-accent-strong) 35%, transparent); }
+.dk-rail__new.ds-iconbtn:hover { color: #fff; background: color-mix(in srgb, var(--ds-accent-strong) 85%, #fff); }

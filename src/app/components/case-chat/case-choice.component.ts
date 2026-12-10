@@ -114,6 +114,22 @@ import { canSendChoice, choicePick } from './case-choice.logic';
     .chx__pill--on { opacity: 1; border-color: var(--lt-8e6cf0, #8e6cf0); background: rgba(142,108,240,.16); font-weight: 600; }
     .chx__pill--on mat-icon { color: var(--lt-a98bf5, #a98bf5); }
     .chx__by { font-size: 11px; opacity: .65; }
+    /* 0127: escolhas clicáveis no design system — botões de 36px, primário cheio, foco visível, retorno ao clicar */
+    .chx { border-radius: 14px; border-color: color-mix(in srgb, var(--ds-accent) 30%, var(--ds-border)); background: color-mix(in srgb, var(--ds-accent) 7%, transparent); }
+    .chx__q { font-size: 13.5px; color: var(--ds-text-1); }
+    .chx__btns { gap: 8px; }
+    .chx__btn { min-height: 36px; padding: 6px 14px; border-radius: 10px; font-size: 13.5px; border-color: var(--ds-border-2); background: rgb(var(--ink-rgb) / .04); color: var(--ds-text-1);
+      transition: background-color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .2s ease; }
+    .chx__btn:hover:not(:disabled) { background: rgb(var(--ink-rgb) / .09); border-color: var(--ds-border-3); }
+    .chx__btn:active:not(:disabled) { transform: scale(.97); }
+    .chx__btn:focus-visible, .chx__opt:focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); outline-offset: 2px; }
+    .chx__btn--primary { background: var(--ds-accent-strong); border-color: transparent; color: #fff; box-shadow: 0 4px 12px color-mix(in srgb, var(--ds-accent-strong) 35%, transparent); }
+    .chx__btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ds-accent-strong) 86%, #fff); border-color: transparent; }
+    .chx__opt { padding: 9px 11px; border-radius: 10px; border-color: var(--ds-border-2); transition: border-color .15s ease, background-color .15s ease; }
+    .chx__opt:hover:not(:disabled) { border-color: color-mix(in srgb, var(--ds-accent) 60%, transparent); background: rgb(var(--ink-rgb) / .03); }
+    .chx__opt--on { border-color: var(--ds-accent); background: color-mix(in srgb, var(--ds-accent) 14%, transparent); }
+    .chx__select, .chx__other { min-height: 38px; border-radius: 10px; background: var(--ds-surface-input); border-color: var(--ds-border-2); }
+    .chx__select:focus, .chx__other:focus { outline: none; border-color: color-mix(in srgb, var(--ds-accent) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 16%, transparent); }
   `]
 })
 export class CaseChoiceComponent {

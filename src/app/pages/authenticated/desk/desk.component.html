@@ -76,8 +76,9 @@
       <div class="dk-rail__head">
         <b>Épicos</b>
         <span class="dk-spacer"></span>
-        <button mat-flat-button type="button" class="dk-rail__new" data-tour="dk-new" (click)="newEpic()">
-          <mat-icon>add</mat-icon>Novo épico
+        <!-- 0127: só o ícone, com a dica -->
+        <button type="button" class="ds-iconbtn dk-rail__new" data-tour="dk-new" (click)="newEpic()" matTooltip="Novo épico" aria-label="Novo épico">
+          <mat-icon>add</mat-icon>
         </button>
         @if (!narrow()) {
           <button mat-icon-button type="button" class="dk-icon-btn" (click)="setRailCollapsed(true)" matTooltip="Recolher a lista de épicos"

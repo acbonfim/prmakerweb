@@ -179,7 +179,7 @@ function storageSet(key: string, value: string): void {
             <div class="dvb-heads">
               @for (col of shownColumns(); track col.id) {
                 @let cnt = counts().get(col.name);
-                <div class="dvb-head" [style.width.px]="colWidth(col)" [class.dvb-head--blocked]="blocked(col)"
+                <div class="dvb-head" [style.flex-basis.px]="colWidth(col)" [class.dvb-head--blocked]="blocked(col)"
                      [class.dvb-head--accept]="accepts(col)">
                   <div class="dvb-head__top">
                     <span class="dvb-head__name" [matTooltip]="col.description || ''" [matTooltipDisabled]="!col.description">{{ col.name }}</span>
@@ -215,9 +215,10 @@ function storageSet(key: string, value: string): void {
                 </button>
               }
               @if (!isCollapsed(lane.key)) {
-                <div class="dvb-row">
+                <!-- 0127: as lanes abertas dividem a altura na proporção dos cards; sobrando uma, ela fica com tudo -->
+                <div class="dvb-row" [style.flex-grow]="lane.count || 1">
                   @for (slot of lane.columns; track slot.column.id) {
-                    <div class="dvb-colcell" cdkScrollable [style.width.px]="colWidth(slot.column)" [class.dvb-colcell--blocked]="blocked(slot.column)"
+                    <div class="dvb-colcell" cdkScrollable [style.flex-basis.px]="colWidth(slot.column)" [class.dvb-colcell--blocked]="blocked(slot.column)"
                          [class.dvb-colcell--accept]="accepts(slot.column)">
                       <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: slot.doing }" />
                       @if (slot.done; as d) {
@@ -375,9 +376,9 @@ function storageSet(key: string, value: string): void {
     .dvb-empty mat-icon { font-size: 40px; width: 40px; height: 40px; opacity: .5; }
 
     .dvb-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 8px 8px; }
-    .dvb-grid { display: flex; flex-direction: column; height: 100%; }
+    .dvb-grid { display: flex; flex-direction: column; height: 100%; width: 100%; box-sizing: border-box; } /* 0127: colunas esticam até a largura toda */
     .dvb-heads { display: flex; gap: 8px; position: sticky; top: 0; z-index: 2; background: var(--surface-1, var(--lt-262b33, #262b33)); padding-top: 4px; }
-    .dvb-head { flex: none; box-sizing: border-box; padding: 6px 8px 4px; border-radius: 8px 8px 0 0; background: var(--surface-2, var(--lt-2e343f, #2e343f));
+    .dvb-head { flex: 1 0 auto; min-width: 0; box-sizing: border-box; padding: 6px 8px 4px; border-radius: 8px 8px 0 0; background: var(--surface-2, var(--lt-2e343f, #2e343f));
       border-bottom: 2px solid color-mix(in srgb, var(--mat-sys-primary) 35%, transparent); transition: opacity .15s; }
     .dvb-head__top { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .dvb-head__name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -402,8 +403,8 @@ function storageSet(key: string, value: string): void {
     .dvb-row { display: flex; gap: 8px; border-top: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
     /* Cada coluna rola sozinha: as lanes abertas dividem a altura do board (a mais cheia fica com mais espaço) e,
        só com muitas lanes abertas, o board rola entre elas. */
-    .dvb-row { flex: 1 1 auto; min-height: 120px; }
-    .dvb-colcell { flex: none; display: flex; gap: 6px; box-sizing: border-box; background: color-mix(in srgb, var(--surface-2, var(--lt-2e343f, #2e343f)) 45%, transparent);
+    .dvb-row { flex: 1 1 0; min-height: 160px; }
+    .dvb-colcell { flex: 1 0 auto; display: flex; gap: 6px; box-sizing: border-box; background: color-mix(in srgb, var(--surface-2, var(--lt-2e343f, #2e343f)) 45%, transparent);
       transition: opacity .15s, background .15s; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin;
       scrollbar-color: color-mix(in srgb, var(--mat-sys-on-surface) 18%, transparent) transparent; }
     .dvb-colcell::-webkit-scrollbar { width: 8px; }

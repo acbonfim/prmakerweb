@@ -377,3 +377,88 @@ h1, h2, h3, h4 { letter-spacing: -.012em; }
 
 /* Tons escuros translúcidos dos componentes (sombras, fundos rebaixados): no claro, tinta azulada e bem mais suave. */
 :root[data-theme="light"] { --shade-rgb: 26 34 50; --shade-k: .28; }
+
+/* ═══ Campos, autocomplete e listas (0127, ajuste 3) — um desenho só para todos os campos do app ═══════════════════════
+   Altura 40, cantos 10, fundo de campo, contorno suave e anel roxo no foco; listas suspensas como os popovers do DS. */
+:root {
+  /* Material (nomes do M3 e os antigos do MDC, que alguns componentes ainda leem) */
+  --mat-form-field-outlined-container-shape: 10px;
+  --mdc-outlined-text-field-container-shape: 10px;
+  --mat-form-field-outlined-outline-color: var(--ds-border-2);
+  --mdc-outlined-text-field-outline-color: var(--ds-border-2);
+  --mat-form-field-outlined-hover-outline-color: var(--ds-border-3);
+  --mdc-outlined-text-field-hover-outline-color: var(--ds-border-3);
+  --mat-form-field-outlined-focus-outline-color: var(--ds-accent);
+  --mdc-outlined-text-field-focus-outline-color: var(--ds-accent);
+  --mat-form-field-outlined-focus-label-text-color: var(--ds-accent);
+  --mdc-outlined-text-field-focus-label-text-color: var(--ds-accent);
+  --mat-form-field-outlined-label-text-color: var(--ds-text-3);
+  --mat-form-field-outlined-input-text-color: var(--ds-text-1);
+  --mat-form-field-outlined-input-text-placeholder-color: var(--ds-text-3);
+  --mat-form-field-container-text-size: 14px;
+  --mat-form-field-outlined-caret-color: var(--ds-accent);
+  --mat-select-panel-background-color: var(--ds-surface-2);
+  --mat-autocomplete-background-color: var(--ds-surface-2);
+  --mat-option-selected-state-layer-color: color-mix(in srgb, var(--ds-accent) 16%, transparent);
+  --mat-option-hover-state-layer-color: rgb(var(--ink-rgb) / .06);
+  --mat-option-focus-state-layer-color: rgb(var(--ink-rgb) / .08);
+  --mat-option-selected-state-label-text-color: var(--ds-text-1);
+  --mat-option-label-text-color: var(--ds-text-1);
+  --mat-option-label-text-size: 14px;
+  --mat-select-enabled-arrow-color: var(--ds-text-3);
+  --mat-select-focused-arrow-color: var(--ds-accent);
+}
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-text-field-wrapper { background: var(--ds-surface-input); border-radius: 10px; }
+.mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 15%, transparent); }
+.mat-mdc-select-panel, .mat-mdc-autocomplete-panel, .mat-mdc-autocomplete-panel.mdc-menu-surface {
+  padding: 6px !important; border-radius: var(--ds-r-md) !important; background: var(--ds-surface-2) !important;
+  border: 1px solid var(--ds-border-2); box-shadow: var(--ds-shadow-3) !important; margin-top: 6px;
+}
+.mat-mdc-option { min-height: 40px !important; border-radius: 8px; }
+.mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) { background: color-mix(in srgb, var(--ds-accent) 14%, transparent) !important; }
+.mat-mdc-option .mat-pseudo-checkbox-checked { --mat-pseudo-checkbox-minimal-selected-checkmark-color: var(--ds-accent); }
+.mat-mdc-optgroup-label { font-size: 11px !important; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ds-text-3) !important; min-height: 32px !important; }
+
+/* PrimeNG (Aura) com os mesmos tokens */
+html:root, html:root.ds-dark {
+  --p-form-field-background: var(--ds-surface-input);
+  --p-form-field-filled-background: var(--ds-surface-input);
+  --p-form-field-border-color: var(--ds-border-2);
+  --p-form-field-hover-border-color: var(--ds-border-3);
+  --p-form-field-focus-border-color: var(--ds-accent);
+  --p-form-field-color: var(--ds-text-1);
+  --p-form-field-placeholder-color: var(--ds-text-3);
+  --p-form-field-border-radius: 10px;
+  --p-form-field-focus-ring-color: color-mix(in srgb, var(--ds-accent) 30%, transparent);
+  --p-overlay-select-background: var(--ds-surface-2);
+  --p-overlay-select-border-color: var(--ds-border-2);
+  --p-overlay-select-border-radius: 14px;
+  --p-overlay-popover-background: var(--ds-surface-2);
+  --p-overlay-popover-border-color: var(--ds-border-2);
+  --p-overlay-popover-border-radius: 14px;
+  --p-list-option-focus-background: rgb(var(--ink-rgb) / .07);
+  --p-list-option-selected-background: color-mix(in srgb, var(--ds-accent) 16%, transparent);
+  --p-list-option-selected-focus-background: color-mix(in srgb, var(--ds-accent) 22%, transparent);
+  --p-list-option-selected-color: var(--ds-text-1);
+  --p-list-option-border-radius: 8px;
+}
+
+/* Campos de busca próprios das telas (Mesa, board, itens, barra de filtros) e o combo do time/board: o mesmo campo. */
+.dk-search, .dk-rail__search, .dvb-search, .wil__search, .cc-filter-search, .pmc {
+  min-height: 38px !important; box-sizing: border-box; border-radius: 10px !important;
+  background: var(--ds-surface-input) !important; border: 1px solid var(--ds-border-2) !important;
+  transition: border-color .15s ease, box-shadow .2s ease !important;
+}
+.dk-search:hover, .dk-rail__search:hover, .dvb-search:hover, .wil__search:hover, .cc-filter-search:hover, .pmc:hover { border-color: var(--ds-border-3) !important; }
+.dk-search:focus-within, .dk-rail__search:focus-within, .dvb-search:focus-within, .wil__search:focus-within, .cc-filter-search:focus-within, .pmc:focus-within {
+  border-color: color-mix(in srgb, var(--ds-accent) 65%, transparent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 15%, transparent) !important;
+}
+.dk-search input, .dk-rail__search input, .dvb-search input, .wil__search input, .cc-filter-search input, .pmc input { font-size: 13.5px !important; color: var(--ds-text-1) !important; }
+.dk-search input::placeholder, .dk-rail__search input::placeholder, .dvb-search input::placeholder, .wil__search input::placeholder,
+.cc-filter-search input::placeholder, .pmc input::placeholder { color: var(--ds-text-3); }
+
+/* Campos nativos sem estilo próprio (baixa especificidade: o estilo do componente sempre vence). */
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]), select, textarea) { font-family: inherit; }
+:where(select) { color-scheme: inherit; }
+select option { background: var(--ds-surface-2); color: var(--ds-text-1); }
+input, textarea, select { accent-color: var(--ds-accent-strong); caret-color: var(--ds-accent); }

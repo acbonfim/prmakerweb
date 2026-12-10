@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterRenderEffect, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -35,8 +35,14 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
         @if (i.bumps > 0 && !i.resolvedAt) { <span class="mfi__back" matTooltip="Voltou para a frente: continua relevante"><mat-icon>replay</mat-icon></span> }
       </span>
       <div class="mfi__main" [appCodeRefHost]="i.card ?? ''">
-        <h3 class="mfi__title">{{ i.title }}</h3>
-        @if (i.body) { <div class="mfi__body" [innerHTML]="i.body | planMarkdown:'case'"></div> }
+        <!-- 0127: no compacto, clicar no item abre "ver mais"; recolhido, o texto inteiro aparece na dica -->
+        <div class="mfi__read" [class.mfi__read--open]="expanded()" (click)="toggleMore($event)"
+             [matTooltip]="compact() && !expanded() && long() ? plain() : ''" matTooltipClass="plan-tooltip" matTooltipShowDelay="350"
+             [attr.role]="compact() && long() ? 'button' : null" [attr.aria-expanded]="compact() && long() ? expanded() : null">
+          <h3 class="mfi__title">{{ i.title }}</h3>
+          @if (i.body) { <div class="mfi__body" #body [innerHTML]="i.body | planMarkdown:'case'"></div> }
+          @if (compact() && long()) { <span class="mfi__more">{{ expanded() ? 'ver menos' : 'ver mais' }}<mat-icon>{{ expanded() ? 'expand_less' : 'expand_more' }}</mat-icon></span> }
+        </div>
 
         @if (widget(); as w) {
           @switch (w.type) {
@@ -109,20 +115,27 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
 
         <footer class="mfi__actions">
           <button type="button" class="mfi__act" [class.mfi__act--on]="i.liked" (click)="like()" [attr.aria-pressed]="i.liked"
+                  [attr.aria-label]="i.liked ? 'Descurtir' : 'Curtir'"
                   [matTooltip]="i.liked ? 'Você curtiu — o Mako traz mais disso' : 'Curtir (o Mako aprende com isso)'">
             <mat-icon>{{ i.liked ? 'favorite' : 'favorite_border' }}</mat-icon>
           </button>
-          <button type="button" class="mfi__act" (click)="discuss.emit(i)" matTooltip="Conversar com o Mako sobre isto">
-            <mat-icon>chat_bubble_outline</mat-icon>@if (!compact()) { <span>Discutir</span> }
+          <button type="button" class="mfi__act" (click)="discuss.emit(i)" matTooltip="Conversar com o Mako sobre isto" aria-label="Discutir com o Mako">
+            <mat-icon>chat_bubble_outline</mat-icon><span>Discutir</span>
           </button>
           @if (i.action && widget()?.type !== 'pr' && (i.kind !== 'suggestion' || i.status === 'open')) {
-            <button type="button" class="mfi__act mfi__act--go" (click)="go.emit(i)" matTooltip="O Mako faz isso agora">
+            <button type="button" class="mfi__act mfi__act--go" (click)="go.emit(i)" matTooltip="O Mako faz isso agora" aria-label="Vamos lá: o Mako faz isso agora">
               <mat-icon>auto_fix_high</mat-icon><span>Vamos lá!</span>
             </button>
           }
           @if (i.kind === 'suggestion' && i.status === 'accepted') { <span class="mfi__status">Aceita</span> }
           @if (i.resolvedAt) { <span class="mfi__status">Resolvido</span> }
           <span class="mfi__spacer"></span>
+          @if (!i.readAt && !i.resolvedAt) {
+            <!-- 0127: marcar como lido (a bolinha roxa some) -->
+            <button type="button" class="mfi__act mfi__act--read" (click)="markRead()" matTooltip="Marcar como lido" aria-label="Marcar como lido">
+              <mat-icon>done_all</mat-icon>
+            </button>
+          }
           <span class="mfi__age">{{ age() }}</span>
           <button type="button" class="mfi__act mfi__act--info" [matTooltip]="why()" matTooltipClass="plan-tooltip" aria-label="Por que isto está aqui">
             <mat-icon>info_outline</mat-icon>
@@ -156,6 +169,12 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfi--new .mfi__title::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--lt-bc8cff, #bc8cff); vertical-align: 2px; }
     .mfi__body { font-size: 14.5px; line-height: 1.5; color: color-mix(in srgb, var(--mat-sys-on-surface) 86%, transparent); overflow-wrap: anywhere; }
     .mfi--compact .mfi__body { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    /* 0127: ver mais / ver menos */
+    .mfi--compact .mfi__read[role='button'] { cursor: pointer; border-radius: 10px; margin: -4px -6px; padding: 4px 6px; transition: background-color .15s ease; }
+    .mfi--compact .mfi__read[role='button']:hover { background: rgb(var(--ink-rgb) / .04); }
+    .mfi--compact .mfi__read--open .mfi__body { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .mfi__more { display: inline-flex; align-items: center; gap: 2px; margin-top: 4px; font-size: 12.5px; font-weight: 600; color: var(--ds-accent); }
+    .mfi__more mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .mfi__body :is(p, ul) { margin: 0 0 6px; } .mfi__body a { color: var(--lt-58a6ff, #58a6ff); }
 
     .mfw { margin: 10px 0 4px; border-radius: 16px; border: 1px solid rgb(var(--ink-rgb) / .1); background: linear-gradient(160deg, var(--lt-2b3138, #2b3138), var(--lt-22272e, #22272e));
@@ -199,6 +218,21 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfi__act:hover { background: rgb(var(--ink-rgb) / .06); opacity: 1; }
     .mfi__act mat-icon { font-size: 22px; width: 22px; height: 22px; }
     .mfi__act--on { color: var(--lt-ff6b9a, #ff6b9a); }
+    /* 0127: ações claras — rótulo numa linha, foco visível, "Vamos lá!" como botão de verdade */
+    .mfi__act { white-space: nowrap; flex: none; color: var(--ds-text-2); opacity: 1; transition: background-color .15s ease, color .15s ease, transform .1s ease; }
+    .mfi__act:hover { color: var(--ds-text-1); }
+    .mfi__act:active { transform: scale(.95); }
+    .mfi__act:focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); outline-offset: 1px; }
+    .mfi__act--go { height: 32px; padding: 0 12px; margin-left: 4px; border-radius: 999px; font-weight: 650; color: var(--ds-text-1);
+      background: var(--ds-grad-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ds-accent) 35%, transparent); }
+    .mfi__act--go mat-icon { color: var(--ds-accent); }
+    .mfi__act--info, .mfi__act--x { color: var(--ds-text-3); }
+    .mfi__act--read { color: var(--ds-accent); }
+    .mfi__age { white-space: nowrap; flex: none; }
+    .mfi--compact .mfi__act { height: 32px; padding: 0 7px; font-size: 13px; gap: 5px; }
+    .mfi--compact .mfi__act mat-icon { font-size: 19px; width: 19px; height: 19px; }
+    .mfi--compact .mfi__act--go { padding: 0 11px; }
+    .mfi--compact .mfi__actions { gap: 2px; flex-wrap: nowrap; }
     .mfi__act--go { font-weight: 600; }
     .mfi__act--go mat-icon { color: var(--lt-d2a8ff, #d2a8ff); }
     .mfi__act--x, .mfi__act--info { padding: 0 4px; opacity: .55; }
@@ -240,6 +274,25 @@ export class MakoFeedItemComponent {
   private readonly refHost = viewChild(CodeRefHostDirective);
   readonly busy = signal(false);
   readonly diffOpen = signal(false);
+  /** 0127: "ver mais" no compacto (clicar no item abre e fecha). */
+  readonly expanded = signal(false);
+  readonly plain = computed(() => [this.item().title, plainText(this.item().body ?? '')].filter(Boolean).join('\n\n'));
+  /** Medido na tela: o texto passou das 3 linhas do compacto (ou já está aberto). */
+  readonly long = signal(false);
+  private readonly bodyEl = viewChild<ElementRef<HTMLElement>>('body');
+  private readonly measure = afterRenderEffect(() => {
+    this.item(); this.compact();
+    const el = this.bodyEl()?.nativeElement;
+    if (!el || !this.compact() || this.expanded()) return;
+    this.long.set(el.scrollHeight > el.clientHeight + 2);
+  });
+
+  toggleMore(e: Event): void {
+    if (!this.compact() || !this.long()) return;
+    // Links, cards citados e botões dentro do texto continuam funcionando.
+    if ((e.target as HTMLElement).closest('a, button, [data-ref], .code-ref, .work-ref')) return;
+    this.expanded.update((v) => !v);
+  }
   readonly diff = signal<unknown | null>(null);
   readonly diffError = signal<string | null>(null);
 
@@ -248,7 +301,11 @@ export class MakoFeedItemComponent {
   }
 
   dismiss(): void {
-    this.mako.remove(this.item().id).subscribe({ error: () => this.snack.open('Não consegui tirar do feed agora.', 'Ok', { duration: 3000 }) });
+    this.mako.remove(this.item().id).subscribe({ error: () => this.snack.open('Não consegui tirar do feed agora — o item voltou.', 'Ok', { duration: 3000 }) });
+  }
+
+  markRead(): void {
+    this.mako.markRead(this.item().id).subscribe({ error: () => this.snack.open('Não consegui marcar como lido agora.', 'Ok', { duration: 3000 }) });
   }
 
   /** 0124: o card abre no modal do card (o mesmo da Bancada e da Mesa) — sem sair da tela. */
@@ -308,4 +365,9 @@ export class MakoFeedItemComponent {
       error: (e) => { this.busy.set(false); this.snack.open(e?.error?.error ?? 'O GitHub recusou — confira o PR.', 'Ok', { duration: 6000 }); }
     });
   }
+}
+
+/** Texto do markdown sem marcação, para a dica. */
+function plainText(md: string): string {
+  return md.replace(/```[\s\S]*?```/g, ' ').replace(/[*_`>#]/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\n{3,}/g, '\n\n').trim();
 }
