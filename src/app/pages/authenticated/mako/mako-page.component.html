@@ -400,8 +400,8 @@
 <ng-template #authorsPicker>
   <div class="mk-authors">
     <b>De quem receber os PRs para revisar</b>
-    <span class="mk-hint">Sem ninguém marcado, vêm os PRs de todo mundo nos repositórios do time — inclusive os abertos direto no GitHub.
-      Vale também para o ícone de PRs da barra do topo.</span>
+    <span class="mk-hint">Todo mundo da organização do GitHub aparece aqui (e quem já abriu PR pelo PRMake). Sem ninguém marcado, vêm os PRs de
+      todo mundo nos repositórios do time — inclusive os abertos direto no GitHub. Vale também para o ícone de PRs da barra do topo.</span>
     @if (prAuthors(); as list) {
       @if (list.length > 8) {
         <input class="mk-authors__search" type="search" placeholder="Buscar pelo nome ou login do GitHub" [ngModel]="authorsSearch()" (ngModelChange)="authorsSearch.set($event)">
@@ -413,7 +413,7 @@
             <span>{{ a.name }}</span>
             @if (a.open) { <small>{{ a.open }} aberto(s)</small> } @else if (a.prs) { <small>{{ a.prs }} PR(s)</small> }
           </label>
-        } @empty { <span class="mk-hint">{{ list.length ? 'Ninguém com esse nome.' : 'Ninguém abriu PR nos repositórios do time nos últimos 90 dias.' }}</span> }
+        } @empty { <span class="mk-hint">{{ list.length ? 'Ninguém com esse nome.' : 'Não consegui ler as pessoas da organização no GitHub (confira a sua integração do GitHub).' }}</span> }
       </div>
     } @else { <span class="mk-hint">Carregando as pessoas…</span> }
     <!-- 0133: de quais repositórios (vazio = os do time: os que tiveram PR pelo PRMake nos últimos 90 dias). -->
