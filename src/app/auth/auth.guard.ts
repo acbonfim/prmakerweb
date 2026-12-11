@@ -57,6 +57,9 @@ export class AuthGuard  {
       return false;
     }
 
+    // 0130: chave da sessão (x-api-key do navegador) perto de vencer — renova junto com o login antes de seguir.
+    await this._authService.ensureFreshSessionKey();
+
     // if (page !== null && page !== undefined) {
 
     //   let allowPages = await this._authService.getAllowPagesByUser("idUser");

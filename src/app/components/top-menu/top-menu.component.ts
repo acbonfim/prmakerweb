@@ -28,7 +28,8 @@ import {RoleService} from '../../services/role.service';
 import {ExecutionUserPending} from '../execution-plan/execution-plan.model';
 import {UserIntegrationService} from '../../services/user-integration.service';
 import {MyIntegrationsDialogComponent} from '../my-integrations-dialog/my-integrations-dialog.component';
-import {MyApiKeyDialogComponent} from '../my-api-key-dialog/my-api-key-dialog.component';
+import {AccessKeysDialogComponent} from '../access-keys-dialog/access-keys-dialog.component';
+import {AuthService} from '../../services/auth.service';
 import {SkillsDialogComponent} from '../skills-dialog/skills-dialog.component';
 import {ExecutorsDialogComponent} from '../executors-dialog/executors-dialog.component';
 import {AccessesDialogComponent} from '../accesses-dialog/accesses-dialog.component';
@@ -242,13 +243,14 @@ export class TopMenuComponent implements OnInit {
     });
   }
 
-  /** Chave pessoal (x-api-key) para integrações (feature 0008). */
-  openMyApiKey() {
-    this.dialog.open(MyApiKeyDialogComponent, {
-      width: '600px',
-      maxWidth: '94vw',
-      maxHeight: '90vh',
-      panelClass: 'custom-dialog-container'
+  /** 0130: Minhas chaves — criar (com permissões e validade), ver o uso e revogar; admin vê todas. */
+  openMyKeys() {
+    this.dialog.open(AccessKeysDialogComponent, {
+      width: '860px',
+      maxWidth: '96vw',
+      maxHeight: '92vh',
+      panelClass: 'custom-dialog-container',
+      autoFocus: false
     });
   }
 
@@ -283,11 +285,14 @@ export class TopMenuComponent implements OnInit {
   }
 
   private readonly usage = inject(UsageTrackerService);
+  private readonly auth = inject(AuthService);
 
   logOut() {
     // 0079: registra o logout e manda o último lote antes de fechar a conexão.
     this.usage.endSession();
     this._wsService.endConnection();
+    // 0130: sair revoga a chave da sessão e limpa o acesso deste navegador.
+    this.auth.signOutLocal();
     this._globalService.navigateTo("login");
   }
 

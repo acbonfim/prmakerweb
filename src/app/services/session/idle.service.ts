@@ -8,6 +8,7 @@ import { identificadores } from '../../helpers/identificadores';
 import { StorageService } from '../storage.service';
 import { WsService } from '../ws.service';
 import { UsageTrackerService } from '../usage/usage-tracker.service';
+import { AccessKeysService } from '../access-keys.service';
 import { IdleWarningDialogComponent, IdleWarningDialogData } from './idle-warning-dialog.component';
 
 /** Configurações da sessão (`GET Session/settings`, Configurações → Sessão e acesso). */
@@ -64,6 +65,7 @@ export class IdleService implements OnDestroy {
   private readonly storage = inject(StorageService);
   private readonly ws = inject(WsService);
   private readonly usage = inject(UsageTrackerService);
+  private readonly accessKeys = inject(AccessKeysService);
   private readonly now = inject(IDLE_CLOCK);
 
   readonly settings = signal<SessionSettings>(readCachedSettings());
@@ -167,6 +169,13 @@ export class IdleService implements OnDestroy {
     this.phase.set('ended');
     try { this.usage.endSession(); } catch { /* telemetria não segura o encerramento */ }
     try { this.ws.endConnection(); } catch { /* idem */ }
+    // 0130: a aba que encerrou revoga a chave da sessão no servidor (as outras abas só limpam).
+    if (broadcast) {
+      try {
+        const apiKey = this.storage.getItem('apiKey');
+        if (typeof apiKey === 'string') void this.accessKeys.revokeSession(apiKey);
+      } catch { /* sem chave guardada */ }
+    }
     this.storage.cleanAccess();
     this.storage.cleanItem(apiKeyStorageKey());
     if (broadcast) {

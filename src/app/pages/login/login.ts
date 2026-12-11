@@ -22,6 +22,7 @@ import {MatInputModule} from '@angular/material/input';
 import { PasskeyService } from '../../services/passkey/passkey.service';
 import { PasskeyOfferDialogComponent } from '../../components/passkey/passkey-offer-dialog.component';
 import { IdleService } from '../../services/session/idle.service';
+import { sanitizeRememberedLogin, sessionEndedMessage } from '../../services/session/session-key.logic';
 
 @Component({
     selector: 'login-login',
@@ -119,8 +120,9 @@ export class Login implements OnInit {
             if (_retorno.success) {
                 const userName = _retorno.object?.user?.userName || this.creds?.username || '';
                 this.completeLogin(_retorno, () => {
+                    // 0130: "Lembrar login" guarda só o usuário — nunca a senha.
                     if (this.salvarLogin) {
-                      this._storageService.setItem("loginAccess", this.creds);
+                      this._storageService.setItem("loginAccess", { username: this.creds?.username ?? '' });
                     } else {
                       this.clearAccess()
                     }
@@ -143,19 +145,27 @@ export class Login implements OnInit {
   private completeLogin(retorno: any, after?: () => void): void {
     this._storageService.setAccess(retorno.object);
     this._authService.scheduleTokenRefresh();
+    const proceed = () => {
+      // 0079: sessão de uso nova nesta aba, com o evento de login.
+      UsageTrackerService.markLogin();
+      // 0125: entrar conta como uso (o login por biometria pode não ter clique nem tecla).
+      this.idle.markActive();
+
+      if (this.returnUrl) this._globalService.navigateToByUrl(this.returnUrl);
+      else this._globalService.navigateTo('/auth/dashboard');
+      this._wsService.startConnection();
+      this._globalService.sendAlert(retorno.message, 'Ok');
+      after?.();
+    };
+    // 0130: a chave da sessão já vem no login; sem ela (auth antiga), pede à parte como antes.
+    if (this._authService.storeSessionKey(retorno.object)) {
+      proceed();
+      return;
+    }
     this._authService.generateApiKey().subscribe(
       (retApiKey: any) => {
         this._storageService.setItem("apiKey", retApiKey.object.apiKey);
-        // 0079: sessão de uso nova nesta aba, com o evento de login.
-        UsageTrackerService.markLogin();
-        // 0125: entrar conta como uso (o login por biometria pode não ter clique nem tecla).
-        this.idle.markActive();
-
-        if (this.returnUrl) this._globalService.navigateToByUrl(this.returnUrl);
-        else this._globalService.navigateTo('/auth/dashboard');
-        this._wsService.startConnection();
-        this._globalService.sendAlert(retorno.message, 'Ok');
-        after?.();
+        proceed();
       }, () => {
         this.load.set(false);
         this.passkeyBusy.set(false);
@@ -166,8 +176,12 @@ export class Login implements OnInit {
   /** `?reason=idle&returnUrl=/auth/...` (sessão encerrada por inatividade). Só volta para telas internas. */
   private readReturn(): void {
     const q = this.route.snapshot.queryParamMap;
-    if (q.get('reason') === 'idle') {
+    const reason = q.get('reason');
+    if (reason === 'idle') {
       this.notice.set('Sua sessão foi encerrada por inatividade. Entre de novo para continuar de onde parou.');
+    } else if (reason) {
+      // 0130: a chave da sessão venceu, foi revogada ou é antiga (ver AuthInterceptor).
+      this.notice.set(sessionEndedMessage(reason));
     }
     const url = q.get('returnUrl');
     this.returnUrl = url && url.startsWith('/auth/') ? url : null;
@@ -246,9 +260,14 @@ export class Login implements OnInit {
   }
 
   getLoginCreds() {
-    let cred = this._storageService.getItem("loginAccess");
-    if (cred !== null && typeof cred === 'object') {
-      this.creds = cred;
+    // 0130: versões antigas guardavam a senha junto — regrava só com o usuário.
+    const { value, rewrite } = sanitizeRememberedLogin(this._storageService.getItem("loginAccess"));
+    if (rewrite) {
+      if (value) this._storageService.setItem("loginAccess", value);
+      else this._storageService.removeItem("loginAccess");
+    }
+    if (value) {
+      this.creds = { username: value.username, password: '' };
       this.salvarLogin = true;
     } else {
       this.creds = {
@@ -262,14 +281,9 @@ export class Login implements OnInit {
         this._globalService.log(this._storageService.getAccess(), "ACCESS_")
     }
 
+    /** Sem "Lembrar login": apaga o usuário guardado (a chave real no localStorage é o hash do identificador). */
     clearAccess() {
-        if (this.salvarLogin) {
-        this.creds = {
-            username: '',
-            password: ''
-        };
-        this._storageService.cleanItem("loginAccess");
-        }
+        this._storageService.removeItem("loginAccess");
     }
 
     async refresh() {

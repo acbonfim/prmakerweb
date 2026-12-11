@@ -8,6 +8,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
+import { AccessKeysService } from '../../services/access-keys.service';
+import { DatePipe } from '@angular/common';
 import { GlobalService } from '../../services/global.service';
 import { saveBlob } from '../../services/execution-plan.service';
 
@@ -31,7 +33,7 @@ interface SkillInfo {
 @Component({
   selector: 'app-skills-dialog',
   standalone: true,
-  imports: [MatButtonModule, MatButtonToggleModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [DatePipe, MatButtonModule, MatButtonToggleModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
   template: `
     <div class="sk">
       <div class="sk__header">
@@ -47,14 +49,16 @@ interface SkillInfo {
         <section class="sk__step">
           <span class="sk__num">1</span>
           <div class="sk__step-body">
-            <div class="sk__step-title">Gere a sua API Key</div>
-            <p>O comando usa a sua chave pessoal (não expira; a mesma de "Minha API Key").</p>
+            <div class="sk__step-title">Gere a chave da instalação</div>
+            <p>O comando leva uma chave pessoal só com a permissão "Skills e executor". Ela tem validade e pode ser
+              revogada a qualquer momento em <strong>Minhas chaves</strong>.</p>
             @if (apiKey()) {
-              <span class="sk__ok"><mat-icon>check_circle</mat-icon> Chave gerada — já está no comando abaixo.</span>
+              <span class="sk__ok"><mat-icon>check_circle</mat-icon> Chave gerada — já está no comando abaixo.
+                @if (keyExpiresAt()) { Vale até {{ keyExpiresAt() | date:'dd/MM/yyyy' }}. }</span>
             } @else {
               <button mat-stroked-button (click)="generate()" [disabled]="generating()">
                 @if (generating()) { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>vpn_key</mat-icon> }
-                Gerar API Key e montar o comando
+                Gerar a chave e montar o comando
               </button>
             }
             @if (error()) { <p class="sk__error">{{ error() }}</p> }
@@ -251,6 +255,7 @@ interface SkillInfo {
 export class SkillsDialogComponent implements OnInit {
   private http = inject(HttpClient);
   private authService = inject(AuthService);
+  private accessKeys = inject(AccessKeysService);
   private globalService = inject(GlobalService);
   private dialogRef = inject(MatDialogRef<SkillsDialogComponent>);
 
@@ -260,6 +265,8 @@ export class SkillsDialogComponent implements OnInit {
   readonly loading = signal(true);
   readonly loadError = signal(false);
   readonly apiKey = signal<string | null>(null);
+  /** 0130: validade da chave do comando (vem do servidor ao criar). */
+  readonly keyExpiresAt = signal<string | null>(null);
   readonly generating = signal(false);
   readonly error = signal<string | null>(null);
   readonly reveal = signal(false);
@@ -287,10 +294,37 @@ export class SkillsDialogComponent implements OnInit {
     });
   }
 
+  /**
+   * 0130: chave `personal` com a permissão "Skills e executor" e a validade padrão, criada em Minhas chaves. Auth ainda
+   * sem a 0130 (404 nas rotas novas): cai na chave de antes.
+   */
   generate(): void {
     if (this.generating()) return;
     this.generating.set(true);
     this.error.set(null);
+    const fail = (err: any) => {
+      this.generating.set(false);
+      this.error.set(err?.error?.message || err?.error?.Message || 'Não foi possível gerar a chave. Tente novamente.');
+    };
+    this.accessKeys.options().subscribe({
+      next: (opts) => {
+        const name = `Instalação em ${new Date().toLocaleDateString('pt-BR')}`;
+        this.accessKeys.create({ name, scopes: ['skills'], days: opts?.defaultDays || 30 }).subscribe({
+          next: (created) => {
+            this.generating.set(false);
+            if (!created?.token) { this.error.set('Não foi possível gerar a chave. Tente novamente.'); return; }
+            this.apiKey.set(created.token);
+            this.keyExpiresAt.set(created.key?.expiresAt ?? null);
+          },
+          error: fail,
+        });
+      },
+      error: (err) => err?.status === 404 ? this.generateLegacy() : fail(err),
+    });
+  }
+
+  /** Antes da auth com a 0130 no ar. */
+  private generateLegacy(): void {
     this.authService.generateApiKey().subscribe({
       next: (res: any) => {
         this.generating.set(false);
