@@ -91,6 +91,11 @@ export const FIX_CATALOG: Readonly<Record<string, FixEntry>> = {
     title: 'Esta máquina ainda não sabe onde estão os repositórios.',
     buttons: [{ label: 'Mapear repositórios', kind: 'fix', primary: true }],
   },
+  'db-driver-missing': {
+    title: 'Falta o componente de banco desta máquina.',
+    buttons: [{ label: 'Instalar o componente de banco', kind: 'fix', primary: true }],
+    hint: 'É o que as skills usam para consultar o SQL Server. Instala em menos de um minuto.',
+  },
 };
 
 /** Entrada do catálogo (null = código desconhecido: só o texto). */

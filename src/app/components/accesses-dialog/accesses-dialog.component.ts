@@ -9,6 +9,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { CliipboardService } from '../../services/cliipboard.service';
 import { LocalExecutorError, LocalExecutorService, LocalHello } from '../../services/local-executor.service';
 import { AccessesService } from './accesses.service';
+import { FixSuggestionComponent } from '../fix-suggestion/fix-suggestion.component';
+import { parseFix, stripFix } from '../fix-suggestion/fix-suggestion.logic';
 import {
   AccessTest,
   AccessesList,
@@ -45,7 +47,8 @@ const OTHER_ENV = '__other';
 @Component({
   selector: 'app-accesses-dialog',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [NgTemplateOutlet, FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule,
+    FixSuggestionComponent],
   template: `
     <div class="ac">
       <div class="ac__header">
@@ -144,7 +147,7 @@ const OTHER_ENV = '__other';
                   <div class="ac__item-info">
                     <span>{{ d.hosts.join(', ') || 'sem host' }}</span><span>usuário: {{ d.user || '—' }}</span>
                   </div>
-                  @if (testOf('db:' + d.alias); as t) { <ng-container [ngTemplateOutlet]="testView" [ngTemplateOutletContext]="{ $implicit: t }"></ng-container> }
+                  @if (testOf('db:' + d.alias); as t) { <ng-container [ngTemplateOutlet]="testView" [ngTemplateOutletContext]="{ $implicit: t, retry: retryDb(d) }"></ng-container> }
                   @if (dbDraft()?.originalAlias === d.alias) { <ng-container [ngTemplateOutlet]="dbForm"></ng-container> }
                 </div>
               } @empty {
@@ -186,7 +189,7 @@ const OTHER_ENV = '__other';
                     @if (e.savedAt) { <span>senha gravada em {{ e.savedAt }}</span> }
                   </div>
                   @if (isTesting(envTestKey(e))) { <div class="ac__note">Entrando no ambiente… na primeira vez pode demorar (prepara o navegador da validação).</div> }
-                  @if (testOf(envTestKey(e)); as t) { <ng-container [ngTemplateOutlet]="testView" [ngTemplateOutletContext]="{ $implicit: t }"></ng-container> }
+                  @if (testOf(envTestKey(e)); as t) { <ng-container [ngTemplateOutlet]="testView" [ngTemplateOutletContext]="{ $implicit: t, retry: retryEnv(e) }"></ng-container> }
                   @if (envDraft()?.originalEnv === e.env && envDraft()?.originalUser === e.user) { <ng-container [ngTemplateOutlet]="envForm"></ng-container> }
                 </div>
               } @empty {
@@ -285,12 +288,15 @@ const OTHER_ENV = '__other';
       }
     </ng-template>
 
-    <ng-template #testView let-t>
+    <ng-template #testView let-t let-retry="retry">
       <div [class]="'ac__test ac__test--' + tone(t.result)">
         <mat-icon>{{ tone(t.result) === 'ok' ? 'check_circle' : tone(t.result) === 'bad' ? 'error_outline' : 'warning' }}</mat-icon>
         <div class="ac__test-text">
-          <strong>{{ title(t.result) }}</strong> — {{ t.message }}
-          @if (t.detail) { <pre class="ac__detail">{{ t.detail }}</pre> }
+          <strong>{{ title(t.result) }}</strong> — {{ clean(t.message) }}
+          @if (hasFix(t.message)) {
+            <!-- 0134: problema conhecido da máquina → o PRMake corrige pelo executor (ex.: componente de banco). -->
+            <app-fix-suggestion [message]="t.message" retryLabel="Testar de novo" [compact]="true" (retry)="retry?.()"></app-fix-suggestion>
+          } @else if (t.detail) { <pre class="ac__detail">{{ t.detail }}</pre> }
         </div>
       </div>
     </ng-template>
@@ -504,6 +510,12 @@ export class AccessesDialogComponent implements OnInit {
     if (!confirm(`Remover o acesso ao banco ${d.alias} desta máquina? (a senha é apagada daqui; o Claude deixa de ler esse banco nesta máquina)`)) return;
     await this.mutate(() => this.service.removeDatabase(d.alias), `Acesso ao banco ${d.alias} removido desta máquina.`);
   }
+
+  /** 0134: texto sem o código de correção; o código vira os botões da correção sugerida. */
+  clean(message: string | null | undefined): string { return stripFix(message ?? ''); }
+  hasFix(message: string | null | undefined): boolean { return !!parseFix(message ?? '').code; }
+  retryDb(d: DatabaseAccess): () => void { return () => void this.testDatabase(d); }
+  retryEnv(e: EnvironmentAccess): () => void { return () => void this.testEnvironment(e); }
 
   async testDatabase(d: DatabaseAccess): Promise<void> {
     await this.runTest(`db:${d.alias}`, () => this.service.testDatabase(d.alias));
