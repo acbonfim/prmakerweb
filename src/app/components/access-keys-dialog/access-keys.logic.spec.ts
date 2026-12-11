@@ -2,6 +2,8 @@ import {
   AccessKeyDto,
   dayKey,
   dayLabel,
+  legacyBannerState,
+  versionAtLeast,
   expiresSoon,
   filterKeys,
   keyDraftError,
@@ -102,4 +104,22 @@ describe('0130 — Minhas chaves (lógica)', () => {
     expect(dayLabel(30)).toBe('30 dias');
     expect(dayLabel(1)).toBe('1 dia');
   });
+
+  it('aviso de chave antiga: quem tem executor não recebe comando', () => {
+    const u = (origin: string) => ({ kind: 'api-key', origin, lastSeenAt: '2026-12-11T10:00:00Z', count: 1 } as any);
+    const w = (agentVersion: string, online = true, status = 'active') => ({ agentVersion, online, status });
+    expect(versionAtLeast('1.20.0', '1.20.0')).toBeTrue();
+    expect(versionAtLeast('1.19.9', '1.20.0')).toBeFalse();
+    expect(versionAtLeast('1.21.0-beta', '1.20.0')).toBeTrue();
+    expect(legacyBannerState([], [])).toBe('hidden');
+    expect(legacyBannerState([u('navegador')], [])).toBe('hidden');
+    expect(legacyBannerState([u('skills')], [w('1.20.0')])).toBe('hidden');
+    expect(legacyBannerState([u('mcp')], [w('1.19.0')])).toBe('updating');
+    expect(legacyBannerState([u('executor')], [w('1.19.0', false)])).toBe('offline');
+    expect(legacyBannerState([u('skills')], [w('1.19.0', true, 'revoked')])).toBe('install');
+    expect(legacyBannerState([u('skills')], [])).toBe('install');
+    expect(legacyBannerState([u('script')], [w('1.20.1')])).toBe('script');
+    expect(legacyBannerState([u('script'), u('skills')], [w('1.19.0')])).toBe('updating');
+  });
 });
+
