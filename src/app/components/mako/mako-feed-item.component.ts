@@ -1,4 +1,4 @@
-import { Component, ElementRef, afterRenderEffect, computed, inject, input, output, signal, viewChild } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, afterRenderEffect, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,11 +12,11 @@ import { environment } from '../../../environments/environment';
 import { PlanMarkdownPipe } from '../execution-plan/plan-markdown.pipe';
 import { GitDiffViewerComponent } from '../git-diff-viewer/git-diff-viewer';
 import { ConfirmDialogComponent } from '../confirmDialog/confirmDialog.component';
-import { MakoService } from '../../services/mako.service';
-import { MakoFeedItem, ageText, countdown, dateBadge, iconOf, toneOf, whyText } from '../../services/mako.logic';
+import { MakoService, PrRef } from '../../services/mako.service';
+import { MakoFeedItem, ageText, arrivalTip, countdown, dateBadge, iconOf, liveTitle, toneOf, whyText } from '../../services/mako.logic';
 import { RoleService } from '../../services/role.service';
 
-type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; url: string; title: string; source: string; target: string; card: string; author?: string };
+type PrWidget = { type: 'pr'; prId?: number | null; repository: string; number: number; url: string; title: string; source: string; target: string; card?: string | null; author?: string; autoMerge?: string | null };
 
 /**
  * 0123: um item do feed do Mako, no jeito do Muse — ícone grande à esquerda, título, texto curto, o cartão (contagem
@@ -38,7 +38,7 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
         <!-- No compacto, o texto longo fica em 3 linhas: o botão "ver mais" abre e fecha (o texto continua selecionável);
              parado sobre o botão, o texto inteiro aparece na dica. -->
         <div class="mfi__read" [class.mfi__read--open]="expanded()">
-          <h3 class="mfi__title">{{ i.title }}</h3>
+          <h3 class="mfi__title">{{ title() }}</h3>
           @if (i.body) { <div class="mfi__body" #body [innerHTML]="i.body | planMarkdown:'case'"></div> }
           <!-- O Mako leu o card/PR inteiro e resumiu o que estão pedindo e o que você faz (no compacto, junto do "ver mais"). -->
           @if (i.digest) {
@@ -92,8 +92,10 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
                   <mat-icon>merge_type</mat-icon>
                   <a [href]="pr.url" target="_blank" rel="noopener"><b>{{ repo(pr.repository) }} #{{ pr.number }}</b></a>
                   <span class="mfw__branch">{{ pr.source }} → {{ pr.target }}</span>
-                  <button type="button" class="mfw__cardlink" (click)="openCard(pr.card)">#{{ pr.card }}</button>
+                  @if (pr.card) { <button type="button" class="mfw__cardlink" (click)="openCard(pr.card)">#{{ pr.card }}</button> }
                   @if (pr.author) { <span class="mfw__author"><mat-icon>person</mat-icon>{{ pr.author }}</span> }
+                  @if (!pr.prId) { <span class="mfw__gh" matTooltip="Aberto direto no GitHub (fora do PRMake)">GitHub</span> }
+                  @if (autoMerge() ?? pr.autoMerge) { <span class="mfw__auto" matTooltip="Mescla sozinho quando as regras da branch forem cumpridas"><mat-icon>bolt</mat-icon>auto-merge</span> }
                 </div>
                 <div class="mfw__pr-actions">
                   <button mat-stroked-button type="button" (click)="toggleDiff(pr)" [disabled]="busy()"><mat-icon>difference</mat-icon>{{ diffOpen() ? 'Fechar diff' : 'Ver diff' }}</button>
@@ -101,6 +103,9 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
                   @if (canReview()) {
                     <button mat-stroked-button type="button" class="mfw__approve" (click)="approve(pr)" [disabled]="busy()"><mat-icon>check_circle</mat-icon>Aprovar</button>
                     <button mat-flat-button type="button" class="mfw__merge" (click)="merge(pr)" [disabled]="busy()"><mat-icon>call_merge</mat-icon>Mesclar</button>
+                    <button mat-stroked-button type="button" (click)="toggleAutoMerge(pr)" [disabled]="busy()"
+                            [matTooltip]="(autoMerge() ?? pr.autoMerge) ? 'Desligar o auto-merge' : 'Mesclar sozinho quando aprovado e com os checks em dia (o botão do GitHub)'">
+                      <mat-icon>bolt</mat-icon>{{ (autoMerge() ?? pr.autoMerge) ? 'Tirar auto-merge' : 'Auto-merge' }}</button>
                   }
                 </div>
                 @if (diffOpen()) {
@@ -149,7 +154,8 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
               <mat-icon>done_all</mat-icon>
             </button>
           }
-          <span class="mfi__age">{{ age() }}</span>
+          <!-- 0133: a hora em que chegou — idade com minutos, ao vivo; parado em cima, a data e a hora completas. -->
+          <span class="mfi__age" tabindex="0" [matTooltip]="arrival()" matTooltipClass="plan-tooltip" [attr.aria-label]="arrival()">{{ age() }}</span>
           <button type="button" class="mfi__act mfi__act--info" [matTooltip]="why()" matTooltipClass="plan-tooltip" aria-label="Por que isto está aqui">
             <mat-icon>info_outline</mat-icon>
           </button>
@@ -232,6 +238,10 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfw__branch { font-family: var(--cc-mono, monospace); font-size: 12px; opacity: .8; }
     .mfw__author { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; opacity: .85; }
     .mfw__author mat-icon { font-size: 15px; width: 15px; height: 15px; }
+    .mfw__gh, .mfw__auto { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; padding: 1px 7px; border-radius: 999px;
+      background: rgb(var(--ink-rgb) / .08); color: var(--ds-text-2); }
+    .mfw__auto { color: var(--lt-3fb950, #3fb950); background: color-mix(in srgb, var(--lt-3fb950, #3fb950) 14%, transparent); }
+    .mfw__auto mat-icon { font-size: 14px; width: 14px; height: 14px; }
     .mfw__cardlink { border: 0; background: rgba(88,166,255,.14); color: var(--lt-79c0ff, #79c0ff); border-radius: 999px; padding: 1px 8px; cursor: pointer; font: inherit; font-size: 12px; }
     .mfw__pr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .mfw__pr-actions button { --mdc-outlined-button-container-height: 32px; --mdc-filled-button-container-height: 32px; font-size: 13px; }
@@ -297,9 +307,17 @@ export class MakoFeedItemComponent {
   readonly icon = computed(() => iconOf(this.item()));
   readonly tone = computed(() => toneOf(this.item()));
   readonly why = computed(() => whyText(this.item()));
-  readonly age = computed(() => ageText(this.item().bumpedAt ?? this.item().createdAt));
+  /** 0133: idade de quando chegou (com minutos), andando com o relógio da tela. */
+  readonly age = computed(() => ageText(this.item().createdAt, this.mako.now()));
+  readonly arrival = computed(() => arrivalTip(this.item()));
+  readonly title = computed(() => liveTitle(this.item(), this.mako.now()));
   readonly badge = computed(() => dateBadge(String((this.widget() as { at?: string })?.at ?? '')));
-  readonly left = computed(() => countdown(String((this.widget() as { at?: string })?.at ?? '')));
+  readonly left = computed(() => {
+    const w = this.widget() as { at?: string; end?: string | null } | null;
+    return countdown(String(w?.at ?? ''), this.mako.now(), w?.end);
+  });
+  /** Auto-merge ligado/desligado agora (antes de o feed reler). */
+  readonly autoMerge = signal<string | null | undefined>(undefined);
   readonly canReview = computed(() => this.roles.has('admin') || this.roles.has('support'));
 
   private readonly refHost = viewChild(CodeRefHostDirective);
@@ -318,6 +336,25 @@ export class MakoFeedItemComponent {
     const cut = (el?: HTMLElement) => !!el && el.scrollHeight > el.clientHeight + 2;
     this.long.set(cut(this.bodyEl()?.nativeElement) || cut(this.digestEl()?.nativeElement));
   });
+
+  constructor() {
+    // 0133: apareceu na tela (60% visível por ~1 s) = lido. Fica no lugar até a próxima abertura do feed.
+    const host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const io = new IntersectionObserver((entries) => {
+        const visible = entries.some((e) => e.isIntersecting && e.intersectionRatio >= 0.6) && document.visibilityState === 'visible';
+        if (timer) { clearTimeout(timer); timer = null; }
+        const i = this.item();
+        if (!visible || i.readAt || i.resolvedAt) return;
+        timer = setTimeout(() => this.mako.markSeen(this.item().id), 1000);
+      }, { threshold: [0, 0.6, 1] });
+      io.observe(host);
+      destroy.onDestroy(() => { io.disconnect(); if (timer) clearTimeout(timer); });
+    });
+  }
 
   toggleMore(): void {
     this.expanded.update((v) => !v);
@@ -374,13 +411,27 @@ export class MakoFeedItemComponent {
 
   async approve(pr: PrWidget): Promise<void> {
     if (!await this.confirm('Aprovar o PR', `Aprovar o PR ${this.repo(pr.repository)} #${pr.number} no GitHub com a sua conta?`)) return;
-    this.run(this.mako.approvePr(pr.prId), 'PR aprovado.');
+    this.run(this.mako.approvePr(this.ref(pr)), 'PR aprovado.');
   }
 
   async merge(pr: PrWidget): Promise<void> {
     if (!await this.confirm('Mesclar o PR',
       `Mesclar o PR ${this.repo(pr.repository)} #${pr.number} (${pr.source} → ${pr.target}) com a sua conta? O GitHub confere a proteção da branch.`)) return;
-    this.run(this.mako.mergePr(pr.prId), 'PR mesclado.');
+    this.run(this.mako.mergePr(this.ref(pr)), 'PR mesclado.');
+  }
+
+  /** 0133: liga/desliga o auto-merge no GitHub (a integração de quem clica). */
+  toggleAutoMerge(pr: PrWidget): void {
+    const on = !(this.autoMerge() ?? pr.autoMerge);
+    this.busy.set(true);
+    this.mako.autoMergePr(this.ref(pr), on).subscribe({
+      next: () => { this.busy.set(false); this.autoMerge.set(on ? 'merge' : null); this.snack.open(on ? 'Auto-merge ligado: o GitHub mescla quando estiver pronto.' : 'Auto-merge desligado.', 'Ok', { duration: 4000 }); },
+      error: (e) => { this.busy.set(false); this.snack.open(e?.error?.error ?? 'O GitHub recusou o auto-merge.', 'Ok', { duration: 7000 }); }
+    });
+  }
+
+  private ref(pr: PrWidget): PrRef {
+    return { repository: pr.repository, number: pr.number, prId: pr.prId ?? null };
   }
 
   private confirm(title: string, message: string): Promise<boolean> {

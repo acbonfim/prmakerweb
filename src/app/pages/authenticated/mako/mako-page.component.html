@@ -72,16 +72,24 @@
                 }
               </div>
             }
-            <h3 class="mk-sec"><mat-icon>dynamic_feed</mat-icon>Tudo</h3>
-            @for (i of f.items; track i.id) {
-              <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
-            } @empty {
+            <!-- 0133: novidades (o que era novo ao abrir — visto agora fica aqui até a próxima abertura) e, separados, os já lidos. -->
+            @let sec = sections();
+            @if (sec.fresh.length) {
+              <h3 class="mk-sec"><mat-icon>dynamic_feed</mat-icon>Novidades</h3>
+              @for (i of sec.fresh; track i.id) {
+                <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+              }
+            }
+            @if (sec.read.length) {
+              <h3 class="mk-sec mk-sec--read"><mat-icon>done_all</mat-icon>Já lidos <small>{{ sec.read.length }}</small></h3>
+              @for (i of sec.read; track i.id) {
+                <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
+              }
+            }
+            @if (!sec.fresh.length && !sec.read.length && !f.highlights.length) {
               <div class="mk-empty"><app-mako-avatar [size]="96" mood="happy" [followPointer]="false"></app-mako-avatar>
                 <b>Ainda não tem nada aqui.</b>
                 <span>Ligue as tarefas que fazem sentido para você em <a (click)="select('sugestoes')">Sugestões</a> — eu aviso o que importar.</span></div>
-            }
-            @for (i of olderItems(); track i.id) {
-              <app-mako-feed-item [item]="i" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
             }
             @if (f.items.length >= 40) {
               <button mat-button class="mk-more" (click)="loadMore()" [disabled]="moreLoading()">{{ moreLoading() ? 'Carregando…' : 'Mais antigos' }}</button>
@@ -392,7 +400,8 @@
 <ng-template #authorsPicker>
   <div class="mk-authors">
     <b>De quem receber os PRs para revisar</b>
-    <span class="mk-hint">Sem ninguém marcado, vêm os PRs de todo mundo (abertos pelo PRMake nos últimos dias).</span>
+    <span class="mk-hint">Sem ninguém marcado, vêm os PRs de todo mundo nos repositórios do time — inclusive os abertos direto no GitHub.
+      Vale também para o ícone de PRs da barra do topo.</span>
     @if (prAuthors(); as list) {
       <div class="mk-authors__list">
         @for (a of list; track a.userId) {
@@ -403,8 +412,20 @@
         } @empty { <span class="mk-hint">Ninguém abriu PR pelo PRMake nos últimos 90 dias.</span> }
       </div>
     } @else { <span class="mk-hint">Carregando as pessoas…</span> }
+    <!-- 0133: de quais repositórios (vazio = os do time: os que tiveram PR pelo PRMake nos últimos 90 dias). -->
+    <b>De quais repositórios</b>
+    @if (teamRepos(); as repos) {
+      <div class="mk-authors__list">
+        @for (r of repos; track r) {
+          <label class="mk-authors__item" [class.on]="reposPicked().includes(r)">
+            <input type="checkbox" [checked]="reposPicked().includes(r)" (change)="toggleRepo(r)">
+            <span>{{ r }}</span>
+          </label>
+        } @empty { <span class="mk-hint">Nenhum repositório com PR pelo PRMake nos últimos 90 dias.</span> }
+      </div>
+    } @else { <span class="mk-hint">Carregando os repositórios…</span> }
     <div class="mk-form__actions">
-      <button mat-button type="button" (click)="authorsPicked.set([])">Todo mundo</button>
+      <button mat-button type="button" (click)="authorsPicked.set([]); reposPicked.set([])">Todo mundo, todos os repositórios</button>
       <button mat-button type="button" (click)="authorsTask.set(null)">Cancelar</button>
       <button mat-flat-button type="button" (click)="saveAuthors()">Salvar</button>
     </div>

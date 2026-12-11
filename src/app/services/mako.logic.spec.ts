@@ -1,4 +1,4 @@
-import { MakoFeedItem, MakoState, ageText, browserState, countdown, dateBadge, daysUntil, deviceLabel, hasNews, iconOf, stateLabel, toneOf, whyText } from './mako.logic';
+import { MakoFeedItem, MakoState, ageText, arrivalTip, fullDate, liveTitle, splitRead, browserState, countdown, dateBadge, daysUntil, deviceLabel, hasNews, iconOf, stateLabel, toneOf, whyText } from './mako.logic';
 
 const now = new Date(2026, 11, 10, 10, 0, 0); // quinta, 10/12/2026 10:00 (fuso de quem vê)
 
@@ -41,7 +41,9 @@ describe('mako.logic (0123)', () => {
     expect(ageText(new Date(now.getTime() - 30_000).toISOString(), now)).toBe('agora');
     expect(ageText(new Date(now.getTime() - 5 * 60_000).toISOString(), now)).toBe('5 min');
     expect(ageText(new Date(now.getTime() - 10 * 3_600_000).toISOString(), now)).toBe('10h');
+    expect(ageText(new Date(now.getTime() - (2 * 60 + 5) * 60_000).toISOString(), now)).toBe('2h 05min');
     expect(ageText(new Date(now.getTime() - 3 * 86_400_000).toISOString(), now)).toBe('3d');
+    expect(ageText(new Date(now.getTime() - (27 * 60) * 60_000).toISOString(), now)).toBe('1d 3h');
   });
 
   it('tom e ícone pela prioridade e tipo', () => {
@@ -70,5 +72,39 @@ describe('mako.logic (0123)', () => {
     expect(browserState(undefined)).toBe('unavailable');
     expect(deviceLabel('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0 Safari/537.36')).toBe('Chrome no Mac');
     expect(deviceLabel('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile Safari/604.1')).toBe('Safari no iPhone/iPad');
+  });
+
+  describe('0133: hora ao vivo', () => {
+    it('depois do início: começou há N min até o fim; depois, foi às', () => {
+      expect(countdown(at(0, 9, 48), now)).toEqual(jasmine.objectContaining({ lead: 'começou há', value: '12', tail: 'min', past: true }));
+      expect(countdown(at(0, 8, 30), now)).toEqual(jasmine.objectContaining({ lead: 'foi', tail: 'às 08:30', past: true }));
+      // Com o fim informado, vale o fim (reunião de 2 h que começou há 90 min ainda está acontecendo).
+      expect(countdown(at(0, 8, 30), now, at(0, 10, 30)).lead).toBe('começou há');
+      expect(countdown(at(-1, 8, 30), now)).toEqual(jasmine.objectContaining({ lead: 'foi', tail: 'em 9/12' }));
+    });
+
+    it('lembrete troca o "Em 60 min" fixo pelo de agora', () => {
+      const r = item({ kind: 'reminder', title: 'Em 60 min: Retrospective Sustain', widget: { type: 'countdown', at: at(0, 9, 0) } });
+      expect(liveTitle(r, now)).toBe('Foi às 09:00: Retrospective Sustain');
+      expect(liveTitle({ ...r, title: 'Retrospective Sustain', widget: { type: 'countdown', at: at(0, 10, 12) } }, now)).toBe('Em 12 min: Retrospective Sustain');
+      expect(liveTitle({ ...r, kind: 'notice', title: 'Nova reunião: Retro' }, now)).toBe('Nova reunião: Retro');
+      expect(liveTitle(item({ title: 'Em 5 min: sem cartão' }), now)).toBe('Em 5 min: sem cartão');
+    });
+
+    it('data completa e a dica de quando chegou', () => {
+      expect(fullDate(at(0, 10, 30))).toBe('qui, 10/12/2026 às 10:30:00');
+      const tip = arrivalTip(item({ createdAt: at(0, 9), bumpedAt: at(0, 9, 40), bumps: 1 }));
+      expect(tip).toContain('Chegou qui, 10/12/2026 às 09:00:00');
+      expect(tip).toContain('Voltou para a frente qui, 10/12/2026 às 09:40:00 (1 vez)');
+    });
+
+    it('visto com a tela aberta fica no lugar; já lido antes vai para "Já lidos"', () => {
+      const a = item({ id: 'a' });
+      const b = item({ id: 'b', readAt: at(0) });
+      const c = item({ id: 'c', readAt: at(0) });
+      const r = splitRead([a, b, c], new Set(['b']));
+      expect(r.fresh.map((x) => x.id)).toEqual(['a', 'b']);
+      expect(r.read.map((x) => x.id)).toEqual(['c']);
+    });
   });
 });

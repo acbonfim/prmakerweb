@@ -8,7 +8,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CaseChatStore } from '../../services/case-chat-store.service';
 import { MakoService } from '../../services/mako.service';
-import { MakoFeedItem, MakoTab, hasNews, stateLabel } from '../../services/mako.logic';
+import { MakoFeedItem, MakoTab, hasNews, splitRead, stateLabel } from '../../services/mako.logic';
 import { MatDialog } from '@angular/material/dialog';
 import { openMakoExpanded } from './open-mako';
 import { CaseCompactComponent } from '../case-chat/case-compact.component';
@@ -70,6 +70,7 @@ const RADIUS = 20;
               <div class="mlp__feed">
                 @if (feed(); as f) {
                   @for (i of preview(); track i.id) {
+                    @if (i.id === firstRead()) { <div class="mlp__sep"><mat-icon>done_all</mat-icon>Já lidos</div> }
                     <app-mako-feed-item [item]="i" [compact]="true" (discuss)="discuss($event)" (go)="go($event)"></app-mako-feed-item>
                   } @empty {
                     <div class="mlp__empty"><app-mako-avatar [size]="72" mood="happy" [followPointer]="false"></app-mako-avatar>
@@ -135,6 +136,9 @@ const RADIUS = 20;
     .mlp__n { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--lt-d2a8ff, #d2a8ff); color: var(--lt-1b1f24, #1b1f24); font-size: 11px; font-weight: 800; line-height: 18px; }
     .mlp__body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
     .mlp__feed { flex: 1; overflow-y: auto; padding: 0 12px 8px; scrollbar-width: thin; }
+    .mlp__sep { display: flex; align-items: center; gap: 6px; margin: 10px 2px 0; padding-top: 8px; border-top: 1px dashed rgb(var(--ink-rgb) / .14);
+      font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--ds-text-3); }
+    .mlp__sep mat-icon { font-size: 15px; width: 15px; height: 15px; }
     .mlp__chat { flex: 1; min-height: 0; }
     .mlp__empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 16px; text-align: center; font-size: 13px; opacity: .85; }
     .mlp__all { display: flex; align-items: center; gap: 6px; margin: 10px auto 4px; border: 0; background: none; color: var(--lt-79c0ff, #79c0ff); cursor: pointer; font: inherit; font-size: 13px; }
@@ -176,7 +180,14 @@ export class MakoLauncherComponent {
     const f = this.feed();
     if (!f) return [] as MakoFeedItem[];
     const all = [...f.highlights, ...f.items.filter((i) => !i.resolvedAt && !f.highlights.some((h) => h.id === i.id))];
-    return [...all.filter((i) => !i.readAt), ...all.filter((i) => !!i.readAt)].slice(0, 8);
+    // 0133: o que era novidade ao abrir fica em cima (mesmo depois de visto); o já lido antes vai para "Já lidos".
+    const { fresh, read } = splitRead(all, this.mako.unreadAtOpen());
+    return [...fresh, ...read].slice(0, 8);
+  });
+  /** Primeiro item já lido da prévia (o separador "Já lidos" vai antes dele). */
+  readonly firstRead = computed(() => {
+    const open = this.mako.unreadAtOpen();
+    return this.preview().find((i) => (i.readAt || i.resolvedAt) && !open.has(i.id))?.id ?? null;
   });
   private freshTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onArrival = effect(() => {

@@ -15,6 +15,10 @@ import { WsService } from './ws.service';
 const TICK_MS = 2 * 60_000;
 /** Vários eventos em sequência (o Mako respondendo, gravando memória, publicando no feed) viram uma leitura só. */
 const REFRESH_DEBOUNCE_MS = 600;
+/** 0133: o relógio da tela (idade "2h 05min", "começou há 12 min") anda sozinho. */
+const CLOCK_MS = 30_000;
+/** 0133: itens vistos em sequência (rolando o feed) viram um "lido" só. */
+const SEEN_DEBOUNCE_MS = 900;
 
 /**
  * 0123: Mako, o assistente pessoal (`api/v1/Mako`). Estado do botão (novidades, trabalhando, atividade), feed vivo, tarefas,
@@ -38,6 +42,16 @@ export class MakoService {
    */
   readonly arrival = signal<{ at: number; title: string | null } | null>(null);
   private knownIds: Set<string> | null = null;
+  /** 0133: agora (anda a cada 30 s) — idades e contagens ao vivo. */
+  readonly now = signal(new Date());
+  /**
+   * 0133: o que era novidade ao abrir o feed. Visto com a tela aberta vira lido no servidor, mas fica no lugar (não pula para
+   * "Já lidos" debaixo do dedo) — desce na próxima abertura.
+   */
+  readonly unreadAtOpen = signal<ReadonlySet<string>>(new Set());
+  private seenQueue = new Set<string>();
+  private seenTimer: ReturnType<typeof setTimeout> | null = null;
+  private clock: ReturnType<typeof setInterval> | null = null;
 
   private started = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -50,7 +64,7 @@ export class MakoService {
     this.scheduleRefresh();
   };
   private readonly onVisible = () => {
-    if (document.visibilityState === 'visible') this.tick();
+    if (document.visibilityState === 'visible') { this.now.set(new Date()); this.tick(); }
   };
 
   /** Liga o tique e o tempo real (o botão fixo chama; várias chamadas contam). */
@@ -59,6 +73,7 @@ export class MakoService {
     if (this.started === 1) {
       this.tick();
       this.timer = setInterval(() => { if (document.visibilityState === 'visible') this.tick(); }, TICK_MS);
+      this.clock = setInterval(() => { if (document.visibilityState === 'visible') this.now.set(new Date()); }, CLOCK_MS);
       document.addEventListener('visibilitychange', this.onVisible);
       this.ws.on(MAKO_EVENT, this.onEvent);
       this.ws.on(CASE_CHAT_EVENT, this.onEvent);
@@ -71,6 +86,8 @@ export class MakoService {
       if (this.started > 0) return;
       if (this.timer) clearInterval(this.timer);
       this.timer = null;
+      if (this.clock) clearInterval(this.clock);
+      this.clock = null;
       document.removeEventListener('visibilitychange', this.onVisible);
       this.ws.off(MAKO_EVENT, this.onEvent);
       this.ws.off(CASE_CHAT_EVENT, this.onEvent);
@@ -137,11 +154,40 @@ export class MakoService {
     return firstValueFrom(this.http.get<MakoFeed>(`${this.baseUrl}/feed`, { params: new HttpParams().set('take', 40).set('seen', seen) }))
       .then((f) => {
         this.detectArrivals(f);
+        if (!seen) f = keepHighlights(this.feed(), f, this.unreadAtOpen());
+        this.trackUnread(f, seen);
         this.feed.set(f);
         const s = this.state();
         if (seen && s) this.state.set({ ...s, feedUnread: 0 });
         return f;
       });
+  }
+
+  /** 0133: abrir (seen) recomeça as novidades; atualização de fundo só soma o que chegou. */
+  private trackUnread(f: MakoFeed, opening: boolean): void {
+    const unread = [...f.highlights, ...f.items].filter((i) => !i.readAt && !i.resolvedAt).map((i) => i.id);
+    this.unreadAtOpen.set(opening ? new Set(unread) : new Set([...this.unreadAtOpen(), ...unread]));
+  }
+
+  /**
+   * 0133: o item apareceu na tela (o feed aberto, o item visível) — conta como lido: a bolinha some e o contador desce na hora;
+   * o servidor recebe em lote. Continua na mesma seção até a próxima abertura.
+   */
+  markSeen(id: string): void {
+    const item = [...(this.feed()?.highlights ?? []), ...(this.feed()?.items ?? [])].find((x) => x.id === id);
+    if (item && (item.readAt || item.resolvedAt)) return;
+    if (this.seenQueue.has(id)) return;
+    this.seenQueue.add(id);
+    this.edit(id, (x) => ({ ...x, readAt: x.readAt ?? new Date().toISOString() }));
+    const st = this.state();
+    if (st && st.feedUnread > 0) this.state.set({ ...st, feedUnread: st.feedUnread - 1 });
+    if (this.seenTimer) clearTimeout(this.seenTimer);
+    this.seenTimer = setTimeout(() => {
+      this.seenTimer = null;
+      const ids = [...this.seenQueue];
+      this.seenQueue.clear();
+      if (ids.length) this.read(ids).subscribe({ error: () => undefined });
+    }, SEEN_DEBOUNCE_MS);
   }
 
   /** Item não lido que não estava na última leitura do feed = chegou agora. */
@@ -266,17 +312,40 @@ export class MakoService {
   usage(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage`, { params: new HttpParams().set('days', days) }); }
   usageAll(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage/all`, { params: new HttpParams().set('days', days) }); }
   prAuthors(): Observable<MakoPrAuthor[]> { return this.http.get<MakoPrAuthor[]>(`${this.baseUrl}/prs/authors`); }
-  setTaskOptions(id: string, options: { prAuthors: string[] }): Observable<MakoTask> {
+  setTaskOptions(id: string, options: { prAuthors?: string[] | null; repos?: string[] | null }): Observable<MakoTask> {
     return this.http.put<MakoTask>(`${this.baseUrl}/tasks/${id}/options`, options);
   }
 
-  // ── PRs para revisar ─────────────────────────────────────────────────────────────────────────
+  // ── PRs para revisar (0133: pela caixa de PRs — vale também para PR aberto direto no GitHub) ─────────────
 
-  approvePr(prId: number, comment?: string): Observable<{ ok: boolean; url?: string }> {
-    return this.http.post<{ ok: boolean; url?: string }>(`${this.baseUrl}/prs/${prId}/approve`, { comment: comment ?? null });
+  approvePr(pr: PrRef, comment?: string): Observable<{ ok: boolean; url?: string }> {
+    return this.http.post<{ ok: boolean; url?: string }>(`${environment.apiUrl}PrInbox/approve`, { ...pr, comment: comment ?? null });
   }
 
-  mergePr(prId: number, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean; sha?: string }> {
-    return this.http.post<{ ok: boolean; sha?: string }>(`${this.baseUrl}/prs/${prId}/merge`, { method });
+  mergePr(pr: PrRef, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean; sha?: string }> {
+    return this.http.post<{ ok: boolean; sha?: string }>(`${environment.apiUrl}PrInbox/merge`, { ...pr, method });
+  }
+
+  autoMergePr(pr: PrRef, enabled: boolean, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(`${environment.apiUrl}PrInbox/auto-merge`, { ...pr, enabled, method });
   }
 }
+
+/**
+ * 0133: atualização de fundo com o feed aberto — o destaque que era novidade ao abrir continua no destaque (com os dados novos)
+ * mesmo depois de visto/lido; só sai na próxima abertura. Tirado do feed ou resolvido sai na hora.
+ */
+export function keepHighlights(prev: MakoFeed | null, next: MakoFeed, unreadAtOpen: ReadonlySet<string>): MakoFeed {
+  if (!prev) return next;
+  const fresh = new Map([...next.highlights, ...next.items].map((i) => [i.id, i] as const));
+  const kept = prev.highlights.filter((h) => unreadAtOpen.has(h.id) && !next.highlights.some((n) => n.id === h.id))
+    .map((h) => fresh.get(h.id)).filter((i): i is MakoFeedItem => !!i && !i.resolvedAt && !i.dismissed);
+  if (!kept.length) return next;
+  const order = new Map(prev.highlights.map((h, n) => [h.id, n] as const));
+  const highlights = [...next.highlights, ...kept].sort((a, b) => (order.get(a.id) ?? 999) - (order.get(b.id) ?? 999));
+  const ids = new Set(kept.map((k) => k.id));
+  return { highlights, items: next.items.filter((i) => !ids.has(i.id)) };
+}
+
+/** 0133: PR pelo repositório e número (e o registro do PRMake, quando há). */
+export interface PrRef { repository: string; number: number; prId?: number | null; }
