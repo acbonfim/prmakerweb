@@ -1,3 +1,4 @@
+import { parseFix } from '../fix-suggestion/fix-suggestion.logic';
 /**
  * 0132 — instalação por cliques: regras puras (testáveis sem Angular).
  * - A linha de instalação é igual para todo mundo (sem chave nem código): ela baixa o executor e abre o navegador no
@@ -44,6 +45,10 @@ export interface SetupLocalStep {
   status: SetupStepState | string;
   message?: string | null;
   action?: string | null;
+  /** 0134: passo opcional (ex.: CLI da AWS) — não impede a máquina pronta nem entra no "N de M". */
+  optional?: boolean;
+  /** 0134: código de correção que veio no texto (`[fix:…]`), já tirado da mensagem. */
+  fix?: string | null;
 }
 
 export interface SetupLocalStatus {
@@ -90,12 +95,14 @@ export function setupRunning(status: SetupLocalStatus | null | undefined): boole
 /** "Preparar tudo": há passo automático por fazer (sem ação da pessoa) e nada rodando. */
 export function canPrepareAll(status: SetupLocalStatus | null | undefined): boolean {
   if (!status || setupRunning(status)) return false;
-  return status.steps.some((s) => s.status === 'pending' && !s.action);
+  return status.steps.some((s) => s.status === 'pending' && !s.action && !s.optional);
 }
 
 /** Tudo pronto na máquina. */
 export function setupDone(status: SetupLocalStatus | null | undefined): boolean {
-  return !!status && status.steps.length > 0 && status.steps.every((s) => s.status === 'ok');
+  // 0134: passo opcional não impede a máquina pronta.
+  const required = (status?.steps ?? []).filter((s) => !s.optional);
+  return !!status && required.length > 0 && required.every((s) => s.status === 'ok');
 }
 
 /** Intervalo da leitura do andamento: rápido enquanto algo roda. */
@@ -127,8 +134,11 @@ export function normalizeSetupStatus(raw: unknown): SetupLocalStatus {
         id: String(s['id']),
         label: typeof s['label'] === 'string' && s['label'] ? String(s['label']) : String(s['id']),
         status: typeof s['status'] === 'string' ? String(s['status']) : 'pending',
-        message: typeof s['message'] === 'string' ? String(s['message']) : null,
+        // 0134: o "[fix:…]" do executor nunca aparece para a pessoa — vira o código do passo.
+        message: typeof s['message'] === 'string' ? parseFix(String(s['message'])).text || null : null,
+        fix: typeof s['message'] === 'string' ? parseFix(String(s['message'])).code : null,
         action: typeof s['action'] === 'string' && s['action'] ? String(s['action']) : null,
+        optional: s['optional'] === true,
       })),
   };
 }
@@ -146,16 +156,17 @@ export type SetupBannerView =
  */
 export function setupBannerView(status: SetupLocalStatus | null | undefined, dismissedToday: boolean): SetupBannerView {
   if (!status || !status.steps.length || setupDone(status)) return { kind: 'hidden' };
-  const total = status.steps.length;
-  const done = status.steps.filter((s) => s.status === 'ok').length;
+  const required = status.steps.filter((s) => !s.optional);
+  const total = required.length;
+  const done = required.filter((s) => s.status === 'ok').length;
   if (setupRunning(status)) {
     const current = status.steps.find((s) => s.status === 'running')?.label ?? 'preparando';
     return { kind: 'running', current, done, total };
   }
   if (dismissedToday) return { kind: 'hidden' };
-  const error = status.steps.find((s) => s.status === 'error');
+  const error = required.find((s) => s.status === 'error');
   if (error) return { kind: 'error', step: error, button: stepButton(error) };
-  const user = status.steps.find((s) => s.status === 'needs-user' && stepButton(s));
+  const user = required.find((s) => s.status === 'needs-user' && stepButton(s));
   if (user) return { kind: 'needs-user', step: user, button: stepButton(user)!, done, total };
   return { kind: 'hidden' };
 }

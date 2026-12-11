@@ -1,3 +1,5 @@
+import { stripFix } from '../fix-suggestion/fix-suggestion.logic';
+
 /**
  * 0100: aba AWS da Bancada — o retrato que a máquina (CLI da AWS, somente leitura) grava no PRMake: por ambiente, as
  * esteiras de deploy do(s) repositório(s) do card e se o nosso código já está lá. Contrato: `AwsDeployController`
@@ -354,7 +356,8 @@ export function refreshStatusText(refresh: AwsRefresh | null | undefined, now: n
     }
     case 'claimed':
     case 'running': return { text: 'Coletando na sua máquina…', busy: true, tone: 'info' };
-    case 'failed': return { text: `A coleta falhou${refresh.error ? ': ' + refresh.error : ''}`, busy: false, tone: 'bad' };
+    // 0134: o "[fix:…]" do executor vira botão na tela (app-fix-suggestion); no texto, nunca aparece.
+    case 'failed': return { text: `A coleta falhou${refresh.error ? ': ' + stripFix(refresh.error) : ''}`, busy: false, tone: 'bad' };
     case 'expired': return { text: 'O pedido expirou sem o executor pegar — confira se ele está ligado', busy: false, tone: 'warn' };
     default: return null;
   }

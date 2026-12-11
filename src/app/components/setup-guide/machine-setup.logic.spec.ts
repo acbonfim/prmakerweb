@@ -89,5 +89,22 @@ describe('0132 — instalação por cliques', () => {
     expect(err.kind).toBe('error');
     expect((err as any).button.label).toBe('Tentar de novo');
   });
+
+  it('0134: código de correção sai do texto e passo opcional não impede o pronto', () => {
+    const st = normalizeSetupStatus({ running: false, steps: [
+      { id: 'skills', label: 'Skills', status: 'ok' },
+      { id: 'aws', label: 'CLI da AWS', status: 'needs-user', optional: true, message: '[fix:aws-cli-missing] A CLI da AWS não está aqui.' },
+    ] });
+    expect(st.steps[1].message).toBe('A CLI da AWS não está aqui.');
+    expect(st.steps[1].fix).toBe('aws-cli-missing');
+    expect(st.steps[1].optional).toBeTrue();
+    expect(setupDone(st)).toBeTrue();
+    expect(setupBannerView(st, false).kind).toBe('hidden');
+    const busy = normalizeSetupStatus({ running: true, steps: [
+      { id: 'skills', label: 'Skills', status: 'running' }, { id: 'aws', label: 'AWS', status: 'pending', optional: true } ] });
+    expect(setupBannerView(busy, false)).toEqual({ kind: 'running', current: 'Skills', done: 0, total: 1 });
+    expect(canPrepareAll(normalizeSetupStatus({ running: false, steps: [
+      { id: 'skills', label: 'Skills', status: 'ok' }, { id: 'aws', label: 'AWS', status: 'pending', optional: true } ] }))).toBeFalse();
+  });
 });
 

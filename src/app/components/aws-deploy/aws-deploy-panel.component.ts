@@ -1,3 +1,5 @@
+import { FixSuggestionComponent } from '../fix-suggestion/fix-suggestion.component';
+import { parseFix } from '../fix-suggestion/fix-suggestion.logic';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -29,7 +31,7 @@ const FOLD_OVER = 8;
 @Component({
   selector: 'app-aws-deploy-panel',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, FixSuggestionComponent],
   templateUrl: './aws-deploy-panel.component.html',
   styleUrl: './aws-deploy-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -86,6 +88,13 @@ export class AwsDeployPanelComponent {
     return Number.isFinite(collected) && Number.isFinite(at) && at < collected ? null : info;
   });
   readonly busy = computed(() => this.asking() || !!this.refreshInfo()?.busy);
+  /** 0134: erro cru da coleta que falhou (com o código de correção do executor, se houver) — vira "Correção sugerida". */
+  readonly failedError = computed(() => {
+    const info = this.refreshInfo();
+    const r = this.state()?.refresh;
+    return info?.tone === 'bad' && `${r?.status ?? ''}`.toLowerCase() === 'failed' ? r?.error ?? null : null;
+  });
+  readonly failedFixCode = computed(() => parseFix(this.failedError()).code);
   /** Sem executor: 409 no "Atualizar" ou o GET diz que o executor de quem lê está desligado. */
   readonly showManual = computed(() => this.noExecutor() || this.state()?.executorOnline === false);
 

@@ -41,6 +41,11 @@
     </button>
   </header>
 
+  @if (failedFixCode()) {
+    <!-- 0134: problema conhecido na coleta → o PRMake sugere a correção e o executor desta máquina corrige. -->
+    <app-fix-suggestion [message]="failedError()" [compact]="true" retryLabel="Atualizar a aba AWS" (retry)="refresh()"></app-fix-suggestion>
+  }
+
   @if (showManual()) {
     <div class="aws__manual" role="note">
       <mat-icon>terminal</mat-icon>
