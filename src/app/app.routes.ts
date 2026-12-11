@@ -24,6 +24,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/public/oauth-consent/oauth-consent.component').then(m => m.OAuthConsentComponent)
   },
   {
+    // 0132: a linha de instalação abre aqui com o código do terminal — "Conectar esta máquina ao seu PRMake?" (Permitir).
+    // Exige login (volta para cá com o código depois de entrar); tela cheia, fora do layout.
+    path: 'maquina/conectar',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./pages/public/machine-pair/machine-pair.component').then(m => m.MachinePairComponent)
+  },
+  {
     // Primeiro acesso / redefinição de senha (link enviado por e-mail). Sem login.
     path: 'first-access',
     loadComponent: () => import('./pages/public/first-access/first-access.component').then(m => m.FirstAccessComponent)

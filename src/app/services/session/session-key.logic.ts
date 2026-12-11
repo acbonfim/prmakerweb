@@ -113,11 +113,17 @@ export function sanitizeRememberedLogin(stored: unknown): { value: RememberedLog
 }
 
 /**
- * 0131: para onde o login volta — só telas internas (`/auth/...`) e o "Permitir" do Claude Code (`/oauth/consent?...`).
+ * 0131: para onde o login volta — só telas internas (`/auth/...`), o "Permitir" do Claude Code (`/oauth/consent?...`) e
+ * (0132) o "Permitir" da máquina (`/maquina/conectar?code=...`).
  * Qualquer outra coisa (inclusive URL de outro site) = null (vai para o painel).
  */
 export function loginReturnUrl(url: string | null | undefined): string | null {
   if (!url || !url.startsWith('/') || url.startsWith('//')) return null;
-  if (url.startsWith('/auth/') || url.startsWith('/oauth/consent')) return url;
+  if (url.startsWith('/auth/') || url.startsWith('/oauth/consent') || url.startsWith('/maquina/conectar')) return url;
   return null;
+}
+
+/** 0131/0132: telas de "Permitir" (Claude Code, máquina) — nada abre por cima delas (oferta de biometria, guia). */
+export function isPermitPage(url: string | null | undefined): boolean {
+  return !!url && (url.startsWith('/oauth/') || url.startsWith('/maquina/'));
 }

@@ -1,14 +1,12 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { GlobalService } from '../../services/global.service';
 import { UserIntegration } from '../../services/user-integration.service';
-import { AGENT_INSTALL_COMMAND } from '../execution-plan/execution-queue.model';
 import { ExecutorsDialogComponent } from '../executors-dialog/executors-dialog.component';
 import { AccessesDialogComponent } from '../accesses-dialog/accesses-dialog.component';
 import { MyIntegrationsDialogComponent, MyIntegrationsDialogData } from '../my-integrations-dialog/my-integrations-dialog.component';
@@ -18,8 +16,8 @@ import { SetupGuideService, SetupStepId, SetupStepStatus } from './setup-guide.s
 import { NOT_NEEDED_TEXT, isAiIntegration, profileProblems } from './setup-profile.logic';
 import { AZURE_PLUGIN, essentialErrors, isRequiredToStart } from './setup-steps.logic';
 import { ConfigureNowService } from '../configure-now/configure-now.service';
+import { MachineSetupPanelComponent } from './machine-setup-panel.component';
 
-type Os = 'unix' | 'windows';
 type Section = SetupStepId | 'later' | 'card';
 
 interface IntegrationRow {
@@ -41,7 +39,8 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
 @Component({
   selector: 'app-setup-guide-dialog',
   standalone: true,
-  imports: [NgTemplateOutlet, MatButtonModule, MatButtonToggleModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule],
+  imports: [NgTemplateOutlet, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule,
+    MachineSetupPanelComponent],
   template: `
     <div class="sg">
       <header class="sg__head">
@@ -75,8 +74,8 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
       <div class="sg__body">
         <div class="sg__need">
           <!-- 0111: para começar, só o token do Azure DevOps e o executor; o resto a tela pede na hora do uso -->
-          <b>Para começar:</b> o token do Azure DevOps{{ org() ? ' (' + org() + ')' : '' }} e o executor na sua máquina — um comando instala
-          o Claude Code, as skills e o executor (deixe a máquina ligada, com o Claude Code logado).
+          <b>Para começar:</b> o token do Azure DevOps{{ org() ? ' (' + org() + ')' : '' }} e o executor na sua máquina — uma linha no
+          Terminal instala o executor e o resto (Claude Code, skills) ele prepara pela tela.
           @if (setup.isManagement()) {
             Chave de API de IA não é preciso: com o executor, a IA da tela roda pelo Claude Code da sua máquina.
           } @else {
@@ -112,7 +111,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
           }
         </section>
 
-        <!-- 2. Executor (Claude Code + skills + executor num comando — 0110) -->
+        <!-- 2. Executor (0132: uma linha no Terminal + Permitir; o executor prepara o resto pela tela) -->
         <section class="st" [class.st--open]="open() === 'executor'">
           <button type="button" class="st__head" (click)="toggle('executor')" [attr.aria-expanded]="open() === 'executor'">
             <ng-container *ngTemplateOutlet="num; context: { n: 2, s: status('executor') }"></ng-container>
@@ -127,22 +126,8 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
             <div class="st__body">
               <p>Quem analisa os cards — e roda as ações de IA da tela, sem chave de API — é o <b>Claude Code no seu computador</b>, com a sua conta
                 do Claude. O executor deixa a máquina pegar o que você pede pela tela (<b>Analisar com Claude</b>, respostas, <b>Continuar</b>).</p>
-              <mat-button-toggle-group class="os" [value]="os()" (change)="os.set($event.value)" hideSingleSelectionIndicator>
-                <mat-button-toggle value="unix"><mat-icon>laptop_mac</mat-icon> macOS / Linux</mat-button-toggle>
-                <mat-button-toggle value="windows"><mat-icon>desktop_windows</mat-icon> Windows</mat-button-toggle>
-              </mat-button-toggle-group>
-              <ol class="gd__steps">
-                <li>Abra <b>Skills do Claude</b> e clique em <b>Gerar API Key e montar o comando</b>.
-                  <div><button mat-stroked-button (click)="openSkills()"><mat-icon>smart_toy</mat-icon>Abrir Skills do Claude</button></div></li>
-                <li>Copie o comando e rode {{ os() === 'windows' ? 'no PowerShell' : 'no terminal' }}: ele instala o que faltar (Claude Code, GitHub CLI),
-                  as skills e o <b>executor</b>, e já o deixa ligado.</li>
-                <li>Faça o login do Claude Code uma vez: rode <code>claude</code> num terminal novo e use <code>/login</code> com a sua conta.</li>
-                @if (setup.isManagement()) {
-                  <li>Deixe a máquina ligada. Os pedidos da Mesa rodam numa pasta neutra (<code>~/.prmake/desk</code>) — sem repositórios nem git.</li>
-                } @else {
-                  <li>Deixe a máquina ligada. Não precisa clonar nada: o executor clona sozinho o repositório que faltar (ou usa os seus clones).</li>
-                }
-              </ol>
+              <!-- 0132: uma linha no Terminal (abre o Permitir no navegador) e o executor prepara o resto — ao vivo aqui. -->
+              <app-machine-setup-panel (changed)="refresh()"></app-machine-setup-panel>
               @if (setup.worker(); as w) {
                 <div class="wk">
                   <span class="wk__dot" [class.wk__dot--on]="w.online && w.status === 'active'"></span>
@@ -165,7 +150,6 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
                   </ul>
                 }
               }
-              <p class="gd__hint">Já instalou as skills antes? Só o executor: <ng-container *ngTemplateOutlet="cmd; context: { c: agentCommand }"></ng-container></p>
               <div class="st__actions">
                 <button mat-flat-button color="primary" (click)="openExecutors()"><mat-icon>dns</mat-icon>Abrir Meus executores</button>
               </div>
@@ -430,9 +414,6 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
 
   readonly open = signal<Section | null>(null);
   readonly guideOpen = signal<string | null>(null);
-  readonly os = signal<Os>(/win/i.test(navigator.userAgent) ? 'windows' : 'unix');
-
-  readonly agentCommand = AGENT_INSTALL_COMMAND;
   readonly notNeededText = NOT_NEEDED_TEXT;
 
   readonly org = computed(() => devOpsContext(this.setup.integrations()).org);
@@ -540,6 +521,13 @@ export class SetupGuideDialogComponent implements OnInit, OnDestroy {
   }
 
   private openFirstPending(): void {
+    // 0132: quem abriu pediu uma etapa (ex.: o executor, vindo do "Permitir" da máquina) — abre nela.
+    const focus = this.setup.focus();
+    if (focus) {
+      this.setup.focus.set(null);
+      this.open.set(focus);
+      return;
+    }
     const first = this.setup.steps().find((s) => s.required && s.state !== 'done');
     this.open.set(first?.id ?? 'card');
     // Nas integrações, já abre o passo a passo da primeira pendente.

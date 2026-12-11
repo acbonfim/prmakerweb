@@ -83,6 +83,9 @@ export class SetupGuideService {
   readonly integrationsError = signal(false);
   readonly manual = signal<Partial<Record<SetupStepId, boolean>>>(this.read().manual ?? {});
 
+  /** 0132: etapa que o guia abre (pedida por quem abriu); o diálogo consome e limpa. */
+  readonly focus = signal<SetupStepId | null>(null);
+
   private autoChecked = false;
   private ref?: MatDialogRef<unknown>;
 
@@ -164,7 +167,13 @@ export class SetupGuideService {
     }
   }
 
-  async open(): Promise<void> {
+  /**
+   * Abre o guia. 0132: `focus` abre direto numa etapa (ex.: `executor` — a linha de instalação e a preparação ao vivo),
+   * de onde quer que venha (aviso da chave antiga, Skills, Meus executores, "Permitir" da máquina). Com o guia já aberto,
+   * só leva até a etapa.
+   */
+  async open(focus?: SetupStepId): Promise<void> {
+    if (focus) this.focus.set(focus);
     if (this.ref) return;
     this.write({ ...this.read(), seen: SETUP_GUIDE_VERSION });
     const { SetupGuideDialogComponent } = await import('./setup-guide-dialog.component');

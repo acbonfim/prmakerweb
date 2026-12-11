@@ -6,7 +6,7 @@ import { catchError } from 'rxjs/operators';
 import { AccessKeysService } from '../../services/access-keys.service';
 import { ExecutionQueueService } from '../../services/execution-queue.service';
 import { KeyBannersState } from '../../services/session/key-banners.state';
-import { SkillsDialogComponent } from '../skills-dialog/skills-dialog.component';
+import { SetupGuideService } from '../setup-guide/setup-guide.service';
 import { AccessKeysDialogComponent } from '../access-keys-dialog/access-keys-dialog.component';
 import {
   LEGACY_CHECK_EVERY_MS, LegacyBannerState, dayKey, legacyBannerDismissed, legacyBannerState,
@@ -61,6 +61,7 @@ export class LegacyKeyBannerComponent implements OnInit {
   private readonly api = inject(AccessKeysService);
   private readonly queue = inject(ExecutionQueueService);
   private readonly dialog = inject(MatDialog);
+  private readonly setupGuide = inject(SetupGuideService);
   private readonly destroyRef = inject(DestroyRef);
   readonly state = signal<LegacyBannerState>('hidden');
   private readonly banners = inject(KeyBannersState);
@@ -94,10 +95,9 @@ export class LegacyKeyBannerComponent implements OnInit {
     this.state.set('hidden');
   }
 
+  /** 0132: sem executor → Primeiros passos na etapa do executor (uma linha no Terminal + Permitir; o resto pela tela). */
   install(): void {
-    this.dialog.open(SkillsDialogComponent, {
-      width: '680px', maxWidth: '94vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false,
-    });
+    void this.setupGuide.open('executor');
   }
 
   openKeys(): void {

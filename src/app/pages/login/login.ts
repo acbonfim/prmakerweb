@@ -22,7 +22,7 @@ import {MatInputModule} from '@angular/material/input';
 import { PasskeyService } from '../../services/passkey/passkey.service';
 import { PasskeyOfferDialogComponent } from '../../components/passkey/passkey-offer-dialog.component';
 import { IdleService } from '../../services/session/idle.service';
-import { loginReturnUrl, sanitizeRememberedLogin, sessionEndedMessage } from '../../services/session/session-key.logic';
+import { isPermitPage, loginReturnUrl, sanitizeRememberedLogin, sessionEndedMessage } from '../../services/session/session-key.logic';
 
 @Component({
     selector: 'login-login',
@@ -223,8 +223,8 @@ export class Login implements OnInit {
   /** Depois do login com senha: oferece a biometria se o aparelho tem, a pessoa não recusou e a configuração deixa. */
   private async offerPasskey(userName: string): Promise<void> {
     if (!this.idle.settings().passkeyOfferEnabled) return;
-    // 0131: indo para o "Permitir" do Claude Code, nada de janela por cima.
-    if (this.returnUrl?.startsWith('/oauth/')) return;
+    // 0131/0132: indo para um "Permitir" (Claude Code, máquina), nada de janela por cima.
+    if (isPermitPage(this.returnUrl)) return;
     if (!(await this.passkeys.shouldOffer(userName))) return;
     // Outra janela já aberta (ex.: "Primeiros passos"): a oferta espera ela fechar para não empilhar. O guia, por sua
     // vez, espera a oferta quando ela abre antes.
