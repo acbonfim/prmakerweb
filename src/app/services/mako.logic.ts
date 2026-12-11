@@ -42,6 +42,10 @@ export interface MakoFeedItem {
   resolvedAt?: string | null;
   dismissed: boolean;
   highlight: boolean;
+  /** Resumo do Mako (o que estão pedindo/questionando no card ou PR e o que a pessoa faz), em português. */
+  digest?: string | null;
+  /** O Mako ainda vai ler o card/PR e escrever o resumo. */
+  digestPending?: boolean;
 }
 
 export interface MakoFeed {
