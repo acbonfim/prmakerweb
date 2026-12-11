@@ -102,36 +102,47 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
   template: `
     <div class="wil">
       <div class="wil__bar">
-        @if (!readOnly()) {
-          <button mat-flat-button color="primary" class="wil__new" data-tour="wi-new" (click)="create()" [disabled]="!card()"><mat-icon>add</mat-icon>Novo item</button>
-          <button mat-stroked-button class="wil__ask" (click)="askSpecialist()" [disabled]="!card()" matTooltip="O especialista do caso monta o item pelas regras do PRMake">
-            <mat-icon>psychology</mat-icon>Pedir ao especialista
-          </button>
-        }
-        @if (!sessionVisible() && (sessionTabs().length || executing().length)) {
-          <button mat-stroked-button class="wil__reopen" (click)="openSession()" matTooltip="Reabrir a sessão de execução ao lado da lista">
-            <mat-icon [class.wil__bot]="executing().length">smart_toy</mat-icon>Sessão de execução
-            @if (executing().length) { <small class="wil__reopen-n">{{ executing().length }}</small> }
-          </button>
-        }
-        <span class="wil__spacer"></span>
-        <label class="wil__search" [class.on]="query()" matTooltip="Filtrar pelo número (#742 — também acha pelo número de uma sub-tarefa) ou pelo título" matTooltipShowDelay="600">
-          <mat-icon class="wil__search-ico">search</mat-icon>
-          <input type="text" inputmode="search" autocomplete="off" placeholder="Nº ou título" aria-label="Filtrar itens pelo número ou pelo título"
-                 [value]="query()" (input)="query.set($any($event.target).value)" (keydown.escape)="query.set('')" />
-          @if (query()) {
-            <button type="button" class="wil__search-x" (click)="query.set('')" aria-label="Limpar a busca"><mat-icon>close</mat-icon></button>
+        <!-- Ações e filtros à esquerda (na linha dos itens); à direita o que a tela de fora projeta (horas do card, situação e
+             sugestões na Bancada). -->
+        <div class="wil__tools">
+          @if (!readOnly()) {
+            <button mat-flat-button color="primary" class="wil__new wil__icon-btn" data-tour="wi-new" (click)="create()" [disabled]="!card()"
+                    matTooltip="Novo item" aria-label="Novo item"><mat-icon>add</mat-icon></button>
+            <button mat-stroked-button class="wil__ask wil__icon-btn" (click)="askSpecialist()" [disabled]="!card()"
+                    matTooltip="Pedir ao especialista — ele monta o item pelas regras do PRMake" aria-label="Pedir ao especialista">
+              <mat-icon>psychology</mat-icon>
+            </button>
           }
-        </label>
-        <div class="wil__filters" role="radiogroup" aria-label="Filtrar itens">
-          @for (f of filters; track f.key) {
-            <button type="button" role="radio" [attr.aria-checked]="filter() === f.key" [class.on]="filter() === f.key" (click)="filter.set(f.key)">
-              {{ f.label }}<small>{{ counts()[f.key] }}</small>
+          <button mat-icon-button class="wil__filter" [class.on]="filter() !== 'all'" [matMenuTriggerFor]="filterMenu"
+                  [matTooltip]="'Filtrar por status — ' + filterLabel()" [attr.aria-label]="'Filtrar por status: ' + filterLabel()">
+            <mat-icon>filter_list</mat-icon>
+            @if (filter() !== 'all') { <i class="wil__filter-dot" aria-hidden="true"></i> }
+          </button>
+          <mat-menu #filterMenu="matMenu" class="app-menu" xPosition="after">
+            @for (f of filters; track f.key) {
+              <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="filter() === f.key" [class.wil__menu--on]="filter() === f.key" (click)="filter.set(f.key)">
+                <span>{{ f.label }} <small class="wil__menu-n">{{ counts()[f.key] }}</small></span>
+              </button>
+            }
+          </mat-menu>
+          <label class="wil__search" [class.on]="query()" matTooltip="Filtrar pelo número (#742 — também acha pelo número de uma sub-tarefa) ou pelo título" matTooltipShowDelay="600">
+            <mat-icon class="wil__search-ico">search</mat-icon>
+            <input type="text" inputmode="search" autocomplete="off" placeholder="Nº ou título" aria-label="Filtrar itens pelo número ou pelo título"
+                   [value]="query()" (input)="query.set($any($event.target).value)" (keydown.escape)="query.set('')" />
+            @if (query()) {
+              <button type="button" class="wil__search-x" (click)="query.set('')" aria-label="Limpar a busca"><mat-icon>close</mat-icon></button>
+            }
+          </label>
+          <button mat-icon-button (click)="expandAll()" matTooltip="Expandir todos" aria-label="Expandir todos" [disabled]="!items().length"><mat-icon>unfold_more</mat-icon></button>
+          <button mat-icon-button (click)="collapseAll()" matTooltip="Recolher todos" aria-label="Recolher todos" [disabled]="!items().length"><mat-icon>unfold_less</mat-icon></button>
+          @if (!sessionVisible() && (sessionTabs().length || executing().length)) {
+            <button mat-stroked-button class="wil__reopen" (click)="openSession()" matTooltip="Reabrir a sessão de execução ao lado da lista">
+              <mat-icon [class.wil__bot]="executing().length">smart_toy</mat-icon>Sessão de execução
+              @if (executing().length) { <small class="wil__reopen-n">{{ executing().length }}</small> }
             </button>
           }
         </div>
-        <button mat-icon-button (click)="expandAll()" matTooltip="Expandir todos" aria-label="Expandir todos" [disabled]="!items().length"><mat-icon>unfold_more</mat-icon></button>
-        <button mat-icon-button (click)="collapseAll()" matTooltip="Recolher todos" aria-label="Recolher todos" [disabled]="!items().length"><mat-icon>unfold_less</mat-icon></button>
+        <div class="wil__bar-end"><ng-content select="[wilBarEnd]"></ng-content></div>
       </div>
 
       @if (loadError()) {
@@ -392,6 +403,16 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
     .wil__search-x mat-icon { font-size: 15px; width: 15px; height: 15px; margin: 0 !important; }
     .wil__bar .mat-mdc-button-base mat-icon { margin-right: 4px; }
     .wil__spacer { flex: 1; }
+    .wil__tools { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .wil__bar-end { flex: 1 1 280px; min-width: 0; display: flex; justify-content: flex-end; }
+    .wil__bar-end:empty { display: none; }
+    .wil__icon-btn.mat-mdc-button-base { min-width: 0; width: 36px; height: 36px; padding: 0; border-radius: 10px; }
+    .wil__bar .wil__icon-btn mat-icon { margin: 0 !important; font-size: 20px; width: 20px; height: 20px; }
+    .wil__filter { position: relative; }
+    .wil__filter.on { color: var(--mat-sys-primary); background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }
+    .wil__filter-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--mat-sys-primary); }
+    .wil__menu--on { background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent) !important; }
+    .wil__menu-n { margin-left: 4px; opacity: .6; font-variant-numeric: tabular-nums; }
     .wil__ask { border-color: rgba(196,167,255,.35) !important; }
     .wil__ask mat-icon { color: var(--lt-c4a7ff, #c4a7ff); }
     .wil__filters { display: inline-flex; border: 1px solid var(--cc-surface-border-strong, rgb(var(--ink-rgb) / .18)); border-radius: 8px; overflow: hidden; }
@@ -604,6 +625,7 @@ export class WorkItemListComponent {
   private ws = inject(WsService);
 
   readonly filters = FILTERS;
+  readonly filterLabel = computed(() => FILTERS.find((f) => f.key === this.filter())?.label ?? 'Todos');
   readonly items = signal<WorkItem[]>([]);
   readonly loading = signal(false);
   readonly loadError = signal<string | null>(null);

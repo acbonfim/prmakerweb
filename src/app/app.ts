@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { installCodeCopy } from './helpers/code-copy';
+import { installInternalLinkGuard } from './helpers/internal-links';
 import {RouterModule, RouterOutlet} from '@angular/router';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
@@ -54,5 +55,7 @@ export class App {
     inject(MobileDialogsService).start();
     // 0129: botão Copiar dos blocos de código do markdown (qualquer tela).
     installCodeCopy(inject(DOCUMENT));
+    // Links de código/Base Solvace fora de um contêiner com popover: nunca navegam (iam para a raiz → login).
+    installInternalLinkGuard(inject(DOCUMENT));
   }
 }

@@ -873,3 +873,8 @@
 /* 0127 (ajuste 1): as etiquetas fazem parte do cartão herói — sem a caixa própria (fundo quadrado) e com o mesmo respiro do cabeçalho */
 .wb-info { background: none; border: 0; border-top: 1px solid var(--ds-border); border-radius: 0; margin: 0 18px; padding: 12px 0 16px; }
 .wb-head { padding: 16px 18px 12px; }
+
+// Na aba Itens as horas, a situação e as sugestões entram na barra da lista (à direita dos botões, mesma linha): sem a caixa
+// própria, ocupando o espaço que sobra.
+.wb-barend { flex: 1 1 auto; min-width: 0; display: flex; justify-content: flex-end; }
+.wb-hoursline.wb-hoursline--inbar { flex: 1 1 auto; max-width: 760px; padding: 2px 4px 2px 10px; }

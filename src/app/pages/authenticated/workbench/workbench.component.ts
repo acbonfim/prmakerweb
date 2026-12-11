@@ -2,6 +2,7 @@ import { SlaBadgeComponent } from '../../../components/sla-badge/sla-badge.compo
 import {
   Component, DestroyRef, ElementRef, OnDestroy, OnInit, computed, effect, inject, signal, untracked, viewChild
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import { FormsModule } from '@angular/forms';
@@ -189,7 +190,7 @@ function writeFlag(key: string, on: boolean): void {
   selector: 'app-workbench',
   standalone: true,
   imports: [
-    FormsModule, OverlayModule, MatButtonModule, MatFormFieldModule, MatIconModule,
+    FormsModule, NgTemplateOutlet, OverlayModule, MatButtonModule, MatFormFieldModule, MatIconModule,
     MatInputModule, MatMenuModule, MatProgressSpinnerModule, MatTooltipModule,
     CardAlertBarComponent, CardTimelineComponent, SlaBadgeComponent, CaseCompactComponent, ExecutionPlanComponent, PrInfoCardComponent,
     CardSituationLauncherComponent, CardAssistantLauncherComponent, CardHoursComponent, WorkItemListComponent, WorkbenchPrsComponent,

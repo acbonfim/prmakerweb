@@ -348,13 +348,16 @@
           </button>
         </div>
       </div>
-      <!-- 0100: linha própria (abaixo das abas) com as horas do card (a mesma do assistente) e, à direita, os botões da situação
-           atual (card 78655) e das sugestões do PRMake -->
-      <div class="wb-hoursline" data-tour="wb-hoursline">
-        <app-card-hours class="wb-hoursline__hours" [adaptive]="true" [cardNumber]="card()"></app-card-hours>
-        <app-card-situation-launcher class="wb-hoursline__sugg" data-tour="wb-suggest" [cardNumber]="card()"></app-card-situation-launcher>
-        <app-card-assistant-launcher class="wb-hoursline__sugg2" data-tour="wb-suggestions" [cardNumber]="card()"></app-card-assistant-launcher>
-      </div>
+      <!-- 0100: as horas do card (a mesma do assistente) e, à direita, os botões da situação atual (card 78655) e das sugestões
+           do PRMake. Na aba Itens entram na barra da lista (à direita dos botões, mesma linha); nas outras abas, linha própria. -->
+      <ng-template #hoursLine>
+        <div class="wb-hoursline" [class.wb-hoursline--inbar]="main === 'items'" data-tour="wb-hoursline">
+          <app-card-hours class="wb-hoursline__hours" [adaptive]="true" [cardNumber]="card()"></app-card-hours>
+          <app-card-situation-launcher class="wb-hoursline__sugg" data-tour="wb-suggest" [cardNumber]="card()"></app-card-situation-launcher>
+          <app-card-assistant-launcher class="wb-hoursline__sugg2" data-tour="wb-suggestions" [cardNumber]="card()"></app-card-assistant-launcher>
+        </div>
+      </ng-template>
+      @if (main !== 'items') { <ng-container [ngTemplateOutlet]="hoursLine"></ng-container> }
 
       <div class="wb-pane" [class.wb-hidden]="main !== 'items'" data-tour="wb-items">
         @if (suggestAnalysis()) {
@@ -385,7 +388,9 @@
 
         <app-work-item-list [card]="card()" [cardType]="cardType()" [openItem]="openItem()" [openSessionOf]="sessionOf()"
                             (countChange)="onCountChange($event)" (executingChange)="onExecuting($event)" (claudeChange)="onClaudeItems($event)"
-                            (needsYou)="onNeedsYou()"></app-work-item-list>
+                            (needsYou)="onNeedsYou()">
+          <div wilBarEnd class="wb-barend">@if (main === 'items') { <ng-container [ngTemplateOutlet]="hoursLine"></ng-container> }</div>
+        </app-work-item-list>
       </div>
 
       <!-- 0094: Relatado — itens de outros cards relacionados a este (menção/manual), somente leitura -->
