@@ -175,6 +175,8 @@ const FLASH_MS = 1_600;
 
       <div class="wie__main" [class.wie__main--side]="sideShown()">
       <div class="wie__body">
+        <!-- Avisos, "Agora" e sub-tarefas rolam aqui dentro; "O que está sendo feito" fica sempre à vista embaixo. -->
+        <div class="wie__scroll">
         @if (error()) { <div class="wie__note wie__note--err"><mat-icon>error_outline</mat-icon><span>{{ error() }}</span><button mat-button (click)="reload()">Tentar de novo</button></div> }
 
         @if (waitText(); as w) {
@@ -297,6 +299,8 @@ const FLASH_MS = 1_600;
             <p class="wie__muted">Carregando…</p>
           }
         </section>
+
+        </div>
 
         <section class="wie__sec wie__sec--feed">
           <h4 class="wie__sec-title">O que está sendo feito @if (feed().length) { <small>{{ feed().length }}</small> }
@@ -487,6 +491,7 @@ const FLASH_MS = 1_600;
     .wie { container: wie / inline-size; }
     .wie__main { flex: 1; min-height: 0; display: flex; }
     .wie__body { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+    .wie__scroll { flex: 0 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
     /* O que precisa da pessoa: coluna própria à direita, rola sozinha e fica sempre à vista. */
     .wie__side { flex: 0 0 clamp(280px, 42%, 460px); min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px;
       padding: 12px; border-left: 1px solid rgba(210,153,34,.35); background: rgba(210,153,34,.035); }

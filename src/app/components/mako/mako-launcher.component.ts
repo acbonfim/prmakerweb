@@ -87,7 +87,7 @@ const RADIUS = 20;
     }
   `,
   styles: [`
-    :host { position: fixed; right: 18px; bottom: 18px; z-index: 950; pointer-events: none; }
+    :host { position: fixed; right: 32px; bottom: 28px; z-index: 950; pointer-events: none; }
     .ml { position: relative; display: flex; align-items: center; gap: 10px; pointer-events: none; }
     .ml__btn { pointer-events: auto; position: relative; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
       display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, var(--lt-3a3f52, #3a3f52), var(--lt-1d2030, #1d2030) 70%);
@@ -116,7 +116,7 @@ const RADIUS = 20;
     @keyframes ml-arrive { 0%, 100% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 0 rgba(188,140,255,.0); }
       40% { box-shadow: 0 6px 18px rgba(0,0,0,.45), 0 0 0 10px rgba(188,140,255,.28); } }
     @media (prefers-reduced-motion: reduce) { .ml__glow, .ml__glow::after, .ml--arrive .ml__btn, .ml__bubble--news { animation: none !important; } }
-    @media (max-width: 768px) { :host { right: 12px; bottom: 12px; } .ml__btn { width: 56px; height: 56px; } .ml__bubble { display: none; } }
+    @media (max-width: 768px) { :host { right: 16px; bottom: 16px; } .ml__btn { width: 56px; height: 56px; } .ml__bubble { display: none; } }
 
     .mlp { width: min(430px, calc(100vw - 24px)); height: min(680px, calc(100dvh - 120px)); display: flex; flex-direction: column; overflow: hidden;
       border-radius: ${RADIUS}px; background: var(--surface-2, var(--lt-2e343f, #2e343f)); color: var(--mat-sys-on-surface);
