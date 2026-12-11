@@ -88,7 +88,7 @@ export interface MakoTask {
   scheduleText: string;
   createdAt: string;
   /** 0124: opções (PRs para revisar: de quem; monitores de card: área, lane, coluna, tags). */
-  options?: { prAuthors?: string[] | null; areaPath?: string | null; boardLane?: string | null; boardColumn?: string | null; tags?: string[] | null } | null;
+  options?: { prAuthors?: string[] | null; repos?: string[] | null; areaPath?: string | null; boardLane?: string | null; boardColumn?: string | null; tags?: string[] | null } | null;
   /** Os filtros em uma linha ("lane squad sustain · tags x"), quando há. */
   filters?: string | null;
 }
@@ -274,16 +274,28 @@ export function daysUntil(iso: string, now: Date = new Date()): number {
   return Math.round((b - a) / 86_400_000);
 }
 
-/** Contagem regressiva do cartão (como o Muse): "em 3 dias", "depois de amanhã", "amanhã", "hoje às 10:30", "em 45 min". */
-export function countdown(iso: string, now: Date = new Date()): { lead: string; value: string | null; tail: string; soon: boolean; past: boolean } {
+/**
+ * Contagem regressiva do cartão (como o Muse): "em 3 dias", "depois de amanhã", "amanhã", "hoje às 10:30", "em 45 min" e, depois
+ * do início (0133), "começou há 12 min" até o fim (ou 1 h) e então "foi às 10:30" / "foi em 9/12".
+ */
+export function countdown(iso: string, now: Date = new Date(), endIso?: string | null): { lead: string; value: string | null; tail: string; soon: boolean; past: boolean } {
   const d = new Date(iso);
   if (isNaN(d.getTime())) return { lead: '', value: null, tail: '', soon: false, past: false };
   const ms = d.getTime() - now.getTime();
   const past = ms < 0;
   const days = daysUntil(iso, now);
   const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-  if (past) return { lead: days === 0 ? 'hoje às' : 'foi em', value: null, tail: days === 0 ? hhmm : `${d.getDate()}/${d.getMonth() + 1}`, soon: false, past: true };
-  if (ms < 60 * 60_000) return { lead: 'em', value: String(Math.max(1, Math.round(ms / 60_000))), tail: 'min', soon: true, past: false };
+  if (past) {
+    const end = endIso ? new Date(endIso).getTime() : NaN;
+    const until = !isNaN(end) && end > d.getTime() ? end : d.getTime() + 3_600_000;
+    if (now.getTime() < until) {
+      const mins = Math.max(0, Math.floor(-ms / 60_000));
+      return mins < 1 ? { lead: '', value: null, tail: 'começando agora', soon: true, past: true }
+        : { lead: 'começou há', value: String(mins), tail: 'min', soon: true, past: true };
+    }
+    return { lead: 'foi', value: null, tail: days === 0 ? `às ${hhmm}` : `em ${d.getDate()}/${d.getMonth() + 1}`, soon: false, past: true };
+  }
+  if (ms < 60 * 60_000) return { lead: 'em', value: String(Math.max(1, Math.ceil(ms / 60_000))), tail: 'min', soon: true, past: false };
   if (days === 0) {
     const h = Math.round(ms / 3_600_000);
     return h <= 3 ? { lead: 'em', value: String(h), tail: h === 1 ? 'hora' : 'horas', soon: true, past: false }
@@ -294,6 +306,20 @@ export function countdown(iso: string, now: Date = new Date()): { lead: string; 
   return { lead: 'em', value: String(days), tail: 'dias', soon: false, past: false };
 }
 
+/**
+ * 0133: título do lembrete com hora, ao vivo — o texto fixo ("Em 60 min: Retro") envelhecia. Tira o "Em N min:" antigo e põe o
+ * de agora: "Em 12 min: Retro", "Começou há 5 min: Retro", "Foi às 11:30: Retro". Item sem cartão de hora fica como veio.
+ */
+export function liveTitle(i: MakoFeedItem, now: Date = new Date()): string {
+  const w = i.widget as { type?: string; at?: string; end?: string | null } | null | undefined;
+  if (!w || w.type !== 'countdown' || !w.at) return i.title;
+  const name = i.title.replace(/^Em \d+ min:\s*/i, '');
+  if (i.kind !== 'reminder') return name;
+  const c = countdown(w.at, now, w.end);
+  const text = [c.lead, c.value, c.tail].filter((x) => !!x).join(' ');
+  return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}: ${name}` : name;
+}
+
 /** Selo da data: mês, dia e dia da semana ("Dez 13 dom"). */
 export function dateBadge(iso: string): { month: string; day: string; weekday: string } {
   const d = new Date(iso);
@@ -301,16 +327,51 @@ export function dateBadge(iso: string): { month: string; day: string; weekday: s
   return { month: MONTHS[d.getMonth()], day: String(d.getDate()), weekday: WEEKDAYS[d.getDay()] };
 }
 
-/** Idade curta como no Muse: "agora", "5 min", "1h", "3d". */
+/** Idade curta com minutos (0133): "agora", "5 min", "2h 05min", "1d 3h", "12 dez" (uma semana ou mais). */
 export function ageText(iso: string | null | undefined, now: Date = new Date()): string {
   if (!iso) return '';
   const t = new Date(iso).getTime();
   if (isNaN(t)) return '';
   const s = Math.max(0, Math.round((now.getTime() - t) / 1000));
   if (s < 60) return 'agora';
-  if (s < 3600) return `${Math.floor(s / 60)} min`;
-  if (s < 86_400) return `${Math.floor(s / 3600)}h`;
-  return `${Math.floor(s / 86_400)}d`;
+  const min = Math.floor(s / 60);
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return min % 60 ? `${h}h ${String(min % 60).padStart(2, '0')}min` : `${h}h`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return h % 24 ? `${d}d ${h % 24}h` : `${d}d`;
+  const at = new Date(t);
+  return `${at.getDate()} ${MONTHS[at.getMonth()]}`;
+}
+
+/** 0133: data e hora completas ("sex, 11/12/2026 às 10:30:12"). */
+export function fullDate(iso: string | null | undefined): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${WEEKDAYS[d.getDay()]}, ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} às ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+
+/** 0133: a dica da idade — quando o item chegou e, se voltou para a frente, quando. */
+export function arrivalTip(i: MakoFeedItem): string {
+  const lines = [`Chegou ${fullDate(i.createdAt)}`];
+  if (i.bumps > 0 && i.bumpedAt && i.bumpedAt !== i.createdAt)
+    lines.push(`Voltou para a frente ${fullDate(i.bumpedAt)} (${i.bumps === 1 ? '1 vez' : i.bumps + ' vezes'})`);
+  if (i.readAt) lines.push(`Lido ${fullDate(i.readAt)}`);
+  if (i.resolvedAt) lines.push(`Resolvido ${fullDate(i.resolvedAt)}`);
+  return lines.join('\n');
+}
+
+/**
+ * 0133: o feed em seções — o que era novidade ao abrir (fica no lugar enquanto a tela está aberta, mesmo depois de visto) e o
+ * que já tinha sido lido. Visto agora só desce na próxima abertura.
+ */
+export function splitRead(items: MakoFeedItem[], unreadAtOpen: ReadonlySet<string>): { fresh: MakoFeedItem[]; read: MakoFeedItem[] } {
+  const fresh: MakoFeedItem[] = [];
+  const read: MakoFeedItem[] = [];
+  for (const i of items) ((!i.readAt && !i.resolvedAt) || unreadAtOpen.has(i.id) ? fresh : read).push(i);
+  return { fresh, read };
 }
 
 /** Item que ainda pede atenção (não lido, não resolvido). */

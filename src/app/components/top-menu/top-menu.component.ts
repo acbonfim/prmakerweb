@@ -45,6 +45,7 @@ import {CdkOverlayOrigin} from '@angular/cdk/overlay';
 import {CcPopoverComponent} from '../popover/cc-popover.component';
 import {TranslatorPanelComponent} from '../translator/translator-panel.component';
 import {VpnLauncherComponent} from '../vpn/vpn-launcher.component';
+import {PrInboxLauncherComponent} from '../pr-inbox/pr-inbox-launcher.component';
 
 interface AutoCompleteCompleteEvent {
   originalEvent: Event;
@@ -76,6 +77,7 @@ interface AutoCompleteCompleteEvent {
     CcPopoverComponent,
     TranslatorPanelComponent,
     VpnLauncherComponent,
+    PrInboxLauncherComponent,
     QuickActionsComponent
   ],
   styleUrls: ['./top-menu.component.css']

@@ -178,3 +178,7 @@
 .mk-mem__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .mk-mem__import { flex: none; margin-top: 18px; border-radius: 999px !important; }
 .mk-mem__import mat-icon { margin-right: 4px; }
+
+/* 0133: os já lidos numa seção à parte, mais discreta */
+.mk-sec--read { opacity: .75; margin-top: 28px; }
+.mk-sec--read small { font-size: 12px; font-weight: 600; padding: 0 7px; border-radius: 999px; background: rgb(var(--ink-rgb) / .08); }

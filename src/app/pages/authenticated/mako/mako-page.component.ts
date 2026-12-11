@@ -16,9 +16,10 @@ import { MakoFeedItemComponent } from '../../../components/mako/mako-feed-item.c
 import { discussRequest, goRequest } from '../../../components/mako/mako-launcher.component';
 import { CaseChatStore } from '../../../services/case-chat-store.service';
 import { HomeCard, HomeCardsService, DevOpsCardSummary } from '../../../services/home-cards.service';
+import { PrInboxService } from '../../../services/pr-inbox.service';
 import { MakoService } from '../../../services/mako.service';
 import {
-  LEVEL_LABEL, MAKO_TABS, MAKO_TAB_LABELS, MEMORY_KIND_LABEL, MEMORY_SOURCE_LABEL, MakoConnector, MakoFeedItem, MakoMemory,
+  LEVEL_LABEL, MAKO_TABS, splitRead, MAKO_TAB_LABELS, MEMORY_KIND_LABEL, MEMORY_SOURCE_LABEL, MakoConnector, MakoFeedItem, MakoMemory,
   MakoPermissions, MakoPermissionState, MakoPrAuthor, MakoRun, MakoSuggestions, MakoTab, MakoTask, MakoTaskInput, MakoTracking,
   MakoUsage, PERMISSION_STATE_LABEL, RUN_STATUS_LABEL, ageText, browserState, deviceLabel, stateLabel, tokens, usd
 } from '../../../services/mako.logic';
@@ -58,6 +59,7 @@ interface TaskDraft {
 })
 export class MakoPageComponent implements OnInit {
   private mako = inject(MakoService);
+  private prInbox = inject(PrInboxService);
   private store = inject(CaseChatStore);
   private home = inject(HomeCardsService);
   private route = inject(ActivatedRoute);
@@ -75,6 +77,9 @@ export class MakoPageComponent implements OnInit {
   readonly prAuthors = signal<MakoPrAuthor[] | null>(null);
   readonly authorsTask = signal<string | null>(null);
   readonly authorsPicked = signal<string[]>([]);
+  /** 0133: repositórios do filtro de PRs (vazio = os do time). */
+  readonly reposPicked = signal<string[]>([]);
+  readonly teamRepos = signal<string[] | null>(null);
   readonly tasksList = signal<MakoTask[] | null>(null);
   /** Tarefas criadas pela pessoa ou pelo Mako (fora do catálogo de prontas). */
   readonly ownTasks = computed(() => (this.tasksList() ?? []).filter((t) => !t.templateKey || t.templateKey === 'lembrete'));
@@ -108,6 +113,8 @@ export class MakoPageComponent implements OnInit {
   readonly busy = signal(false);
   readonly moreLoading = signal(false);
   readonly olderItems = signal<MakoFeedItem[]>([]);
+  /** 0133: o feed em "Novidades" e "Já lidos" (com os mais antigos carregados). */
+  readonly sections = computed(() => splitRead([...(this.feed()?.items ?? []), ...this.olderItems()], this.mako.unreadAtOpen()));
 
   readonly draft = signal<TaskDraft | null>(null);
   memoryText = '';
@@ -243,7 +250,15 @@ export class MakoPageComponent implements OnInit {
     if (!taskId) return;
     this.authorsTask.set(this.authorsTask() === taskId ? null : taskId);
     this.authorsPicked.set([...(current ?? [])]);
+    const task = (this.tasksList() ?? this.tracking()?.tasks ?? []).find((t) => t.id === taskId);
+    this.reposPicked.set([...(task?.options?.repos ?? [])]);
     if (!this.prAuthors()) this.mako.prAuthors().subscribe({ next: (a) => this.prAuthors.set(a), error: () => this.prAuthors.set([]) });
+    if (!this.teamRepos()) this.prInbox.teamRepos().subscribe({ next: (r) => this.teamRepos.set(r), error: () => this.teamRepos.set([]) });
+  }
+
+  toggleRepo(repo: string): void {
+    const cur = this.reposPicked();
+    this.reposPicked.set(cur.includes(repo) ? cur.filter((x) => x !== repo) : [...cur, repo]);
   }
 
   toggleAuthor(id: string): void {
@@ -254,12 +269,13 @@ export class MakoPageComponent implements OnInit {
   saveAuthors(): void {
     const id = this.authorsTask();
     if (!id) return;
-    this.mako.setTaskOptions(id, { prAuthors: this.authorsPicked() }).subscribe({
+    this.mako.setTaskOptions(id, { prAuthors: this.authorsPicked(), repos: this.reposPicked() }).subscribe({
       next: () => {
         this.authorsTask.set(null);
         this.snack.open(this.authorsPicked().length ? `Só PRs de ${this.authorsPicked().length} ${this.authorsPicked().length === 1 ? 'pessoa' : 'pessoas'}.` : 'PRs de todo mundo.', 'Ok', { duration: 4000 });
         this.load('sugestoes', true);
         this.load('rastreamento', true);
+        this.prInbox.refresh();
       },
       error: () => this.snack.open('Não consegui salvar agora.', 'Ok', { duration: 4000 })
     });
