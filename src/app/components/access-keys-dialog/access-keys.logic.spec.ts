@@ -1,6 +1,7 @@
 import {
   AccessKeyDto,
   dayKey,
+  dayLabel,
   expiresSoon,
   filterKeys,
   keyDraftError,
@@ -92,5 +93,13 @@ describe('0130 — Minhas chaves (lógica)', () => {
     ];
     expect(legacyMachineUsages(items).map((u) => u.origin)).toEqual(['executor']);
     expect(legacyMachineUsages(items.slice(0, 1))).toEqual([]);
+  });
+
+  it('mostra a validade em palavras (1 ano, 6 meses, dias)', () => {
+    expect(dayLabel(365)).toBe('1 ano');
+    expect(dayLabel(730)).toBe('2 anos');
+    expect(dayLabel(180)).toBe('6 meses');
+    expect(dayLabel(30)).toBe('30 dias');
+    expect(dayLabel(1)).toBe('1 dia');
   });
 });

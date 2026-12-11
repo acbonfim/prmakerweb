@@ -138,12 +138,19 @@ export function originLabel(origin: string | null | undefined): string {
 /** Rascunho do "Criar chave" → corpo do POST, ou o motivo de não poder criar. */
 export interface KeyDraft { name: string; scopes: string[]; days: number | null; }
 
+/** Validade em palavras: 365 → "1 ano", 180 → "6 meses", o resto em dias. */
+export function dayLabel(days: number): string {
+  if (days > 0 && days % 365 === 0) return days === 365 ? '1 ano' : `${days / 365} anos`;
+  if (days === 180) return '6 meses';
+  return days === 1 ? '1 dia' : `${days} dias`;
+}
+
 export function keyDraftError(d: KeyDraft, options: AccessKeyOptions | null): string | null {
   if (!d.name.trim()) return 'Dê um nome para lembrar onde a chave vai ser usada.';
   if (d.name.trim().length > 80) return 'Use um nome com até 80 caracteres.';
   if (!d.scopes.length) return 'Escolha ao menos uma permissão.';
   if (!d.days || d.days <= 0) return 'Escolha a validade.';
-  if (options && d.days > options.maxDays) return `A validade máxima é de ${options.maxDays} dias.`;
+  if (options && d.days > options.maxDays) return `A validade máxima é de ${dayLabel(options.maxDays)}.`;
   return null;
 }
 

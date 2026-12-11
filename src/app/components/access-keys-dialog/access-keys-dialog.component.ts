@@ -20,6 +20,7 @@ import {
   SecuritySettings,
   StatusFilter,
   dayKey,
+  dayLabel,
   expiresSoon,
   filterKeys,
   keyDraftError,
@@ -107,7 +108,7 @@ type Tab = 'mine' | 'all' | 'legacy' | 'security';
                       <p class="ak__label">Por quanto tempo a chave vale?</p>
                       <div class="ak__days">
                         @for (d of options()?.dayOptions ?? []; track d) {
-                          <button class="ds-chip" [attr.data-tone]="draftDays() === d ? 'accent' : 'gray'" (click)="draftDays.set(d)" type="button">{{ d }} dias</button>
+                          <button class="ds-chip" [attr.data-tone]="draftDays() === d ? 'accent' : 'gray'" (click)="draftDays.set(d)" type="button">{{ dayLabel(d) }}</button>
                         }
                       </div>
                       <p class="ak__muted">Você recebe um aviso perto do vencimento. Para continuar depois disso, crie outra.</p>
@@ -440,6 +441,7 @@ export class AccessKeysDialogComponent implements OnInit {
   kind(k: AccessKeyDto) { return kindInfo(k.kind); }
   kindLabel(kind: string) { return kindInfo(kind).label; }
   scope(s: string) { return scopeLabel(s, this.options()?.scopes); }
+  dayLabel(days: number) { return dayLabel(days); }
   statusOf(k: AccessKeyDto) { return keyStatus(k, this.now()); }
   soon(k: AccessKeyDto) { return expiresSoon(k, this.now()); }
   where(k: AccessKeyDto) { return lastUseWhere(k); }
