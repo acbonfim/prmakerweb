@@ -1,27 +1,49 @@
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AccessKeysService } from '../../services/access-keys.service';
+import { ExecutionQueueService } from '../../services/execution-queue.service';
 import { SkillsDialogComponent } from '../skills-dialog/skills-dialog.component';
-import { LEGACY_CHECK_EVERY_MS, dayKey, legacyBannerDismissed, legacyMachineUsages } from '../access-keys-dialog/access-keys.logic';
+import { AccessKeysDialogComponent } from '../access-keys-dialog/access-keys-dialog.component';
+import {
+  LEGACY_CHECK_EVERY_MS, LegacyBannerState, dayKey, legacyBannerDismissed, legacyBannerState,
+} from '../access-keys-dialog/access-keys.logic';
 
 const DISMISS_KEY = 'prmake.legacyKeyBanner.dismissed';
 
 /**
- * 0130: aviso para quem ainda usa a chave antiga (sem validade) numa máquina — skills, executor, Claude Code. Confere
- * ao entrar e a cada 3 h; "Agora não" esconde até o fim do dia. "Atualizar" abre o comando de instalação/atualização.
+ * 0130: aviso para quem ainda usa a chave antiga (sem validade). Quem tem executor não faz nada — ele se atualiza e troca
+ * a chave sozinho; o aviso só diz o que está acontecendo (ou pede para ligar a máquina). Comando só para quem não tem
+ * executor; script próprio com chave antiga → Minhas chaves. Confere ao entrar e a cada 3 h; "Agora não" esconde até o
+ * fim do dia.
  */
 @Component({
   selector: 'app-legacy-key-banner',
   standalone: true,
   imports: [MatIconModule],
   template: `
-    @if (show()) {
+    @if (state() !== 'hidden') {
       <div class="lkb" role="status">
-        <mat-icon>key_off</mat-icon>
-        <span class="lkb__text">Sua máquina ainda usa a chave antiga do PRMake. Atualize para continuar funcionando depois da data de corte.</span>
-        <button class="ds-btn ds-btn--sm ds-btn--primary" (click)="update()">Atualizar</button>
-        <button class="ds-btn ds-btn--sm ds-btn--ghost" (click)="dismiss()">Agora não</button>
+        <mat-icon>{{ state() === 'updating' ? 'sync' : 'key_off' }}</mat-icon>
+        @switch (state()) {
+          @case ('updating') {
+            <span class="lkb__text">Sua máquina está trocando a chave antiga do PRMake pela nova sozinha. Não precisa fazer nada.</span>
+          }
+          @case ('offline') {
+            <span class="lkb__text">Sua máquina ainda usa a chave antiga do PRMake. Ligue o computador com o PRMake e ela se atualiza sozinha.</span>
+          }
+          @case ('install') {
+            <span class="lkb__text">Esta máquina usa a chave antiga do PRMake e não tem o executor para se atualizar sozinha.</span>
+            <button class="ds-btn ds-btn--sm ds-btn--primary" (click)="install()">Instalar o executor</button>
+          }
+          @case ('script') {
+            <span class="lkb__text">Um script ou integração sua ainda usa a chave antiga do PRMake. Crie uma chave nova e troque nele.</span>
+            <button class="ds-btn ds-btn--sm ds-btn--primary" (click)="openKeys()">Minhas chaves</button>
+          }
+        }
+        <button class="ds-btn ds-btn--sm ds-btn--ghost" (click)="dismiss()">{{ state() === 'updating' ? 'Ok' : 'Agora não' }}</button>
       </div>
     }
   `,
@@ -36,9 +58,10 @@ const DISMISS_KEY = 'prmake.legacyKeyBanner.dismissed';
 })
 export class LegacyKeyBannerComponent implements OnInit {
   private readonly api = inject(AccessKeysService);
+  private readonly queue = inject(ExecutionQueueService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
-  readonly show = signal(false);
+  readonly state = signal<LegacyBannerState>('hidden');
 
   ngOnInit(): void {
     this.check();
@@ -47,22 +70,32 @@ export class LegacyKeyBannerComponent implements OnInit {
   }
 
   private check(): void {
-    if (legacyBannerDismissed(readDismissed(), Date.now())) { this.show.set(false); return; }
-    this.api.legacyMine().subscribe({
-      next: (items) => this.show.set(legacyMachineUsages(items).length > 0 && !legacyBannerDismissed(readDismissed(), Date.now())),
+    if (legacyBannerDismissed(readDismissed(), Date.now())) { this.state.set('hidden'); return; }
+    forkJoin({
+      usages: this.api.legacyMine(),
+      workers: this.queue.myWorkers().pipe(catchError(() => of([]))),
+    }).subscribe({
+      next: ({ usages, workers }) =>
+        this.state.set(legacyBannerDismissed(readDismissed(), Date.now()) ? 'hidden' : legacyBannerState(usages, workers)),
       // Auth sem a 0130 (404) ou fora do ar: sem aviso.
-      error: () => this.show.set(false),
+      error: () => this.state.set('hidden'),
     });
   }
 
   dismiss(): void {
     try { localStorage.setItem(DISMISS_KEY, dayKey(Date.now())); } catch { /* sem storage */ }
-    this.show.set(false);
+    this.state.set('hidden');
   }
 
-  update(): void {
+  install(): void {
     this.dialog.open(SkillsDialogComponent, {
       width: '680px', maxWidth: '94vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false,
+    });
+  }
+
+  openKeys(): void {
+    this.dialog.open(AccessKeysDialogComponent, {
+      width: '860px', maxWidth: '96vw', maxHeight: '92vh', panelClass: 'custom-dialog-container', autoFocus: false,
     });
   }
 }

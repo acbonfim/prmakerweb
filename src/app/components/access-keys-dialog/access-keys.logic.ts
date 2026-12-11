@@ -138,12 +138,19 @@ export function originLabel(origin: string | null | undefined): string {
 /** Rascunho do "Criar chave" → corpo do POST, ou o motivo de não poder criar. */
 export interface KeyDraft { name: string; scopes: string[]; days: number | null; }
 
+/** Validade em palavras: 365 → "1 ano", 180 → "6 meses", o resto em dias. */
+export function dayLabel(days: number): string {
+  if (days > 0 && days % 365 === 0) return days === 365 ? '1 ano' : `${days / 365} anos`;
+  if (days === 180) return '6 meses';
+  return days === 1 ? '1 dia' : `${days} dias`;
+}
+
 export function keyDraftError(d: KeyDraft, options: AccessKeyOptions | null): string | null {
   if (!d.name.trim()) return 'Dê um nome para lembrar onde a chave vai ser usada.';
   if (d.name.trim().length > 80) return 'Use um nome com até 80 caracteres.';
   if (!d.scopes.length) return 'Escolha ao menos uma permissão.';
   if (!d.days || d.days <= 0) return 'Escolha a validade.';
-  if (options && d.days > options.maxDays) return `A validade máxima é de ${options.maxDays} dias.`;
+  if (options && d.days > options.maxDays) return `A validade máxima é de ${dayLabel(options.maxDays)}.`;
   return null;
 }
 
@@ -185,4 +192,47 @@ export const LEGACY_CHECK_EVERY_MS = 3 * 60 * 60 * 1000;
  */
 export function legacyMachineUsages(items: LegacyUsage[]): LegacyUsage[] {
   return items.filter((u) => !['navegador', 'browser'].includes((u.origin ?? '').toLowerCase()));
+}
+
+/** Versão do executor que troca a chave antiga sozinho (credencial, skills e Claude Code). */
+export const EXECUTOR_MIGRATES_FROM = '1.20.0';
+
+/** Compara versões "a.b.c" (texto extra ignorado). */
+export function versionAtLeast(version: string | null | undefined, min: string): boolean {
+  const parse = (v: string) => v.split(/[^0-9]+/).filter(Boolean).slice(0, 3).map(Number);
+  if (!version) return false;
+  const a = parse(version), b = parse(min);
+  for (let i = 0; i < 3; i++) {
+    const x = a[i] ?? 0, y = b[i] ?? 0;
+    if (x !== y) return x > y;
+  }
+  return true;
+}
+
+export interface BannerWorker { status: string; online: boolean; agentVersion?: string | null; }
+
+/**
+ * O que o aviso de chave antiga mostra — sem pedir comando a quem tem executor (ele troca tudo sozinho):
+ * - `hidden`: nada pendente, ou a máquina já está com o executor que troca a chave (o uso antigo para sozinho);
+ * - `updating`: executor ligado mas antigo — ele se atualiza sozinho em instantes;
+ * - `offline`: tem executor, mas desligado — basta ligar a máquina com o PRMake;
+ * - `install`: sem executor — aí sim, instalar (tela de Skills);
+ * - `script`: a máquina está em dia, mas um script/integração da pessoa usa a chave antiga — criar uma nova em Minhas chaves.
+ */
+export type LegacyBannerState = 'hidden' | 'updating' | 'offline' | 'install' | 'script';
+
+const MACHINE_ORIGINS = ['executor', 'skills', 'mcp'];
+
+export function legacyBannerState(usages: LegacyUsage[], workers: BannerWorker[]): LegacyBannerState {
+  const pending = legacyMachineUsages(usages);
+  if (!pending.length) return 'hidden';
+  const machine = pending.some((u) => MACHINE_ORIGINS.includes((u.origin ?? '').toLowerCase()));
+  const others = pending.some((u) => !MACHINE_ORIGINS.includes((u.origin ?? '').toLowerCase()));
+  const alive = workers.filter((w) => w.status !== 'revoked');
+  const current = alive.some((w) => w.online && versionAtLeast(w.agentVersion, EXECUTOR_MIGRATES_FROM));
+  if (machine && !current) {
+    if (!alive.length) return 'install';
+    return alive.some((w) => w.online) ? 'updating' : 'offline';
+  }
+  return others ? 'script' : 'hidden';
 }
