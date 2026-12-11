@@ -298,12 +298,13 @@ type Tab = 'mine' | 'all' | 'legacy' | 'security';
   styles: [`
     :host { display: block; }
     .ak { display: flex; flex-direction: column; max-height: 92vh; color: var(--ds-text-1); font-family: var(--ds-font); }
-    .ak__head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 10px; }
+    .ak__head { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 16px 18px 10px; }
     .ak__titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .ak__title { margin: 0; font-size: var(--ds-fs-lg); font-weight: 750; }
     .ak__sub, .ak__muted { color: var(--ds-text-3); font-size: var(--ds-fs-sm); }
-    .ak__tabs { margin: 0 18px 6px; }
-    .ak__body { overflow: auto; padding: 8px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+    /* Cabeçalho e abas não encolhem com a lista longa: só o corpo rola. */
+    .ak__tabs { flex: 0 0 auto; margin: 0 18px 6px; }
+    .ak__body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
     .ak__toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .ak__grow { flex: 1; }
     .ak__list { display: flex; flex-direction: column; gap: 8px; }

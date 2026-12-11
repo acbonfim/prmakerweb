@@ -205,7 +205,10 @@ export class AuthService {
       return false;
     }
 
-    const credentials = JSON.stringify({ accessToken: access.accessToken, refreshToken: access.refreshToken });
+    // 0130: manda a chave da sessão atual — a auth emite outra e faz esta vencer em 5 min (uma sessão por navegador).
+    const currentKey = this._storageService.getItem('apiKey');
+    const credentials = JSON.stringify({ accessToken: access.accessToken, refreshToken: access.refreshToken,
+      apiKey: typeof currentKey === 'string' ? currentKey : null });
     try {
       const refreshRes: any = await firstValueFrom(
         this.http.post<AuthenticatedResponse>(`${this.baseUrl}user/RefreshToken`, credentials, {
