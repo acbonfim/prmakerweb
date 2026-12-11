@@ -1,4 +1,4 @@
-import { analysisDeliverables, cardHandledByItems, isAnalysisItem, isHandlingItem, isInitialAnalysisItem, pickAnalysisFile } from './analysis-overview';
+import { analysisDeliverables, cardHandledByItems, isAnalysisItem, isHandlingItem, isInitialAnalysisItem, pickAnalysisFile, sessionView } from './analysis-overview';
 import { WorkItemFile } from './work-item-files';
 
 const file = (name: string, kind = 'analysis', at = '2026-11-11T14:00:00Z', source: WorkItemFile['source'] = 'plan'): WorkItemFile =>
@@ -55,5 +55,27 @@ describe('analysis-overview (card 78262)', () => {
     expect(cardHandledByItems([fix, data])).toBeTrue();
     expect(cardHandledByItems([{ type: 'analysis', status: 'running', planId: null }])).toBeFalse();
     expect(cardHandledByItems([])).toBeFalse();
+  });
+});
+
+describe('sessionView (a análise abre na Sessão de execução)', () => {
+  it('sem a análise escrita: sempre a execução', () => {
+    expect(sessionView(null, false, 'waiting')).toBe('run');
+    expect(sessionView('analysis', false, 'completed')).toBe('run');
+  });
+
+  it('com a análise: abre nela quando o Claude para (esperando a decisão ou concluído)', () => {
+    expect(sessionView(null, true, 'waiting')).toBe('analysis');
+    expect(sessionView(null, true, 'completed')).toBe('analysis');
+  });
+
+  it('trabalhando ou na fila: mostra a execução', () => {
+    expect(sessionView(null, true, 'running')).toBe('run');
+    expect(sessionView(null, true, 'queued')).toBe('run');
+  });
+
+  it('a escolha da pessoa vale por cima', () => {
+    expect(sessionView('run', true, 'waiting')).toBe('run');
+    expect(sessionView('analysis', true, 'running')).toBe('analysis');
   });
 });
