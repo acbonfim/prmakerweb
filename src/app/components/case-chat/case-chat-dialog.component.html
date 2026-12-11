@@ -156,7 +156,7 @@
                     }
                     @if (m.text) { <div class="plan-md msg__text" [innerHTML]="m.text | planMarkdown:'case'"></div> }
                     @if (m.authorKind === 'specialist' && m.choice; as ch) {
-                      <app-case-choice [choice]="ch" [busy]="choosing() === m.id" (answer)="answerChoice(m, $event)"></app-case-choice>
+                      <app-case-choice [choice]="ch" [text]="m.text" [busy]="choosing() === m.id" (answer)="answerChoice(m, $event)"></app-case-choice>
                     }
                     @if (m.localFiles?.length) {
                       <div class="msg__files">

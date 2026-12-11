@@ -315,20 +315,6 @@ export class MakoService {
   setTaskOptions(id: string, options: { prAuthors?: string[] | null; prAuthorLogins?: string[] | null; repos?: string[] | null }): Observable<MakoTask> {
     return this.http.put<MakoTask>(`${this.baseUrl}/tasks/${id}/options`, options);
   }
-
-  // ── PRs para revisar (0133: pela caixa de PRs — vale também para PR aberto direto no GitHub) ─────────────
-
-  approvePr(pr: PrRef, comment?: string): Observable<{ ok: boolean; url?: string }> {
-    return this.http.post<{ ok: boolean; url?: string }>(`${environment.apiUrl}PrInbox/approve`, { ...pr, comment: comment ?? null });
-  }
-
-  mergePr(pr: PrRef, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean; sha?: string }> {
-    return this.http.post<{ ok: boolean; sha?: string }>(`${environment.apiUrl}PrInbox/merge`, { ...pr, method });
-  }
-
-  autoMergePr(pr: PrRef, enabled: boolean, method: 'merge' | 'squash' | 'rebase' = 'merge'): Observable<{ ok: boolean }> {
-    return this.http.post<{ ok: boolean }>(`${environment.apiUrl}PrInbox/auto-merge`, { ...pr, enabled, method });
-  }
 }
 
 /**
@@ -348,4 +334,3 @@ export function keepHighlights(prev: MakoFeed | null, next: MakoFeed, unreadAtOp
 }
 
 /** 0133: PR pelo repositório e número (e o registro do PRMake, quando há). */
-export interface PrRef { repository: string; number: number; prId?: number | null; }

@@ -1,20 +1,17 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { CdkOverlayOrigin } from '@angular/cdk/overlay';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Observable, firstValueFrom } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { CcPopoverComponent } from '../popover/cc-popover.component';
-import { GitDiffViewerComponent } from '../git-diff-viewer/git-diff-viewer';
-import { ConfirmDialogComponent } from '../confirmDialog/confirmDialog.component';
+import { PrActionsComponent } from './pr-actions.component';
+import { openPrDiffDialog } from './pr-diff-dialog.component';
 import { openMakoExpanded } from '../mako/open-mako';
 import { PrInboxItem, PrInboxService, reviewState, sortByArrival } from '../../services/pr-inbox.service';
-import { MakoService, PrRef } from '../../services/mako.service';
+import { prReviewPrompt } from '../../services/pr-review.prompt';
+import { MakoService } from '../../services/mako.service';
 import { CaseChatStore } from '../../services/case-chat-store.service';
 import { RoleService } from '../../services/role.service';
 import { ageText, fullDate } from '../../services/mako.logic';
@@ -22,13 +19,15 @@ import { ageText, fullDate } from '../../services/mako.logic';
 /**
  * 0133: ícone de PRs na barra do topo (ao lado do tradutor) — os PRs abertos do time esperando aprovação ou merge, por ordem de
  * chegada, inclusive os abertos direto no GitHub. Segue os filtros do Mako (monitor "PRs para revisar": autores, repositórios).
- * Em cada PR: diff completo, revisar com IA (na conversa do Mako), aprovar, mesclar e ligar/desligar o auto-merge — tudo com a
+ * Em cada PR: diff em tela grande, revisar com IA (na conversa do Mako: Base Solvace, banco quando precisa e código; no fim, os
+ * botões para publicar a análise no PR) e o botão Aprovar ▾ (mesclar, auto-merge, pedir mudanças, comentar, fechar) — cada ação
+ * com comentário em markdown, seguindo as regras do GitHub (a branch que exige aprovação só libera o merge depois dela), com a
  * integração do GitHub de quem clica. Aparece para quem desenvolve (user, support, admin).
  */
 @Component({
   selector: 'app-pr-inbox-launcher',
   standalone: true,
-  imports: [CdkOverlayOrigin, CcPopoverComponent, GitDiffViewerComponent, MatIconModule, MatButtonModule, MatTooltipModule, MatProgressSpinnerModule],
+  imports: [CdkOverlayOrigin, CcPopoverComponent, PrActionsComponent, MatIconModule, MatButtonModule, MatTooltipModule],
   template: `
     @if (visible()) {
       <button type="button" class="pil" [class.pil--open]="open()" [class.pil--news]="count() > 0"
@@ -46,8 +45,9 @@ import { ageText, fullDate } from '../../services/mako.logic';
             <small>{{ box()?.filters ? 'Filtros do Mako: ' + box()?.filters : 'Todo o time · ' + (box()?.repos?.length ?? 0) + ' repositório(s)' }}</small>
           </div>
           <button mat-icon-button type="button" (click)="filters()" matTooltip="De quem e de quais repositórios (filtros do Mako)" aria-label="Filtros"><mat-icon>tune</mat-icon></button>
-          <button mat-icon-button type="button" (click)="reload()" [disabled]="inbox.loading()" matTooltip="Atualizar agora" aria-label="Atualizar">
-            @if (inbox.loading()) { <mat-spinner diameter="18"></mat-spinner> } @else { <mat-icon>refresh</mat-icon> }
+          <button mat-icon-button type="button" (click)="reload()" [disabled]="inbox.loading()" matTooltip="Atualizar agora" aria-label="Atualizar"
+                  [attr.aria-busy]="inbox.loading()">
+            <mat-icon class="pip__refresh" [class.pip__refresh--on]="inbox.loading()">refresh</mat-icon>
           </button>
         </header>
 
@@ -88,27 +88,20 @@ import { ageText, fullDate } from '../../services/mako.logic';
                     @if (p.autoMerge) { <span class="pr__chip" data-tone="ok" [matTooltip]="p.autoMergeBy ? 'Ligado por ' + p.autoMergeBy : ''"><mat-icon>bolt</mat-icon>auto-merge</span> }
                     @if (p.draft) { <span class="pr__chip">rascunho</span> }
                     @if (!p.prId) { <span class="pr__chip" matTooltip="Aberto direto no GitHub (fora do PRMake)">GitHub</span> }
+                    @if (p.rules?.summary && !p.autoMerge) {
+                      <span class="pr__chip" [attr.data-tone]="p.rules?.merge?.ok ? 'ok' : 'wait'" matTooltip="Regras da branch no GitHub">
+                        <mat-icon>{{ p.rules?.merge?.ok ? 'verified' : 'shield' }}</mat-icon>{{ p.rules?.summary }}</span>
+                    }
                   </div>
                 </div>
               </div>
               <div class="pr__actions">
-                <button mat-stroked-button type="button" (click)="toggleDiff(p)"><mat-icon>difference</mat-icon>{{ diffKey() === key(p) ? 'Fechar diff' : 'Ver diff' }}</button>
-                <button mat-stroked-button type="button" (click)="review(p)"><mat-icon>auto_awesome</mat-icon>Revisar com IA</button>
-                @if (!p.mine && p.reviews?.mine !== 'APPROVED') {
-                  <button mat-stroked-button type="button" class="pr__approve" (click)="approve(p)" [disabled]="busy() === key(p)"><mat-icon>check_circle</mat-icon>Aprovar</button>
-                }
-                <button mat-flat-button type="button" class="pr__merge" (click)="merge(p)" [disabled]="busy() === key(p)"><mat-icon>call_merge</mat-icon>Mesclar</button>
-                <button mat-stroked-button type="button" (click)="autoMerge(p)" [disabled]="busy() === key(p)"
-                        [matTooltip]="p.autoMerge ? 'Desligar o auto-merge' : 'O GitHub mescla sozinho quando estiver aprovado e com os checks em dia'">
-                  <mat-icon>bolt</mat-icon>{{ p.autoMerge ? 'Tirar auto-merge' : 'Auto-merge' }}</button>
+                <button mat-stroked-button type="button" (click)="openDiff(p)"><mat-icon>difference</mat-icon>Ver diff</button>
+                <button mat-stroked-button type="button" (click)="review(p)"
+                        matTooltip="O Mako revisa com a Base Solvace, o banco (quando precisa) e o código, e no fim pergunta se você aprova, pede mudanças ou comenta no PR"
+                        matTooltipClass="plan-tooltip"><mat-icon>auto_awesome</mat-icon>Revisar com IA</button>
+                <app-pr-actions [pr]="p" (done)="acted()"></app-pr-actions>
               </div>
-              @if (diffKey() === key(p)) {
-                <div class="pr__diff">
-                  @if (diff(); as d) { <app-git-diff-viewer [commitData]="d"></app-git-diff-viewer> }
-                  @else if (diffError()) { <span class="pr__msg">{{ diffError() }}</span> }
-                  @else { <span class="pr__msg">Abrindo o diff…</span> }
-                </div>
-              }
             </article>
           } @empty {
             <div class="pip__empty">
@@ -172,11 +165,10 @@ import { ageText, fullDate } from '../../services/mako.logic';
     .pr__chip[data-tone='wait'] { color: var(--lt-ffb454, #ffb454); background: color-mix(in srgb, var(--lt-ffb454, #ffb454) 14%, transparent); }
     .pr__actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0 42px; }
     .pr__actions button { --mdc-outlined-button-container-height: 30px; --mdc-filled-button-container-height: 30px; font-size: 12.5px; }
-    .pr__approve { color: var(--lt-3fb950, #3fb950) !important; }
-    .pr__merge { background: var(--lt-8957e5, #8957e5) !important; color: #fff !important; }
-    .pr__diff { margin: 10px 0 0 42px; max-height: 460px; overflow: auto; border-radius: 10px; background: var(--lt-161b22, #161b22); }
-    .pr__msg { display: block; padding: 12px; font-size: 13px; opacity: .8; }
-    @media (max-width: 576px) { .pr__actions, .pr__diff { margin-left: 0; } }
+    .pip__refresh { transform-origin: 50% 50%; }
+    .pip__refresh--on { will-change: transform; animation: wie-spin .9s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { .pip__refresh--on { animation: none; opacity: .5; } }
+    @media (max-width: 576px) { .pr__actions { margin-left: 0; } }
   `]
 })
 export class PrInboxLauncherComponent {
@@ -184,7 +176,6 @@ export class PrInboxLauncherComponent {
   private mako = inject(MakoService);
   private store = inject(CaseChatStore);
   private roles = inject(RoleService);
-  private http = inject(HttpClient);
   private dialog = inject(MatDialog);
   private snack = inject(MatSnackBar);
   private readonly pop = viewChild<CcPopoverComponent>('pop');
@@ -196,10 +187,6 @@ export class PrInboxLauncherComponent {
   readonly open = signal(false);
   readonly tab = signal<'review' | 'mine'>('review');
   readonly oldestFirst = signal(false);
-  readonly busy = signal<string | null>(null);
-  readonly diffKey = signal<string | null>(null);
-  readonly diff = signal<unknown | null>(null);
-  readonly diffError = signal<string | null>(null);
   readonly list = computed(() => sortByArrival((this.tab() === 'review' ? this.box()?.toReview : this.box()?.mine) ?? [], this.oldestFirst()));
   readonly tip = computed(() => {
     const n = this.count();
@@ -234,49 +221,28 @@ export class PrInboxLauncherComponent {
   age(iso: string): string { return ageText(iso, this.mako.now()); }
   full(iso: string): string { return fullDate(iso); }
 
-  async toggleDiff(p: PrInboxItem): Promise<void> {
-    const k = this.key(p);
-    if (this.diffKey() === k) { this.diffKey.set(null); return; }
-    this.diffKey.set(k);
-    this.diff.set(null);
-    this.diffError.set(null);
-    try {
-      const params = new HttpParams().set('base', p.target).set('head', p.source).set('repository', p.repository);
-      const d = await firstValueFrom(this.http.get(`${environment.apiUrl}GitHub/compare`, { params }));
-      if (this.diffKey() === k) this.diff.set(d);
-    } catch (e: any) {
-      if (this.diffKey() === k) this.diffError.set(e?.error?.error ?? 'Não consegui abrir o diff agora.');
-    }
+  /** Diff em tela grande; a ação feita pelo rodapé atualiza a lista. */
+  async openDiff(p: PrInboxItem): Promise<void> {
+    const done = await openPrDiffDialog(this.dialog, { pr: { ...p, author: p.authorName } });
+    if (done) this.acted();
   }
 
-  /** Revisar com IA: a conversa do Mako com o pedido de revisão (ele lê o diff e a Base Solvace; quem decide é você). */
+  /**
+   * Revisar com IA: a conversa do Mako com o pedido de revisão completa (Base Solvace, banco quando precisa, código). No fim ele
+   * pergunta com os botões do PR; o clique abre a caixa de comentário com a análise e a ação vai ao GitHub com a sua conta.
+   */
   async review(p: PrInboxItem): Promise<void> {
     const k = this.mako.state()?.key;
     if (!k) { this.snack.open('O Mako ainda está carregando — tente de novo em instantes.', 'Ok', { duration: 3000 }); return; }
-    const card = p.card ? `card #${p.card}, ` : '';
     this.store.send(k, 'Revisa comigo?', undefined, {
       key: 'feed-pr-review', icon: 'rate_review', title: `${this.short(p.repository)} #${p.number} — ${p.title}`, subtitle: `${p.source} → ${p.target} · ${p.authorName}`,
-      prompt: `Revise o PR ${p.url} (${card}${p.source} → ${p.target}): leia o diff, confira com a Base Solvace/engenharia reversa as regras que ele toca ` +
-        'e me diga os riscos, o que está bom e o que pedir de ajuste. Não aprove nem mescle — eu decido.'
+      prompt: prReviewPrompt(p)
     });
     this.pop()?.close();
     await openMakoExpanded(this.dialog, this.origin, 'conversa');
   }
 
-  async approve(p: PrInboxItem): Promise<void> {
-    if (!await this.confirm('Aprovar o PR', `Aprovar o PR ${this.short(p.repository)} #${p.number} no GitHub com a sua conta?`)) return;
-    this.act(p, this.mako.approvePr(this.ref(p)), 'PR aprovado.');
-  }
-
-  async merge(p: PrInboxItem): Promise<void> {
-    if (!await this.confirm('Mesclar o PR', `Mesclar o PR ${this.short(p.repository)} #${p.number} (${p.source} → ${p.target}) com a sua conta? O GitHub confere a proteção da branch.`)) return;
-    this.act(p, this.mako.mergePr(this.ref(p)), 'PR mesclado.');
-  }
-
-  autoMerge(p: PrInboxItem): void {
-    const on = !p.autoMerge;
-    this.act(p, this.mako.autoMergePr(this.ref(p), on), on ? 'Auto-merge ligado: o GitHub mescla quando estiver pronto.' : 'Auto-merge desligado.');
-  }
+  acted(): void { this.inbox.refresh(); }
 
   /** Filtros do PR = os do monitor "PRs para revisar" do Mako (aba Sugestões). */
   async filters(): Promise<void> {
@@ -287,19 +253,5 @@ export class PrInboxLauncherComponent {
   async openCard(card: string): Promise<void> {
     const { openDevOpsCardDialog } = await import('../devops/devops-card-dialog.component');
     openDevOpsCardDialog(this.dialog, { cardId: card, context: 'workbench' });
-  }
-
-  private ref(p: PrInboxItem): PrRef { return { repository: p.repository, number: p.number, prId: p.prId ?? null }; }
-
-  private act(p: PrInboxItem, obs: Observable<unknown>, ok: string): void {
-    this.busy.set(this.key(p));
-    obs.subscribe({
-      next: () => { this.busy.set(null); this.snack.open(ok, 'Ok', { duration: 4000 }); this.inbox.refresh(); },
-      error: (e) => { this.busy.set(null); this.snack.open(e?.error?.error ?? 'O GitHub recusou — confira o PR.', 'Ok', { duration: 7000 }); }
-    });
-  }
-
-  private confirm(title: string, message: string): Promise<boolean> {
-    return firstValueFrom(this.dialog.open(ConfirmDialogComponent, { data: { title, description: message, labelCancel: 'Cancelar', labelConfirm: title }, width: '420px' }).afterClosed()).then((ok) => !!ok);
   }
 }

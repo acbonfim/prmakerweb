@@ -86,6 +86,15 @@ export interface CaseChoice {
   otherLabel?: string | null;
   answer?: CaseChoiceAnswer | null;
   closedAt?: string | null;
+  /** Revisão de PR: os botões agem no GitHub pela tela (caixa de comentário com a análise, conta de quem clica). */
+  pr?: CaseChoicePr | null;
+}
+
+export interface CaseChoicePr {
+  repository: string;
+  number: number;
+  url?: string | null;
+  recommend?: string | null;
 }
 
 export interface CaseChoicePick {

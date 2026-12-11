@@ -76,3 +76,30 @@ export function diffStats(lines: DiffLine[]): { additions: number; deletions: nu
   }
   return { additions, deletions };
 }
+
+/** Uma linha da vista lado a lado: índices em `lines` (antes à esquerda, depois à direita; `info` = cabeçalho do trecho). */
+export interface SplitRow {
+  info?: number;
+  left?: number;
+  right?: number;
+}
+
+/**
+ * Vista lado a lado (como o "Split" do GitHub): contexto nos dois lados; cada bloco de remoções seguido de adições vira pares
+ * linha a linha (o que sobra fica com o outro lado vazio).
+ */
+export function splitRows(lines: DiffLine[]): SplitRow[] {
+  const rows: SplitRow[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.type === 'info') { rows.push({ info: i++ }); continue; }
+    if (l.type === 'context') { rows.push({ left: i, right: i }); i++; continue; }
+    const dels: number[] = [];
+    const adds: number[] = [];
+    while (i < lines.length && lines[i].type === 'deletion') dels.push(i++);
+    while (i < lines.length && lines[i].type === 'addition') adds.push(i++);
+    for (let k = 0; k < Math.max(dels.length, adds.length); k++) rows.push({ left: dels[k], right: adds[k] });
+  }
+  return rows;
+}
