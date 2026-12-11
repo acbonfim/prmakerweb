@@ -40,6 +40,15 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
         <div class="mfi__read" [class.mfi__read--open]="expanded()">
           <h3 class="mfi__title">{{ i.title }}</h3>
           @if (i.body) { <div class="mfi__body" #body [innerHTML]="i.body | planMarkdown:'case'"></div> }
+          <!-- O Mako leu o card/PR inteiro e resumiu o que estão pedindo e o que você faz (no compacto, junto do "ver mais"). -->
+          @if (i.digest) {
+            <div class="mfi__digest">
+              <span class="mfi__digest-head"><mat-icon>auto_awesome</mat-icon>Resumo do Mako</span>
+              <div class="mfi__digest-text" #digest [innerHTML]="i.digest | planMarkdown:'case'"></div>
+            </div>
+          } @else if (i.digestPending && !i.resolvedAt) {
+            <div class="mfi__digest mfi__digest--pending" role="status"><mat-icon>auto_awesome</mat-icon>O Mako está lendo e vai resumir aqui…</div>
+          }
         </div>
         @if (compact() && long()) {
           <button type="button" class="mfi__more" (click)="toggleMore()" [attr.aria-expanded]="expanded()"
@@ -181,6 +190,23 @@ type PrWidget = { type: 'pr'; prId: number; repository: string; number: number; 
     .mfi__more:focus-visible { outline: 2px solid color-mix(in srgb, var(--ds-accent) 70%, transparent); outline-offset: 1px; }
     .mfi__more mat-icon { font-size: 16px; width: 16px; height: 16px; }
     .mfi__body :is(p, ul) { margin: 0 0 6px; } .mfi__body a { color: var(--lt-58a6ff, #58a6ff); }
+    .mfi__digest { margin-top: 8px; padding: 9px 12px 10px; border-radius: 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere;
+      background: color-mix(in srgb, var(--ds-accent, #bc8cff) 9%, transparent); border: 1px solid color-mix(in srgb, var(--ds-accent, #bc8cff) 22%, transparent);
+      color: var(--mat-sys-on-surface); }
+    .mfi__digest-head { display: flex; align-items: center; gap: 5px; margin-bottom: 3px; font-size: 11.5px; font-weight: 700; letter-spacing: .02em;
+      text-transform: uppercase; color: var(--ds-accent, #bc8cff); }
+    .mfi__digest mat-icon { font-size: 15px; width: 15px; height: 15px; flex: none; }
+    /* O resumo chega por innerHTML (sem o atributo do componente): ::ng-deep só dentro do bloco. */
+    .mfi__digest-text ::ng-deep :is(p, ul, ol) { margin: 0 0 6px; }
+    .mfi__digest-text ::ng-deep > :last-child { margin-bottom: 0; }
+    .mfi__digest-text ::ng-deep a { color: var(--lt-58a6ff, #58a6ff); }
+    .mfi__digest--pending { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ds-text-2); border-style: dashed;
+      background: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--ds-accent, #bc8cff) 12%, transparent) 50%, transparent 80%);
+      background-size: 220% 100%; animation: live-shimmer 2.4s linear infinite; }
+    .mfi__digest--pending mat-icon { color: var(--ds-accent, #bc8cff); }
+    .mfi--compact .mfi__digest { font-size: 13px; padding: 7px 10px 8px; }
+    .mfi--compact .mfi__read:not(.mfi__read--open) .mfi__digest-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (prefers-reduced-motion: reduce) { .mfi__digest--pending { animation: none; } }
 
     .mfw { margin: 10px 0 4px; border-radius: 16px; border: 1px solid rgb(var(--ink-rgb) / .1); background: linear-gradient(160deg, var(--lt-2b3138, #2b3138), var(--lt-22272e, #22272e));
       position: relative; overflow: hidden; color: var(--mat-sys-on-surface); }
@@ -281,15 +307,16 @@ export class MakoFeedItemComponent {
   readonly diffOpen = signal(false);
   /** 0127: "ver mais" no compacto (o botão abre e fecha). */
   readonly expanded = signal(false);
-  readonly plain = computed(() => [this.item().title, plainText(this.item().body ?? '')].filter(Boolean).join('\n\n'));
+  readonly plain = computed(() => [this.item().title, plainText(this.item().body ?? ''), plainText(this.item().digest ?? '')].filter(Boolean).join('\n\n'));
   /** Medido na tela: o texto passou das 3 linhas do compacto (ou já está aberto). */
   readonly long = signal(false);
   private readonly bodyEl = viewChild<ElementRef<HTMLElement>>('body');
+  private readonly digestEl = viewChild<ElementRef<HTMLElement>>('digest');
   private readonly measure = afterRenderEffect(() => {
     this.item(); this.compact();
-    const el = this.bodyEl()?.nativeElement;
-    if (!el || !this.compact() || this.expanded()) return;
-    this.long.set(el.scrollHeight > el.clientHeight + 2);
+    if (!this.compact() || this.expanded()) return;
+    const cut = (el?: HTMLElement) => !!el && el.scrollHeight > el.clientHeight + 2;
+    this.long.set(cut(this.bodyEl()?.nativeElement) || cut(this.digestEl()?.nativeElement));
   });
 
   toggleMore(): void {
