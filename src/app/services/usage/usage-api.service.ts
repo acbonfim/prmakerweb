@@ -3,7 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
-  UsageEventItem, UsageLastSeen, UsageLoginItem, UsagePage, UsageSessionItem, UsageSummary, UsageUserDetail,
+  ExternalSummary, UsageEventItem, UsageLastSeen, UsageLoginItem, UsagePage, UsageSessionItem, UsageSummary, UsageUserDetail,
 } from './usage.model';
 
 export interface UsageFilter {
@@ -39,6 +39,13 @@ export class UsageApiService {
 
   events(f: UsageFilter): Observable<UsagePage<UsageEventItem>> {
     return this.http.get<UsagePage<UsageEventItem>>(`${this.base}/events`, { params: this.params(f) });
+  }
+
+  /** 0135: uso por fora da tela (executor, MCP, skills, API). */
+  external(f: UsageFilter & { channel?: string | null }): Observable<ExternalSummary> {
+    let params = this.params({ from: f.from, to: f.to, user: f.user }, true);
+    if (f.channel) params = params.set('channel', f.channel);
+    return this.http.get<ExternalSummary>(`${this.base}/external`, { params });
   }
 
   lastSeen(): Observable<UsageLastSeen[]> {

@@ -13,6 +13,11 @@ const IGNORE = /\/(Usage|RealTime)\/|oauth\/login|RefreshToken|refresh-token/i;
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 /** POSTs que só leem (listagens/buscas): contam como leitura, não como ação. */
 const READ_ONLY_POST = /user\/GetAll|PhotosByExternalIds|\/search\b|\/query\b|\/Translation$/i;
+/**
+ * 0135: requisição que começa até este tempo depois de uma interação real é da pessoa; depois disso é automática
+ * (atualização periódica, aba parada) — não marca "executando", não vira ação nem leitura lenta (erros continuam).
+ */
+const USER_INITIATED_WITHIN_MS = 15_000;
 
 /**
  * Dados de uso (0079): ações (chamadas que alteram dados), erros e leituras lentas para a API e para a auth viram
@@ -30,10 +35,13 @@ export class UsageInterceptor implements HttpInterceptor {
     const started = performance.now();
     const method = req.method.toUpperCase();
     const { area, name } = describeEndpoint(method, req.url, this.bases);
+    const byUser = this.tracker.interactedWithin(USER_INITIATED_WITHIN_MS);
     let release: (() => void) | null = null;
-    const busyTimer = setTimeout(() => {
-      release = this.tracker.busy(`${area} (${method === 'GET' ? 'carregando' : 'processando'})`);
-    }, BUSY_AFTER_MS);
+    const busyTimer = byUser
+      ? setTimeout(() => {
+          release = this.tracker.busy(`${area} (${method === 'GET' ? 'carregando' : 'processando'})`);
+        }, BUSY_AFTER_MS)
+      : undefined;
     let status: number | null = null;
     let failed = false;
 
@@ -55,6 +63,8 @@ export class UsageInterceptor implements HttpInterceptor {
         try {
           if (failed || (status != null && status >= 400)) {
             this.tracker.record('error', name, area, status, duration);
+          } else if (!byUser) {
+            /* automática: não é ação nem espera da pessoa */
           } else if (MUTATING.has(method) && !READ_ONLY_POST.test(req.url)) {
             this.tracker.record('action', name, area, status, duration);
           } else if (duration >= SLOW_READ_MS) {

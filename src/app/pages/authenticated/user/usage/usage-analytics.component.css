@@ -162,3 +162,15 @@
   .charts { grid-template-columns: 1fr; }
   .f-field select, .f-field input { min-width: 120px; }
 }
+
+/* 0135: Em tela × Por fora */
+.usage-views { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.usage-views__item { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--cc-surface-border); background: var(--surface-1);
+  color: var(--cc-text-2); font: inherit; font-size: 13.5px; padding: 6px 14px; border-radius: 10px; cursor: pointer; }
+.usage-views__item mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.usage-views__item:hover { color: var(--cc-text-1); }
+.usage-views__item.on { background: color-mix(in srgb, var(--mat-sys-primary) 22%, transparent); color: var(--cc-text-1); font-weight: 600;
+  border-color: color-mix(in srgb, var(--mat-sys-primary) 45%, transparent); }
+.usage-views__hint { flex: 1 1 260px; min-width: 0; }
+.chan { display: inline-block; font-size: 11.5px; padding: 1px 8px; margin: 1px 4px 1px 0; border-radius: 9px; white-space: nowrap;
+  background: color-mix(in srgb, var(--mat-sys-primary) 14%, transparent); }

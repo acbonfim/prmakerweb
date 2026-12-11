@@ -285,6 +285,9 @@
 }
 .presence-row:hover { background: color-mix(in srgb, var(--mat-sys-on-surface) 9%, transparent); }
 .presence-row app-presence-badge { flex: 1; min-width: 0; }
+.external-line { display: flex; align-items: center; gap: 4px; margin: -2px 0 0 10px; font-size: 11.5px; color: var(--cc-text-3); min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.external-line mat-icon { font-size: 14px; width: 14px; height: 14px; flex-shrink: 0; }
 .presence-row__go { font-size: 18px; width: 18px; height: 18px; opacity: 0.6; }
 
 /* Celular (0043): título e ações sem quebrar o botão em duas linhas. */

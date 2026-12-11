@@ -14,12 +14,15 @@ import { UserAvatarComponent } from '../../../../components/user-avatar/user-ava
 import { PresenceService, UserPresence } from '../../../../services/usage/presence.service';
 import { UsageApiService, UsageFilter } from '../../../../services/usage/usage-api.service';
 import {
+  EXTERNAL_CHANNEL_HINT, EXTERNAL_CHANNEL_LABEL, ExternalSummary, KEY_KIND_LABEL, channelLabel,
   EVENT_KIND_LABEL, LOGIN_REASON_LABEL, PRESENCE_LABEL, UsageEventItem, UsageEventKind, UsageLoginItem, UsageNamedCount, UsageSessionItem,
   UsageSummary, UsageUserStat, formatAgo, formatDateTime, formatDuration,
 } from '../../../../services/usage/usage.model';
 import { UserSessionDialogComponent } from '../dialogs/user-session-dialog.component';
 
 type Period = '1' | '7' | '30' | '90' | 'custom';
+/** 0135: uso em tela (real) × uso por fora (executor, MCP, skills, API). */
+type View = 'screen' | 'external';
 type TableTab = 'logins' | 'sessions' | 'events';
 type UserSort = keyof Pick<UsageUserStat, 'userName' | 'sessions' | 'logins' | 'foregroundMs' | 'views' | 'actions' | 'errors' | 'lastSeenAt'>;
 
@@ -29,7 +32,8 @@ const STATUS_FAIL = '#d03b3b';
 
 /**
  * Análise de uso (0079, admin): quem está online agora, indicadores, gráficos e tabelas de logins, sessões e eventos.
- * Tudo sob demanda (só ao abrir/filtrar); a agregação é feita no banco pela API.
+ * Tudo sob demanda (só ao abrir/filtrar); a agregação é feita no banco pela API. 0135: duas abas — "Em tela" (interação
+ * real; é o que conta como online e último acesso) e "Por fora" (executor, Claude pelo MCP, skills e scripts).
  */
 @Component({
   selector: 'app-usage-analytics',
@@ -84,6 +88,44 @@ export class UsageAnalyticsComponent implements OnInit, OnDestroy {
 
   // ---- derivados ----
   readonly kpis = computed(() => this.summary()?.kpis ?? null);
+
+  // ---- por fora (0135) ----
+  readonly view = signal<View>('screen');
+  readonly channelFilter = signal<string>('');
+  readonly external = signal<ExternalSummary | null>(null);
+  readonly externalLoading = signal(false);
+  readonly externalError = signal<string | null>(null);
+  readonly channelOptions = Object.entries(EXTERNAL_CHANNEL_LABEL).map(([key, label]) => ({ key, label }));
+  private readonly externalDays = computed(() => new Map((this.external()?.days ?? []).map((d) => [d.day.slice(0, 10), d])));
+  readonly externalBars = computed<BarDatum[]>(() =>
+    this.dayKeys().map((k) => {
+      const d = this.externalDays().get(k);
+      return { label: this.shortDay(k), title: this.longDay(k), values: [Math.max(0, (d?.requests ?? 0) - (d?.errors ?? 0)), d?.errors ?? 0] };
+    }));
+  /** Por fora agora, uma linha por pessoa (os canais juntos). */
+  readonly externalNow = computed(() => {
+    const byUser = new Map<string, { userExternalId: string; userName: string; channels: string[]; area: string; requests: number; lastAt: string }>();
+    for (const n of this.external()?.now ?? []) {
+      const cur = byUser.get(n.userExternalId);
+      if (!cur) {
+        byUser.set(n.userExternalId, { userExternalId: n.userExternalId, userName: n.userName, channels: [n.channel], area: n.area, requests: n.requests, lastAt: n.lastAt });
+        continue;
+      }
+      cur.channels.push(n.channel);
+      cur.requests += n.requests;
+      if (Date.parse(n.lastAt) > Date.parse(cur.lastAt)) { cur.lastAt = n.lastAt; cur.area = n.area; }
+    }
+    return [...byUser.values()].sort((a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt));
+  });
+  readonly externalSeries: BarSeries[] = [{ name: 'Chamadas', color: SERIES_BLUE }, { name: 'Com erro', color: STATUS_FAIL }];
+  readonly channelBars = computed(() => (this.external()?.channels ?? []).map((c) => ({
+    label: channelLabel(c.channel), value: c.requests, text: `${this.num(c.requests)}`,
+    tip: `${EXTERNAL_CHANNEL_HINT[c.channel] ?? ''} · ${this.num(c.requests)} chamadas · ${this.num(c.errors)} com erro · ${c.users ?? 0} pessoas`,
+  })));
+  readonly areaBars = computed(() => (this.external()?.areas ?? []).map((a) => ({
+    label: `${channelLabel(a.channel)} · ${a.area}`, value: a.requests, text: this.num(a.requests),
+    tip: `${this.num(a.requests)} chamadas · ${this.num(a.errors)} com erro · ${a.users} pessoas · média ${formatDuration(a.requests ? a.totalMs / a.requests : 0)}`,
+  })));
   readonly avgSessionMs = computed(() => {
     const k = this.kpis();
     return k ? (k.avgSessionMs ?? (k.avgSessionMinutes != null ? k.avgSessionMinutes * 60_000 : 0)) : 0;
@@ -180,6 +222,46 @@ export class UsageAnalyticsComponent implements OnInit, OnDestroy {
     this.reload();
   }
 
+  setView(v: View): void {
+    this.view.set(v);
+    if (v === 'external' && !this.external() && !this.externalLoading()) this.loadExternal();
+  }
+
+  setChannel(v: string): void {
+    this.channelFilter.set(v);
+    this.loadExternal();
+  }
+
+  loadExternal(): void {
+    this.externalLoading.set(true);
+    this.externalError.set(null);
+    this.api.external({ ...this.filter(), channel: this.channelFilter() || null }).subscribe({
+      next: (x) => {
+        this.external.set(x);
+        const users = new Map(this.userOptions().map((u) => [u.id, u]));
+        for (const u of x.users ?? []) if (u.userExternalId) users.set(u.userExternalId, users.get(u.userExternalId) ?? { id: u.userExternalId, name: u.userName || u.userExternalId });
+        this.userOptions.set([...users.values()].sort((a, b) => a.name.localeCompare(b.name)));
+        this.externalLoading.set(false);
+      },
+      error: () => {
+        this.externalLoading.set(false);
+        this.externalError.set('Não consegui carregar o uso por fora.');
+      },
+    });
+  }
+
+  channel(c: string | null | undefined): string {
+    return channelLabel(c);
+  }
+
+  channelHint(c: string | null | undefined): string {
+    return c ? EXTERNAL_CHANNEL_HINT[c] ?? '' : '';
+  }
+
+  keyKind(k: string): string {
+    return KEY_KIND_LABEL[k] ?? k;
+  }
+
   setScreen(v: string): void {
     this.screen.set(v);
     this.reload();
@@ -198,6 +280,7 @@ export class UsageAnalyticsComponent implements OnInit, OnDestroy {
     this.sessionFilter.set(null);
     this.eventSearch.set('');
     this.loginSuccess.set('');
+    this.channelFilter.set('');
     this.reload();
   }
 
@@ -216,6 +299,8 @@ export class UsageAnalyticsComponent implements OnInit, OnDestroy {
       },
     });
     this.loadTable(0);
+    if (this.view() === 'external') this.loadExternal();
+    else this.external.set(null);
   }
 
   setTab(t: TableTab): void {

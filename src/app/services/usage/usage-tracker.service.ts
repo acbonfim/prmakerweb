@@ -204,6 +204,14 @@ export class UsageTrackerService {
     };
   }
 
+  /**
+   * 0135: houve interação real (clique, tecla, rolagem, mouse) nos últimos `ms`? Requisição sem isso é automática
+   * (atualização periódica, tela parada): não marca "executando" nem vira ação.
+   */
+  interactedWithin(ms: number): boolean {
+    return Date.now() - this.lastInputAt <= ms;
+  }
+
   /** Registro vindo do interceptor HTTP. */
   record(kind: 'action' | 'error' | 'slow', name: string, detail: string | null, status: number | null, durationMs: number): void {
     if (!this.started) return;
@@ -435,6 +443,7 @@ export class UsageTrackerService {
         awayMs: Math.round(this.awayMs),
         ended,
         client: this.client,
+        lastInputAt: new Date(this.lastInputAt).toISOString(),
       },
       events,
     };
