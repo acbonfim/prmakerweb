@@ -7,7 +7,7 @@ import { tap } from "rxjs/internal/operators/tap";
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {GlobalService} from '../services/global.service';
 import {environment} from '../../environments/environment';
-import {apiKeyRejectionOf, rejectionEndsSession} from '../services/session/session-key.logic';
+import {apiKeyRejectionOf, loginReturnUrl, rejectionEndsSession} from '../services/session/session-key.logic';
 
 @Injectable({ providedIn: 'root' })
 
@@ -48,7 +48,7 @@ export class AuthInterceptor implements HttpInterceptor {
     this.storageService.cleanAccess();
     this.storageService.removeItem('apiKey');
     const current = this.router.url || '';
-    const returnUrl = current.startsWith('/auth/') ? current : undefined;
+    const returnUrl = loginReturnUrl(current) ?? undefined;
     void this.router.navigate(['/login'], { queryParams: { reason: rejection, returnUrl } });
     return true;
   }

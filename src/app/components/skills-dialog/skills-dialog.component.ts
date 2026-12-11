@@ -12,6 +12,7 @@ import { AccessKeysService } from '../../services/access-keys.service';
 import { DatePipe } from '@angular/common';
 import { GlobalService } from '../../services/global.service';
 import { saveBlob } from '../../services/execution-plan.service';
+import { claudeMcpCommands } from '../claude-connect-banner/claude-connect.logic';
 
 type InstallOs = 'unix' | 'windows';
 
@@ -130,6 +131,24 @@ interface SkillInfo {
         </section>
 
         <section class="sk__step">
+          <span class="sk__num"><mat-icon class="sk__num-icon">link</mat-icon></span>
+          <div class="sk__step-body">
+            <div class="sk__step-title">Claude Code sem o executor</div>
+            <p>Com o executor ligado nesta máquina não precisa disto: o PRMake mostra um aviso <strong>Autorizar</strong> e você só
+              clica em <strong>Permitir</strong>. Sem o executor, ligue o Claude Code ao PRMake com estes dois comandos — o segundo abre
+              o navegador para você clicar em <strong>Permitir</strong>:</p>
+            @for (c of claudeCommands; track c) {
+              <div class="sk__cmd sk__cmd--small">
+                <code>{{ c }}</code>
+                <div class="sk__cmd-actions">
+                  <button mat-icon-button (click)="copyText(c)" matTooltip="Copiar"><mat-icon>content_copy</mat-icon></button>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <section class="sk__step">
           <span class="sk__num sk__num--warn">4</span>
           <div class="sk__step-body">
             <div class="sk__step-title">Acesso de leitura aos bancos dos clientes</div>
@@ -211,6 +230,7 @@ interface SkillInfo {
     .sk__sub { font-size: 12px; color: color-mix(in srgb, var(--mat-sys-on-surface) 60%, transparent); }
     .sk__body { overflow-y: auto; padding: 16px 20px 20px; }
     .sk__step { display: flex; gap: 12px; margin-bottom: 16px; }
+    .sk__num-icon { font-size: 15px; width: 15px; height: 15px; }
     .sk__num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
       font-size: 12px; font-weight: 700; background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); }
     .sk__step-body { flex: 1; min-width: 0; }
@@ -253,6 +273,8 @@ interface SkillInfo {
   `]
 })
 export class SkillsDialogComponent implements OnInit {
+  /** 0131: ligar o Claude Code ao PRMake pelo navegador (Permitir) sem o executor. */
+  readonly claudeCommands = claudeMcpCommands(environment.apiUrl);
   private http = inject(HttpClient);
   private authService = inject(AuthService);
   private accessKeys = inject(AccessKeysService);

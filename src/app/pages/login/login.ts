@@ -22,7 +22,7 @@ import {MatInputModule} from '@angular/material/input';
 import { PasskeyService } from '../../services/passkey/passkey.service';
 import { PasskeyOfferDialogComponent } from '../../components/passkey/passkey-offer-dialog.component';
 import { IdleService } from '../../services/session/idle.service';
-import { sanitizeRememberedLogin, sessionEndedMessage } from '../../services/session/session-key.logic';
+import { loginReturnUrl, sanitizeRememberedLogin, sessionEndedMessage } from '../../services/session/session-key.logic';
 
 @Component({
     selector: 'login-login',
@@ -183,8 +183,8 @@ export class Login implements OnInit {
       // 0130: a chave da sessão venceu, foi revogada ou é antiga (ver AuthInterceptor).
       this.notice.set(sessionEndedMessage(reason));
     }
-    const url = q.get('returnUrl');
-    this.returnUrl = url && url.startsWith('/auth/') ? url : null;
+    // 0131: também a tela do "Permitir" do Claude Code (com o pedido na query).
+    this.returnUrl = loginReturnUrl(q.get('returnUrl'));
   }
 
   /** Com a biometria ativa neste aparelho, a tela abre pedindo só ela (onde o navegador deixa, já dispara). */
@@ -223,6 +223,8 @@ export class Login implements OnInit {
   /** Depois do login com senha: oferece a biometria se o aparelho tem, a pessoa não recusou e a configuração deixa. */
   private async offerPasskey(userName: string): Promise<void> {
     if (!this.idle.settings().passkeyOfferEnabled) return;
+    // 0131: indo para o "Permitir" do Claude Code, nada de janela por cima.
+    if (this.returnUrl?.startsWith('/oauth/')) return;
     if (!(await this.passkeys.shouldOffer(userName))) return;
     // Outra janela já aberta (ex.: "Primeiros passos"): a oferta espera ela fechar para não empilhar. O guia, por sua
     // vez, espera a oferta quando ela abre antes.
