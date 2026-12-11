@@ -21,7 +21,8 @@ import { MakoService } from '../../../services/mako.service';
 import {
   LEVEL_LABEL, MAKO_TABS, splitRead, MAKO_TAB_LABELS, MEMORY_KIND_LABEL, MEMORY_SOURCE_LABEL, MakoConnector, MakoFeedItem, MakoMemory,
   MakoPermissions, MakoPermissionState, MakoPrAuthor, MakoRun, MakoSuggestions, MakoTab, MakoTask, MakoTaskInput, MakoTracking,
-  MakoUsage, PERMISSION_STATE_LABEL, RUN_STATUS_LABEL, ageText, browserState, deviceLabel, stateLabel, tokens, usd
+  MakoUsage, PERMISSION_STATE_LABEL, RUN_STATUS_LABEL, ageText, browserState, deviceLabel, filterPrAuthors, prAuthorKey, prAuthorKeysOf,
+  prAuthorOptions, stateLabel, tokens, usd
 } from '../../../services/mako.logic';
 
 /** 0124: a visão expandida (painel grande por cima da tela, sem mudar a rota). */
@@ -77,6 +78,11 @@ export class MakoPageComponent implements OnInit {
   readonly prAuthors = signal<MakoPrAuthor[] | null>(null);
   readonly authorsTask = signal<string | null>(null);
   readonly authorsPicked = signal<string[]>([]);
+  /** Busca na escolha de autores (o time inteiro pode passar de 30 pessoas). */
+  readonly authorsSearch = signal('');
+  readonly authorsShown = computed(() => filterPrAuthors(this.prAuthors() ?? [], this.authorsSearch()));
+  readonly authorKey = prAuthorKey;
+  readonly authorsCount = (options: MakoTask['options']) => prAuthorKeysOf(options).length;
   /** 0133: repositórios do filtro de PRs (vazio = os do time). */
   readonly reposPicked = signal<string[]>([]);
   readonly teamRepos = signal<string[] | null>(null);
@@ -246,10 +252,11 @@ export class MakoPageComponent implements OnInit {
 
   // ── PRs para revisar: de quem receber (0124) ──────────────────────────────────────────────────
 
-  editAuthors(taskId: string | null | undefined, current: string[] | null | undefined): void {
+  editAuthors(taskId: string | null | undefined, options: MakoTask['options']): void {
     if (!taskId) return;
     this.authorsTask.set(this.authorsTask() === taskId ? null : taskId);
-    this.authorsPicked.set([...(current ?? [])]);
+    this.authorsPicked.set(prAuthorKeysOf(options));
+    this.authorsSearch.set('');
     const task = (this.tasksList() ?? this.tracking()?.tasks ?? []).find((t) => t.id === taskId);
     this.reposPicked.set([...(task?.options?.repos ?? [])]);
     if (!this.prAuthors()) this.mako.prAuthors().subscribe({ next: (a) => this.prAuthors.set(a), error: () => this.prAuthors.set([]) });
@@ -269,7 +276,7 @@ export class MakoPageComponent implements OnInit {
   saveAuthors(): void {
     const id = this.authorsTask();
     if (!id) return;
-    this.mako.setTaskOptions(id, { prAuthors: this.authorsPicked(), repos: this.reposPicked() }).subscribe({
+    this.mako.setTaskOptions(id, { ...prAuthorOptions(this.authorsPicked()), repos: this.reposPicked() }).subscribe({
       next: () => {
         this.authorsTask.set(null);
         this.snack.open(this.authorsPicked().length ? `Só PRs de ${this.authorsPicked().length} ${this.authorsPicked().length === 1 ? 'pessoa' : 'pessoas'}.` : 'PRs de todo mundo.', 'Ok', { duration: 4000 });

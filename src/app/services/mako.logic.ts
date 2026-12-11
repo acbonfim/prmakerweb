@@ -88,7 +88,7 @@ export interface MakoTask {
   scheduleText: string;
   createdAt: string;
   /** 0124: opções (PRs para revisar: de quem; monitores de card: área, lane, coluna, tags). */
-  options?: { prAuthors?: string[] | null; repos?: string[] | null; areaPath?: string | null; boardLane?: string | null; boardColumn?: string | null; tags?: string[] | null } | null;
+  options?: { prAuthors?: string[] | null; prAuthorLogins?: string[] | null; repos?: string[] | null; areaPath?: string | null; boardLane?: string | null; boardColumn?: string | null; tags?: string[] | null } | null;
   /** Os filtros em uma linha ("lane squad sustain · tags x"), quando há. */
   filters?: string | null;
 }
@@ -231,7 +231,36 @@ export interface MakoUsage {
 }
 
 /** 0124: quem abriu PRs pelo PRMake (de quem receber os PRs para revisar). */
-export interface MakoPrAuthor { userId: string; name: string; prs: number; lastAt: string; }
+/**
+ * De quem receber os PRs para revisar: quem abriu PR pelo PRMake, quem tem login do GitHub conhecido e os autores dos PRs
+ * abertos agora (inclusive direto no GitHub). Sem `userId` = só o login (o PRMake não sabe quem é).
+ */
+export interface MakoPrAuthor { userId: string | null; login: string | null; name: string; prs: number; open: number; lastAt: string | null; }
+
+/** Chave de escolha de um autor: o id da pessoa ou `gh:<login>` (sem pessoa no PRMake). */
+export function prAuthorKey(a: Pick<MakoPrAuthor, 'userId' | 'login'>): string {
+  return a.userId ?? 'gh:' + (a.login ?? '').toLowerCase();
+}
+
+/** Chaves escolhidas a partir das opções salvas (ids + logins). */
+export function prAuthorKeysOf(options: { prAuthors?: string[] | null; prAuthorLogins?: string[] | null } | null | undefined): string[] {
+  return [...(options?.prAuthors ?? []), ...(options?.prAuthorLogins ?? []).map((l) => 'gh:' + l.toLowerCase())];
+}
+
+/** Chaves escolhidas → o que a API guarda (`prAuthors` = ids, `prAuthorLogins` = logins do GitHub). */
+export function prAuthorOptions(keys: string[]): { prAuthors: string[]; prAuthorLogins: string[] } {
+  return {
+    prAuthors: keys.filter((k) => !k.startsWith('gh:')),
+    prAuthorLogins: keys.filter((k) => k.startsWith('gh:')).map((k) => k.slice(3))
+  };
+}
+
+/** Busca na lista de autores por nome ou login, sem acento nem caixa. */
+export function filterPrAuthors(list: MakoPrAuthor[], term: string): MakoPrAuthor[] {
+  const norm = (v: string | null | undefined) => (v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const t = norm(term.trim());
+  return t ? list.filter((a) => norm(a.name).includes(t) || norm(a.login).includes(t)) : list;
+}
 
 /** "US$ 0,42" (centavos abaixo de 1 dólar com 3 casas). */
 export function usd(v: number | null | undefined): string {
