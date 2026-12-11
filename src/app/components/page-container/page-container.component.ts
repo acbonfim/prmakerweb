@@ -13,6 +13,7 @@ import {MakoLauncherComponent} from '../mako/mako-launcher.component';
 import {IdleService} from '../../services/session/idle.service';
 import {LegacyKeyBannerComponent} from '../legacy-key-banner/legacy-key-banner.component';
 import {ClaudeConnectBannerComponent} from '../claude-connect-banner/claude-connect-banner.component';
+import {MachineSetupBannerComponent} from '../machine-setup-banner/machine-setup-banner.component';
 
 /** Até aqui o menu é uma gaveta por cima do conteúdo (0043); acima, a coluna lateral de sempre. */
 const COMPACT_QUERY = '(max-width: 768px)';
@@ -32,6 +33,7 @@ const COMPACT_QUERY = '(max-width: 768px)';
     SelectionMenuComponent,
     LegacyKeyBannerComponent,
     ClaudeConnectBannerComponent,
+    MachineSetupBannerComponent,
   ]
 })
 export class PageContainerComponent {

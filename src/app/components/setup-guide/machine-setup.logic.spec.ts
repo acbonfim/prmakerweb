@@ -1,4 +1,5 @@
 import {
+  setupBannerView,
   apiOrigin,
   canPrepareAll,
   detectOs,
@@ -72,4 +73,21 @@ describe('0132 — instalação por cliques', () => {
     expect(versionAtLeast('1.21.9', '1.22.0')).toBeFalse();
     expect(versionAtLeast(null, '1.22.0')).toBeFalse();
   });
+
+  it('aviso global da preparação: andamento, botão da pessoa, erro e pronto', () => {
+    const st = (steps: any[], running = false) => ({ running, steps });
+    expect(setupBannerView(null, false).kind).toBe('hidden');
+    expect(setupBannerView(st([{ id: 'a', label: 'A', status: 'ok' }]), false).kind).toBe('hidden');
+    const run = setupBannerView(st([{ id: 'deps', label: 'Ferramentas', status: 'ok' }, { id: 'skills', label: 'Skills', status: 'running' }]), true);
+    expect(run).toEqual({ kind: 'running', current: 'Skills', done: 1, total: 2 });
+    const user = setupBannerView(st([{ id: 'skills', label: 'Skills', status: 'ok' }, { id: 'mcp', label: 'PRMake no Claude Code', status: 'needs-user', action: 'claude-connect', message: 'Autorize' }]), false);
+    expect(user.kind).toBe('needs-user');
+    expect((user as any).button.step).toBe('mcp');
+    expect(setupBannerView(st([{ id: 'mcp', label: 'X', status: 'needs-user', action: 'claude-connect' }]), true).kind).toBe('hidden');
+    expect(setupBannerView(st([{ id: 'skills', label: 'Skills', status: 'running' }]), true).kind).toBe('running');
+    const err = setupBannerView(st([{ id: 'skills', label: 'Skills', status: 'error', message: 'falhou' }]), false);
+    expect(err.kind).toBe('error');
+    expect((err as any).button.label).toBe('Tentar de novo');
+  });
 });
+

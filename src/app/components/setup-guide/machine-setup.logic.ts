@@ -132,3 +132,30 @@ export function normalizeSetupStatus(raw: unknown): SetupLocalStatus {
       })),
   };
 }
+
+/** 0132: o que o aviso global "Preparando esta máquina" mostra (fora de Primeiros passos). */
+export type SetupBannerView =
+  | { kind: 'hidden' }
+  | { kind: 'running'; current: string; done: number; total: number }
+  | { kind: 'needs-user'; step: SetupLocalStep; button: SetupStepButton; done: number; total: number }
+  | { kind: 'error'; step: SetupLocalStep; button: SetupStepButton | null };
+
+/**
+ * Rodando → etapa atual e quantas prontas; parado com etapa da pessoa → a primeira e o botão dela; erro → a mensagem e
+ * "Tentar de novo"; tudo pronto ou sem executor 1.22+ → nada. "Agora não" só esconde o que pede a pessoa (o andamento sempre aparece).
+ */
+export function setupBannerView(status: SetupLocalStatus | null | undefined, dismissedToday: boolean): SetupBannerView {
+  if (!status || !status.steps.length || setupDone(status)) return { kind: 'hidden' };
+  const total = status.steps.length;
+  const done = status.steps.filter((s) => s.status === 'ok').length;
+  if (setupRunning(status)) {
+    const current = status.steps.find((s) => s.status === 'running')?.label ?? 'preparando';
+    return { kind: 'running', current, done, total };
+  }
+  if (dismissedToday) return { kind: 'hidden' };
+  const error = status.steps.find((s) => s.status === 'error');
+  if (error) return { kind: 'error', step: error, button: stepButton(error) };
+  const user = status.steps.find((s) => s.status === 'needs-user' && stepButton(s));
+  if (user) return { kind: 'needs-user', step: user, button: stepButton(user)!, done, total };
+  return { kind: 'hidden' };
+}
