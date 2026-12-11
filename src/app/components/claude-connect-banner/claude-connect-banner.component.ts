@@ -107,7 +107,8 @@ export class ClaudeConnectBannerComponent implements OnInit {
   private async check(): Promise<void> {
     try {
       const { hello } = await this.local.hello();
-      if (!hello?.version || !agentAtLeast(hello.version, CLAUDE_CONNECT_FROM)) {
+      // 0132: executor 1.22+ tem a preparação da máquina — o aviso "Preparando esta máquina" cobre o Autorizar.
+      if (!hello?.version || !agentAtLeast(hello.version, CLAUDE_CONNECT_FROM) || agentAtLeast(hello.version, '1.22.0')) {
         this.agentVersion.set(hello?.version ?? null);
         this.status.set(null);
         return;
