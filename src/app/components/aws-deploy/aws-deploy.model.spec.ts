@@ -85,6 +85,9 @@ describe('aws-deploy.model (0100/F2)', () => {
     expect(refreshStatusText({ id: '1', status: 'running' })?.text).toContain('Coletando na sua máquina');
     expect(refreshStatusText({ id: '1', status: 'done' })).toBeNull();
     expect(refreshStatusText({ id: '1', status: 'failed', error: 'sem credencial' })?.text).toContain('sem credencial');
+    // 0134: o código de correção do executor nunca aparece no texto.
+    expect(refreshStatusText({ id: '1', status: 'failed', error: 'ERRO: [fix:aws-cli-slow] A CLI da AWS demorou a responder' })?.text)
+      .toBe('A coleta falhou: A CLI da AWS demorou a responder');
     expect(awsCollectCommand('77971')).toBe('bash ~/.claude/skills/aws-deploy/scripts/aws.sh collect 77971');
   });
 

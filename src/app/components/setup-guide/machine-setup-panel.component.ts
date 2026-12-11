@@ -1,3 +1,4 @@
+import { FixSuggestionComponent } from '../fix-suggestion/fix-suggestion.component';
 import { Component, OnDestroy, OnInit, inject, output, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -28,7 +29,7 @@ type PanelState = 'probing' | 'install' | 'old' | 'live';
 @Component({
   selector: 'app-machine-setup-panel',
   standalone: true,
-  imports: [MatIconModule, MatProgressSpinnerModule, InstallLineComponent],
+  imports: [MatIconModule, MatProgressSpinnerModule, InstallLineComponent, FixSuggestionComponent],
   template: `
     @switch (state()) {
       @case ('probing') {
@@ -51,8 +52,12 @@ type PanelState = 'probing' | 'install' | 'old' | 'live';
                   @if (s.status === 'running') { <mat-spinner diameter="16"></mat-spinner> } @else { <mat-icon>{{ chip(s).icon }}</mat-icon> }
                 </span>
                 <span class="ms__body">
-                  <span class="ms__label">{{ s.label }}</span>
+                  <span class="ms__label">{{ s.label }}@if (s.optional) { <span class="ms__opt"> · opcional</span> }</span>
                   @if (s.message) { <span class="ms__msg">{{ s.message }}</span> }
+                  @if (s.fix && !button(s) && s.status !== 'ok') {
+                    <!-- 0134: problema conhecido sem botão próprio do passo → a correção sugerida. -->
+                    <app-fix-suggestion [message]="'[fix:' + s.fix + ']'" [compact]="true"></app-fix-suggestion>
+                  }
                 </span>
                 <span class="ds-chip ds-chip--sm ms__chip" [attr.data-tone]="tone(s)">{{ chip(s).label }}</span>
                 @if (button(s); as b) {
@@ -98,6 +103,7 @@ type PanelState = 'probing' | 'install' | 'old' | 'live';
     .ms__state mat-icon { font-size: 19px; width: 19px; height: 19px; }
     .ms__body { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
     .ms__label { font-weight: 600; font-size: 13px; }
+    .ms__opt { color: var(--ds-text-3); font-weight: 400; }
     .ms__msg { font-size: 12px; color: var(--ds-text-2); line-height: 1.45; }
     .ms__chip { flex: none; }
     .ms__step mat-icon { vertical-align: -3px; }

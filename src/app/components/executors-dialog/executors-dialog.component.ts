@@ -35,6 +35,8 @@ import {
   requestKindLabel
 } from '../execution-plan/execution-queue.model';
 import { LocalExecutorService } from '../../services/local-executor.service';
+import { FixSuggestionComponent } from '../fix-suggestion/fix-suggestion.component';
+import { parseFix, stripFix } from '../fix-suggestion/fix-suggestion.logic';
 import { ReposLocalService } from './repos-local.service';
 import { LocalRepoItem, LocalReposList, REPOS_PURPOSE, cloneMessage, isThisMachine, originText, validRepoName } from './repos.logic';
 
@@ -49,7 +51,7 @@ const POLL_MS = 30_000;
   selector: 'app-executors-dialog',
   standalone: true,
   imports: [FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, TokenUsageComponent,
-    InstallLineComponent],
+    InstallLineComponent, FixSuggestionComponent],
   template: `
     <div class="ex">
       <div class="ex__header">
@@ -241,8 +243,13 @@ const POLL_MS = 30_000;
                       } @else {
                         <li [class.ex__doctor--bad]="!c.ok && c.severity !== 'warning'" [class.ex__doctor--warn]="!c.ok && c.severity === 'warning'">
                           <mat-icon>{{ c.ok ? 'check_circle' : c.severity === 'warning' ? 'warning' : 'error' }}</mat-icon>
-                          <span><strong>{{ c.name }}</strong>{{ c.message ? ': ' + c.message : '' }}</span>
+                          <span><strong>{{ c.name }}</strong>{{ c.message ? ': ' + clean(c.message) : '' }}</span>
                         </li>
+                        @if (!c.ok && fixCode(c.message)) {
+                          <!-- 0134: problema conhecido → o PRMake sugere e o executor desta máquina corrige. -->
+                          <li class="ex__doctor-fix"><app-fix-suggestion [message]="c.message" [compact]="true" [workerId]="w.id"
+                              [machineName]="w.name" retryLabel="Rodar o diagnóstico de novo" (retry)="requestDoctor(w)"></app-fix-suggestion></li>
+                        }
                       }
                     }
                   </ul>
@@ -275,7 +282,7 @@ const POLL_MS = 30_000;
                 não entram de novo. <strong>&#64;Me</strong> é o dono do PAT do Azure DevOps — se a integração for compartilhada, use o seu e-mail.
                 @if (st.autoLastCheckAt) { Última avaliação: {{ ago(st.autoLastCheckAt) }}. }
               </p>
-              @if (st.autoLastError) { <p class="ex__error">Último erro: {{ st.autoLastError }}</p> }
+              @if (st.autoLastError) { <p class="ex__error">Último erro: {{ clean(st.autoLastError) }}</p> }
             }
             <div class="ex__actions">
               <button mat-flat-button color="primary" (click)="saveSettings()" [disabled]="busy() === 'settings'">Salvar</button>
@@ -385,6 +392,7 @@ const POLL_MS = 30_000;
     .ex__doctor-toggle { margin-top: 8px; display: inline-flex; align-items: center; gap: 6px; border: none; background: none; padding: 0;
       color: var(--lt-3fb950, #3fb950); font: inherit; font-size: 12px; cursor: pointer; }
     .ex__doctor-toggle .mat-icon { font-size: 16px; width: 16px; height: 16px; }
+    .ex__doctor-fix { list-style: none; display: block !important; padding-left: 0; }
     .ex__doctor-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .ex__doctor-run { margin-top: 8px; display: inline-flex; align-items: center; gap: 4px; border: none; background: none; padding: 0;
       color: var(--mat-sys-primary); font: inherit; font-size: 12px; cursor: pointer; }
@@ -485,6 +493,9 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   private readonly roles = inject(RoleService);
   readonly isAdmin = this.roles.isAdmin;
   readonly notNeededText = NOT_NEEDED_TEXT;
+  /** 0134: texto do executor sem o código de correção (o código vira botão). */
+  clean(message: string | null | undefined): string { return stripFix(message); }
+  fixCode(message: string | null | undefined): string | null { return parseFix(message).code; }
 
   /** 0099 (ajustes 2): perfil da máquina (o servidor diz; senão, pelos papéis de quem vê). */
   profileOf(w: ExecutionWorker): SetupProfile {

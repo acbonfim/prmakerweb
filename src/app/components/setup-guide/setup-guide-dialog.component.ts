@@ -1,3 +1,5 @@
+import { FixSuggestionComponent } from '../fix-suggestion/fix-suggestion.component';
+import { parseFix, stripFix } from '../fix-suggestion/fix-suggestion.logic';
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -40,7 +42,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
   selector: 'app-setup-guide-dialog',
   standalone: true,
   imports: [NgTemplateOutlet, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule,
-    MachineSetupPanelComponent],
+    MachineSetupPanelComponent, FixSuggestionComponent],
   template: `
     <div class="sg">
       <header class="sg__head">
@@ -143,8 +145,11 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
                       } @else {
                         <li [class.dr--warn]="!c.essential">
                           <mat-icon>{{ c.essential ? 'error' : 'warning' }}</mat-icon>
-                          <span><b>{{ c.name }}</b>{{ c.message ? ': ' + c.message : '' }}{{ c.essential ? '' : ' (não impede começar)' }}</span>
+                          <span><b>{{ c.name }}</b>{{ c.message ? ': ' + clean(c.message) : '' }}{{ c.essential ? '' : ' (não impede começar)' }}</span>
                         </li>
+                        @if (fixCode(c.message)) {
+                          <li class="dr__fix"><app-fix-suggestion [message]="c.message" [compact]="true"></app-fix-suggestion></li>
+                        }
                       }
                     }
                   </ul>
@@ -395,6 +400,7 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
     .dr li { display: flex; gap: 6px; align-items: flex-start; }
     .dr .mat-icon { flex: none; font-size: 16px; width: 16px; height: 16px; color: var(--lt-f85149, #f85149); }
     .dr--warn .mat-icon { color: var(--lt-d29922, #d29922); }
+    .dr__fix { list-style: none; display: block !important; }
     .dr--skip { opacity: .6; }
     .dr--skip .mat-icon { color: var(--lt-8b949e, #8b949e); }
 
@@ -406,6 +412,10 @@ const ORDER = ['AzureDevOps Configurations', 'devops-profile', 'Github Configura
   `]
 })
 export class SetupGuideDialogComponent implements OnInit, OnDestroy {
+  /** 0134: texto do executor sem o código de correção (o código vira botão). */
+  clean(message: string | null | undefined): string { return stripFix(message); }
+  fixCode(message: string | null | undefined): string | null { return parseFix(message).code; }
+
   readonly setup = inject(SetupGuideService);
   readonly ref = inject(MatDialogRef<SetupGuideDialogComponent, 'card' | undefined>);
   private readonly dialog = inject(MatDialog);
