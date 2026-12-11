@@ -13,13 +13,14 @@ import { CliipboardService } from '../../services/cliipboard.service';
 import { StorageService } from '../../services/storage.service';
 import { RoleService } from '../../services/role.service';
 import { NOT_NEEDED_TEXT, SetupProfile, checkApplies, effectiveProfile, workerProblemCount } from '../setup-guide/setup-profile.logic';
+import { InstallLineComponent } from '../setup-guide/install-line.component';
+import { SetupGuideService } from '../setup-guide/setup-guide.service';
 import { WsService } from '../../services/ws.service';
 import { planApiError } from '../../services/execution-plan.service';
 import { TokenUsageComponent } from '../token-usage/token-usage.component';
 import { TokenUsage } from '../../services/token-pricing.service';
 import { formatUsd } from '../../services/ai-usage.service';
 import {
-  AGENT_INSTALL_COMMAND,
   EXECUTION_WORKERS_EVENT,
   ExecutionRequest,
   ExecutionUsageReport,
@@ -47,7 +48,8 @@ const POLL_MS = 30_000;
 @Component({
   selector: 'app-executors-dialog',
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, TokenUsageComponent],
+  imports: [FormsModule, MatButtonModule, MatDialogModule, MatIconModule, MatProgressSpinnerModule, MatSlideToggleModule, MatTooltipModule, TokenUsageComponent,
+    InstallLineComponent],
   template: `
     <div class="ex">
       <div class="ex__header">
@@ -61,16 +63,14 @@ const POLL_MS = 30_000;
 
       <div class="ex__body">
         <section class="ex__section">
-          <div class="ex__section-title">Instalar nesta máquina</div>
-          <p>O comando do menu <strong>Skills do Claude</strong> já instala e liga o executor (além do Claude Code e do GitHub CLI que
-            faltarem). Instalou as skills antes da versão nova? Rode no terminal — no Windows, no Git Bash:</p>
-          <div class="ex__cmd">
-            <code>{{ installCommand }}</code>
-            <button mat-icon-button (click)="copy(installCommand)" matTooltip="Copiar"><mat-icon>content_copy</mat-icon></button>
+          <div class="ex__section-title ex__section-title--row">
+            <span>Adicionar uma máquina</span>
+            <button class="ds-btn ds-btn--sm ds-btn--primary" (click)="addMachine()"><mat-icon>add</mat-icon> Adicionar máquina</button>
           </div>
-          <p class="ex__note">Baixa o executor{{ latestVersion() ? ' v' + latestVersion() : '' }}, registra a máquina (com a sua api-key das
-            skills), liga o serviço que sobe junto com o seu usuário (macOS, Windows ou Linux) e roda o diagnóstico. A máquina precisa
-            estar ligada, com o Claude Code logado; o executor se atualiza sozinho. Status: <code>~/.prmake-agent/bin/prmake-agent status</code></p>
+          <!-- 0132: a mesma linha para todo mundo — abre o Permitir no navegador e a preparação segue em Primeiros passos. -->
+          <app-install-line></app-install-line>
+          <p class="ex__note">O executor{{ latestVersion() ? ' v' + latestVersion() : '' }} se atualiza sozinho e sobe junto com o seu usuário
+            (macOS, Windows ou Linux). Depois do <b>Permitir</b>, a preparação continua sozinha — acompanhe em <b>Primeiros passos</b>.</p>
         </section>
 
         <section class="ex__section">
@@ -359,6 +359,8 @@ const POLL_MS = 30_000;
     .ex__body { overflow-y: auto; padding: 8px 20px 20px; }
     .ex__section { padding: 12px 0; border-bottom: 1px solid rgb(var(--ink-rgb) / .06); font-size: 13px; }
     .ex__section-title { font-weight: 600; margin-bottom: 8px; }
+    .ex__section-title--row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ex__section-title--row mat-icon { font-size: 16px; width: 16px; height: 16px; vertical-align: -3px; }
     .ex__section p { margin: 6px 0; line-height: 1.45; }
     .ex__cmd { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-radius: 8px; background: rgb(var(--shade-rgb, 0 0 0) / calc(.3 * var(--shade-k, 1))); }
     .ex__cmd code { flex: 1; font-family: 'Courier New', monospace; font-size: 12px; overflow-x: auto; white-space: nowrap; }
@@ -447,6 +449,7 @@ const POLL_MS = 30_000;
 export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   private api = inject(ExecutionQueueService);
   private ref = inject(MatDialogRef<ExecutorsDialogComponent>);
+  private setupGuide = inject(SetupGuideService);
   private clipboard = inject(CliipboardService);
   private snackBar = inject(MatSnackBar);
   private ws = inject(WsService);
@@ -454,7 +457,6 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
   private localExecutor = inject(LocalExecutorService);
   private reposLocal = inject(ReposLocalService);
 
-  readonly installCommand = AGENT_INSTALL_COMMAND;
   readonly reposCommand = REPOS_COMMAND;
   readonly statusLabel = REQUEST_STATUS_LABEL;
   readonly sourceLabel = REQUEST_SOURCE_LABEL;
@@ -816,6 +818,12 @@ export class ExecutorsDialogComponent implements OnInit, OnDestroy {
 
   sourceText(source?: string | null, confirmed?: boolean): string {
     return originText(source, confirmed);
+  }
+
+  /** 0132: Primeiros passos na etapa do executor (a linha de instalação e a preparação ao vivo desta máquina). */
+  addMachine(): void {
+    this.ref.close();
+    void this.setupGuide.open('executor');
   }
 
   copy(text: string): void {

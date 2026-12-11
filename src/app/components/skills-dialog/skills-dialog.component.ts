@@ -9,6 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
 import { AccessKeysService } from '../../services/access-keys.service';
+import { SetupGuideService } from '../setup-guide/setup-guide.service';
 import { DatePipe } from '@angular/common';
 import { GlobalService } from '../../services/global.service';
 import { saveBlob } from '../../services/execution-plan.service';
@@ -47,6 +48,17 @@ interface SkillInfo {
       </div>
 
       <div class="sk__body">
+        <!-- 0132: o caminho de todo mundo é Primeiros passos (uma linha no Terminal + Permitir; o executor prepara o resto). -->
+        <section class="sk__easy">
+          <mat-icon class="sk__easy-icon">rocket_launch</mat-icon>
+          <div class="sk__easy-body">
+            <div class="sk__step-title">O jeito fácil: Primeiros passos</div>
+            <p>Uma linha no Terminal, um <strong>Permitir</strong> no navegador e o executor instala o Claude Code, as skills e o resto
+              sozinho — você acompanha pela tela. Sem chave para copiar.</p>
+          </div>
+          <button mat-flat-button color="primary" (click)="openSetup()"><mat-icon>rocket_launch</mat-icon>Abrir Primeiros passos</button>
+        </section>
+        <div class="sk__manual-title">Instalação manual (avançado)</div>
         <section class="sk__step">
           <span class="sk__num">1</span>
           <div class="sk__step-body">
@@ -222,6 +234,12 @@ interface SkillInfo {
   `,
   styles: [`
     .sk { display: flex; flex-direction: column; max-height: 88vh; color: var(--mat-sys-on-surface); }
+    .sk__easy { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px;
+      background: rgba(142,108,240,.1); border: 1px solid rgba(196,167,255,.28); }
+    .sk__easy-icon { color: var(--mat-sys-primary); flex: none; }
+    .sk__easy-body { flex: 1 1 260px; min-width: 0; }
+    .sk__easy-body p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; opacity: .85; }
+    .sk__manual-title { margin: 6px 0 -2px; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .55; }
     .sk__header { display: flex; align-items: center; gap: 10px; padding: 14px 10px 14px 20px; background: var(--surface-2, var(--lt-323232, #323232));
       border-bottom: 1px solid rgb(var(--ink-rgb) / .06); }
     .sk__lead { color: var(--mat-sys-primary); }
@@ -280,6 +298,7 @@ export class SkillsDialogComponent implements OnInit {
   private accessKeys = inject(AccessKeysService);
   private globalService = inject(GlobalService);
   private dialogRef = inject(MatDialogRef<SkillsDialogComponent>);
+  private setupGuide = inject(SetupGuideService);
 
   private readonly apiUrl = `${environment.apiUrl}Skills`;
 
@@ -377,6 +396,12 @@ export class SkillsDialogComponent implements OnInit {
       next: (blob) => { this.downloading.set(null); saveBlob(blob, `${skill.name}-${skill.version}.zip`); },
       error: () => this.downloading.set(null)
     });
+  }
+
+  /** 0132: Primeiros passos na etapa do executor. */
+  openSetup(): void {
+    this.dialogRef.close();
+    void this.setupGuide.open('executor');
   }
 
   close(): void {
