@@ -36,6 +36,9 @@ describe('0122 — mensagem no Teams nas sub-tarefas (param-input)', () => {
   it('kind e executor da mensagem no Teams', () => {
     expect(kindInfo('teams-message')).toEqual({ label: 'Mensagem no Teams', icon: 'forum' });
     expect(executorLabel('claude', 'teams-message')).toBe('PRMake (automático)');
+    // Card 80291: a espera do merge também é do servidor.
+    expect(executorLabel('claude', 'pr-merge')).toBe('PRMake (automático)');
+    expect(kindInfo('pr-merge')).toEqual({ label: 'Aguardar o merge', icon: 'merge' });
     expect(executorLabel('user')).toBe('Você');
     expect(executorLabel('claude', 'code')).toBe('Claude');
   });

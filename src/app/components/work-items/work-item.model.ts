@@ -702,8 +702,8 @@ export function originIcon(origin: string | null | undefined): string {
 }
 
 export function executorLabel(executor: string | null | undefined, kind?: string | null): string {
-  // 0122: a mensagem no Teams é enviada pelo servidor, sem o Claude nem o executor.
-  if (kind === 'teams-message') return 'PRMake (automático)';
+  // 0122: a mensagem no Teams é enviada pelo servidor, sem o Claude nem o executor; card 80291: a espera do merge também.
+  if (kind === 'teams-message' || kind === 'pr-merge') return 'PRMake (automático)';
   return executor === 'user' ? 'Você' : 'Claude';
 }
 
@@ -726,7 +726,9 @@ const KIND_DEFAULTS: Record<string, { label: string; icon: string }> = {
   'sql-query': { label: 'Consulta SQL', icon: 'manage_search' },
   'env-validation': { label: 'Validar no ambiente', icon: 'screenshot_monitor' },
   // 0122: mensagem num grupo do Teams (enviada pelo servidor).
-  'teams-message': { label: 'Mensagem no Teams', icon: 'forum' }
+  'teams-message': { label: 'Mensagem no Teams', icon: 'forum' },
+  // Card 80291: espera do merge dos PRs (o servidor conclui quando todos mesclam).
+  'pr-merge': { label: 'Aguardar o merge', icon: 'merge' }
 };
 
 export function kindInfo(kind: string | null | undefined, catalog?: WorkItemCatalog | null): { label: string; icon: string } {
