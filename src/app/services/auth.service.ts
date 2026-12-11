@@ -8,6 +8,8 @@ import {environment} from '../../environments/environment';
 import {AuthenticatedResponse} from '../interfaces/AuthenticatedResponse';
 import {CreateUser} from '../interfaces/CreateUser';
 import { login } from '../interfaces/login';
+import { AccessKeysService } from './access-keys.service';
+import { sessionKeyNeedsRenewal } from './session/session-key.logic';
 
 @Injectable({
   providedIn: 'root'
@@ -29,7 +31,38 @@ export class AuthService {
     private http: HttpClient
     ,private _storageService: StorageService
     , private _globalService: GlobalService
+    , private _accessKeys: AccessKeysService
     ) { }
+
+  /**
+   * 0130: a auth devolve a chave da sessão (x-api-key do navegador, 12 h) no login e a cada renovação. Grava quando
+   * vier; false = resposta sem chave (auth ainda sem a 0130) — quem chama pede a chave à parte.
+   */
+  storeSessionKey(source: any): boolean {
+    const apiKey = source?.apiKey ?? source?.ApiKey;
+    if (typeof apiKey !== 'string' || !apiKey) return false;
+    this._storageService.setItem('apiKey', apiKey);
+    return true;
+  }
+
+  /** Chave da sessão perto de vencer (< 30 min) e dá para renovar: renova antes de seguir. */
+  async ensureFreshSessionKey(now = Date.now()): Promise<void> {
+    const apiKey = this._storageService.getItem('apiKey');
+    if (typeof apiKey === 'string' && sessionKeyNeedsRenewal(apiKey, now)) {
+      await this.tryRefreshingTokens();
+    }
+  }
+
+  /**
+   * 0130: encerra a sessão neste navegador — revoga a chave da sessão no servidor (sem esperar; erro não importa) e
+   * limpa o acesso e a chave guardados.
+   */
+  signOutLocal(revoke = true): void {
+    const apiKey = this._storageService.getItem('apiKey');
+    if (revoke && typeof apiKey === 'string') void this._accessKeys.revokeSession(apiKey);
+    this._storageService.cleanAccess();
+    this._storageService.removeItem('apiKey');
+  }
 
   public scheduleTokenRefresh() {
     if (this.refreshTimeout) {
@@ -194,6 +227,8 @@ export class AuthService {
 
       this._storageService.cleanAccess();
       this._storageService.setAccess(access);
+      // 0130: chave da sessão nova junto (a anterior vence sozinha).
+      this.storeSessionKey(tokens);
       return true;
     } catch (error) {
       console.warn('Falha ao renovar o token', error);

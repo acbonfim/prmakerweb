@@ -82,6 +82,12 @@ export class StorageService {
     localStorage.setItem(nameHash, itemCrypt);
   }
 
+  /** Apaga um item guardado pelo nome lógico (a chave real no localStorage é o hash — ver identificadores). */
+  removeItem(nameItem: string) {
+    const entry = identificadores.find(e => e.name === nameItem);
+    localStorage.removeItem(entry ? entry.hash : nameItem);
+  }
+
   getItem(nameItem: string){
     const nameHash = identificadores.filter(e => e.name === nameItem)[0].hash;
     let item = localStorage.getItem(nameHash);
