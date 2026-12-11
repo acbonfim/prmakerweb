@@ -6,9 +6,21 @@
     <a class="view-switch__item active" routerLink="/auth/user/usage">Análise de uso</a>
   </nav>
   <div class="ms-auto header-actions">
-    @if (loading()) { <mat-spinner diameter="20"></mat-spinner> }
-    <button mat-icon-button matTooltip="Atualizar" (click)="reload()" [disabled]="loading()"><mat-icon>refresh</mat-icon></button>
+    @if (loading() || externalLoading()) { <mat-spinner diameter="20"></mat-spinner> }
+    <button mat-icon-button matTooltip="Atualizar" (click)="reload()" [disabled]="loading() || externalLoading()"><mat-icon>refresh</mat-icon></button>
   </div>
+</div>
+
+<!-- 0135: uso real em tela × uso por fora (executor, MCP, skills, API) -->
+<div class="usage-views" role="tablist" aria-label="Onde usaram">
+  <button type="button" role="tab" class="usage-views__item" [class.on]="view() === 'screen'" [attr.aria-selected]="view() === 'screen'"
+          (click)="setView('screen')"><mat-icon>desktop_windows</mat-icon> Em tela</button>
+  <button type="button" role="tab" class="usage-views__item" [class.on]="view() === 'external'" [attr.aria-selected]="view() === 'external'"
+          (click)="setView('external')"><mat-icon>smart_toy</mat-icon> Por fora</button>
+  <span class="muted usage-views__hint">
+    @if (view() === 'screen') { Interação real na aplicação — é o que conta como online e último acesso. }
+    @else { Executor, Claude pelo MCP, skills e scripts com chave pessoal — registrado à parte, não conta como acesso. }
+  </span>
 </div>
 
 <!-- Filtros: uma linha acima de tudo -->
@@ -33,6 +45,14 @@
       @for (u of userOptions(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
     </select>
   </label>
+  @if (view() === 'external') {
+    <label class="f-field"><span>Canal</span>
+      <select [ngModel]="channelFilter()" (ngModelChange)="setChannel($event)">
+        <option value="">Todos</option>
+        @for (c of channelOptions; track c.key) { <option [value]="c.key">{{ c.label }}</option> }
+      </select>
+    </label>
+  } @else {
   <label class="f-field"><span>Tela</span>
     <select [ngModel]="screen()" (ngModelChange)="setScreen($event)">
       <option value="">Todas</option>
@@ -45,7 +65,8 @@
       @for (k of kinds; track k.key) { <option [value]="k.key">{{ k.label }}</option> }
     </select>
   </label>
-  @if (user() || screen() || kind() || sessionFilter()) {
+  }
+  @if (user() || screen() || kind() || sessionFilter() || channelFilter()) {
     <button mat-button type="button" (click)="clearFilters()"><mat-icon>filter_alt_off</mat-icon> Limpar</button>
   }
 </div>
@@ -54,6 +75,115 @@
   <div class="notice">{{ error() }}</div>
 }
 
+@if (view() === 'external') {
+  @if (externalError()) { <div class="notice">{{ externalError() }}</div> }
+  @if (external(); as x) {
+    <section class="panel">
+      <div class="panel__head">
+        <h2>Por fora agora</h2>
+        <span class="pill pill--live">{{ externalNow().length }}</span>
+        <span class="muted">alguma chamada nos últimos 15 min</span>
+      </div>
+      @if (externalNow().length) {
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead><tr><th>Usuário</th><th>Canais</th><th>Última área</th><th class="num">Chamadas</th><th>Último uso</th></tr></thead>
+            <tbody>
+              @for (n of externalNow(); track n.userExternalId) {
+                <tr class="clickable" (click)="openUser(n.userExternalId, n.userName)">
+                  <td><span class="who"><app-user-avatar [name]="n.userName" [size]="24"></app-user-avatar>{{ n.userName }}</span></td>
+                  <td>@for (c of n.channels; track c) { <span class="chan" [matTooltip]="channelHint(c)">{{ channel(c) }}</span> }</td>
+                  <td class="mono ellipsis">{{ n.area }}</td>
+                  <td class="num">{{ num(n.requests) }}</td>
+                  <td>{{ ago(n.lastAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Ninguém usando por fora agora.</p>
+      }
+    </section>
+
+    <div class="tiles">
+      <div class="tile"><span class="tile__label">Pessoas</span><span class="tile__value">{{ num(x.kpis.users) }}</span></div>
+      <div class="tile"><span class="tile__label">Chamadas</span><span class="tile__value">{{ num(x.kpis.requests) }}</span></div>
+      <div class="tile"><span class="tile__label">Com erro</span><span class="tile__value">{{ num(x.kpis.errors) }}</span></div>
+      <div class="tile"><span class="tile__label">Canais</span><span class="tile__value">{{ num(x.kpis.channels) }}</span></div>
+    </div>
+
+    <div class="charts">
+      <section class="panel">
+        <div class="panel__head"><h2>Chamadas por dia</h2></div>
+        <app-usage-bars [data]="externalBars()" [series]="externalSeries" ariaLabel="Chamadas por fora por dia, com e sem erro"></app-usage-bars>
+      </section>
+      <section class="panel">
+        <div class="panel__head"><h2>Por canal</h2><span class="muted">chamadas</span></div>
+        <app-usage-hbars [items]="channelBars()" [limit]="4"></app-usage-hbars>
+      </section>
+      <section class="panel panel--wide">
+        <div class="panel__head"><h2>Áreas mais chamadas</h2><span class="muted">canal · área</span></div>
+        <app-usage-hbars [items]="areaBars()" [limit]="15"></app-usage-hbars>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel__head"><h2>Por usuário</h2><span class="muted">clique para ver o histórico</span></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Usuário</th><th>Canais</th><th class="num">Chamadas</th><th class="num">Com erro</th><th>Último uso</th><th>Último cliente</th></tr></thead>
+          <tbody>
+            @for (u of x.users; track u.userExternalId ?? u.userName) {
+              <tr class="clickable" (click)="openUser(u.userExternalId, u.userName)">
+                <td>{{ u.userName || '—' }}</td>
+                <td>
+                  @for (c of u.channels; track c.channel) {
+                    <span class="chan" [matTooltip]="channelHint(c.channel) + ' · ' + num(c.requests) + ' chamadas'">{{ channel(c.channel) }} {{ num(c.requests) }}</span>
+                  }
+                </td>
+                <td class="num">{{ num(u.requests) }}</td>
+                <td class="num">{{ num(u.errors) }}</td>
+                <td [matTooltip]="u.lastArea ? channel(u.lastChannel) + ' · ' + u.lastArea : ''">{{ ago(u.lastAt) }}</td>
+                <td class="ellipsis" [matTooltip]="u.lastUserAgent || ''">{{ u.lastUserAgent || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="muted">Nenhum uso por fora no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel__head"><h2>Recentes</h2><span class="muted">uma linha por hora, pessoa, canal e área</span></div>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Último uso</th><th>Usuário</th><th>Canal</th><th>Área</th><th class="num">Chamadas</th><th class="num">Erros</th><th>Chave</th><th>Cliente</th><th>IP</th></tr></thead>
+          <tbody>
+            @for (r of x.recent; track r.id) {
+              <tr>
+                <td [matTooltip]="'Desde ' + dt(r.firstAt)">{{ dt(r.lastAt) }}</td>
+                <td>{{ r.userName || '—' }}</td>
+                <td>{{ channel(r.channel) }}</td>
+                <td class="mono" [matTooltip]="r.lastPath || ''">{{ r.area }}</td>
+                <td class="num">{{ num(r.requests) }}</td>
+                <td class="num">{{ num(r.errors) }}</td>
+                <td>{{ keyKind(r.keyKind) }}</td>
+                <td class="ellipsis" [matTooltip]="r.lastUserAgent || ''">{{ r.lastUserAgent || '—' }}</td>
+                <td class="mono">{{ r.lastIp || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="9" class="muted">Nenhum uso por fora no período.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  } @else if (!externalLoading()) {
+    <p class="muted">Sem dados.</p>
+  }
+} @else {
 <!-- Online agora (ao vivo pelo hub) -->
 <section class="panel">
   <div class="panel__head">
@@ -277,3 +407,4 @@
     </div>
   }
 </section>
+}

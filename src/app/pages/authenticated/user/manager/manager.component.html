@@ -93,6 +93,11 @@
           <app-presence-badge [presence]="presenceOf(user)" [lastSeen]="lastSeenOf(user)" [lastSeenWhat]="lastSeenWhatOf(user)"></app-presence-badge>
           <mat-icon class="presence-row__go">chevron_right</mat-icon>
         </button>
+        @if (externalOf(user); as ext) {
+          <span class="external-line" matTooltip="Uso por fora da tela (executor, Claude pelo MCP, skills ou scripts) — não conta como acesso">
+            <mat-icon>smart_toy</mat-icon> Por fora: {{ ext }}
+          </span>
+        }
 
         <div class="roles">
           @for (item of user.userRoles; track item) {

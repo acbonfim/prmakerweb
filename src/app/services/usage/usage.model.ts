@@ -42,6 +42,8 @@ export interface UsageBatch {
     awayMs: number;
     ended: boolean;
     client: UsageClientInfo;
+    /** 0135: última interação real (clique, tecla, rolagem, mouse) — é o "último acesso". */
+    lastInputAt: string;
   };
   events: UsageEvent[];
 }
@@ -200,6 +202,8 @@ export interface UsageSessionItem {
   userName: string;
   startedAt: string;
   lastSeenAt: string;
+  /** 0135: última interação real; null nas sessões antigas. */
+  lastInputAt?: string | null;
   endedAt: string | null;
   ip: string | null;
   userAgent: string | null;
@@ -247,6 +251,9 @@ export interface UsageLastSeen {
   lastScreen: string | null;
   lastIp: string | null;
   lastLoginAt: string | null;
+  /** 0135: último uso por fora da tela (executor, MCP, skills, API) — não conta como acesso. */
+  lastExternalAt?: string | null;
+  lastExternalChannel?: ExternalChannel | string | null;
   /** O mais recente de todas as fontes (app, login, linha do tempo, plano, comentário, pedido ao executor, IA). */
   lastActivityAt?: string | null;
   lastActivitySource?: 'app' | 'login' | 'timeline' | 'plan' | 'note' | 'request' | 'ai' | string | null;
@@ -280,10 +287,103 @@ export function asUtcIso(value: string | null | undefined): string | null {
   return /([zZ]|[+-]\d{2}:?\d{2})$/.test(value) ? value : value + 'Z';
 }
 
+// ---- uso por fora da tela (0135) ----
+
+export type ExternalChannel = 'executor' | 'mcp' | 'skills' | 'api';
+
+export const EXTERNAL_CHANNEL_LABEL: Record<string, string> = {
+  executor: 'Executor',
+  mcp: 'Claude (MCP)',
+  skills: 'Skills',
+  api: 'API / scripts',
+};
+
+export const EXTERNAL_CHANNEL_HINT: Record<string, string> = {
+  executor: 'O executor da máquina buscando e rodando tarefas',
+  mcp: 'O Claude Code conversando com o PRMake pelas ferramentas',
+  skills: 'Scripts das skills chamando o PRMake',
+  api: 'Chamadas com chave pessoal (scripts, integrações)',
+};
+
+export const KEY_KIND_LABEL: Record<string, string> = {
+  executor: 'chave do executor',
+  job: 'chave da tarefa',
+  claude: 'login do Claude Code',
+  personal: 'chave pessoal',
+  case: 'especialista',
+  base: 'pergunta da Base',
+  session: 'chave da sessão',
+  legacy: 'chave antiga',
+};
+
+export function channelLabel(c: string | null | undefined): string {
+  return c ? EXTERNAL_CHANNEL_LABEL[c] ?? c : '—';
+}
+
+export interface ExternalChannelStat {
+  channel: string;
+  requests: number;
+  errors: number;
+  users?: number;
+  avgMs?: number;
+  lastAt: string | null;
+}
+
+export interface ExternalRow {
+  id: number;
+  hour: string;
+  userExternalId?: string | null;
+  userName?: string;
+  channel: string;
+  keyKind: string;
+  area: string;
+  requests: number;
+  errors: number;
+  totalMs: number;
+  firstAt: string;
+  lastAt: string;
+  lastPath: string | null;
+  lastStatus: number | null;
+  lastUserAgent: string | null;
+  lastIp: string | null;
+}
+
+export interface ExternalUserStat {
+  userExternalId: string | null;
+  userName: string;
+  requests: number;
+  errors: number;
+  lastAt: string | null;
+  lastArea: string | null;
+  lastChannel: string | null;
+  lastUserAgent: string | null;
+  lastIp: string | null;
+  channels: ExternalChannelStat[];
+}
+
+export interface ExternalSummary {
+  kpis: { users: number; requests: number; errors: number; channels: number; activeNow: number };
+  days: { day: string; requests: number; errors: number; users: number }[];
+  channels: ExternalChannelStat[];
+  users: ExternalUserStat[];
+  areas: { channel: string; area: string; requests: number; errors: number; users: number; totalMs: number; lastAt: string }[];
+  now: { userExternalId: string; channel: string; userName: string; area: string; requests: number; lastAt: string }[];
+  recent: ExternalRow[];
+}
+
+export interface ExternalUserDetail {
+  totals: { requests: number; errors: number };
+  lastAt: string | null;
+  channels: ExternalChannelStat[];
+  recent: ExternalRow[];
+}
+
 export interface UsageUserDetail {
   logins?: UsageLoginItem[] | null;
   sessions?: UsageSessionItem[] | null;
   events?: UsageEventItem[] | null;
+  /** 0135: uso por fora da tela nos últimos 30 dias. */
+  external?: ExternalUserDetail | null;
   totals?: { sessions?: number; logins?: number; foregroundMs?: number; views?: number; actions?: number; errors?: number } | null;
 }
 

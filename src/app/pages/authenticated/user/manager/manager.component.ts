@@ -22,7 +22,7 @@ import { UserAvatarComponent } from '../../../../components/user-avatar/user-ava
 import { PresenceBadgeComponent } from '../../../../components/presence-badge/presence-badge.component';
 import { PresenceService, UserPresence } from '../../../../services/usage/presence.service';
 import { UsageApiService } from '../../../../services/usage/usage-api.service';
-import { UsageLastSeen, asUtcIso, describeLastActivity } from '../../../../services/usage/usage.model';
+import { UsageLastSeen, asUtcIso, channelLabel, describeLastActivity, formatAgo } from '../../../../services/usage/usage.model';
 import { UserSessionDialogComponent } from '../dialogs/user-session-dialog.component';
 
 @Component({
@@ -55,7 +55,8 @@ export class ManagerComponent implements OnInit, OnDestroy {
   readonly visibleUsers = computed(() => {
     const list = this.users();
     if (!this.onlyOnline()) return list;
-    return list.filter((u) => !!this.presence.for(u.externalId));
+    // 0135: online = interagiu de fato na tela (aba aberta e parada não conta).
+    return list.filter((u) => this.presence.isOnline(u.externalId));
   });
   /** Foto dos usuários já carregados, para a faixa "Online agora". */
   private readonly photos = computed(() => new Map(this.users().map((u) => [`${u.externalId}`.toLowerCase(), u])));
@@ -130,6 +131,13 @@ export class ManagerComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  /** 0135: uso por fora da tela (executor, MCP, skills, API) — informativo, não conta como acesso. */
+  externalOf(user: any): string | null {
+    const x = this.lastSeenEntry(user);
+    if (!x?.lastExternalAt) return null;
+    return `${channelLabel(x.lastExternalChannel)} ${formatAgo(x.lastExternalAt, this.presence.now())}`;
+  }
+
   private lastSeenEntry(user: any): UsageLastSeen | undefined {
     return this.lastSeen().get(`${user?.externalId ?? ''}`.toLowerCase());
   }
@@ -151,7 +159,7 @@ export class ManagerComponent implements OnInit, OnDestroy {
       maxWidth: '96vw',
       maxHeight: '92vh',
       autoFocus: false,
-      data: { user, lastSeen: this.lastSeenOf(user), lastSeenWhat: this.lastSeenWhatOf(user) }
+      data: { user, lastSeen: this.lastSeenOf(user), lastSeenWhat: this.lastSeenWhatOf(user), lastExternal: this.externalOf(user) }
     });
   }
 

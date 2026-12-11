@@ -21,6 +21,17 @@ export interface UserPresence {
 }
 
 /**
+ * 0135: estado que vale para a gestão. Sem interação real (clique, tecla, rolagem, mouse) há mais de 5 min a aba está
+ * ausente — mesmo "executando" (chamadas automáticas da tela, plano em andamento) ou em primeiro plano. Online é só
+ * quem interagiu de fato.
+ */
+export function effectiveState(e: Pick<PresenceEntry, 'state' | 'lastInputAt'>, now: number): PresenceState {
+  const input = parseApiDate(e.lastInputAt);
+  if (input && now - input >= AWAY_AFTER_MS) return 'away';
+  return e.state ?? 'active';
+}
+
+/**
  * Quem está online agora (0079, admin). `WatchPresence` devolve a foto e inscreve no grupo de presença do hub; os
  * eventos `presenceChanged`/`presenceRemoved` mantêm a lista ao vivo. Reinscreve quando a conexão volta. Vários
  * componentes podem assistir ao mesmo tempo (contagem).
@@ -36,7 +47,9 @@ export class PresenceService {
   /** Relógio para "há X min" (atualiza a cada 30 s enquanto alguém assiste). */
   readonly now = signal(Date.now());
 
-  readonly users = computed<UserPresence[]>(() => {
+  /** Todos com aba aberta (inclusive parados), com o estado efetivo — para o selo de cada pessoa. */
+  readonly connectedUsers = computed<UserPresence[]>(() => {
+    const now = this.now();
     // Recarregar a aba abre uma conexão nova com o mesmo sessionId; a antiga pode demorar a cair no servidor.
     const bySession = new Map<string, PresenceEntry>();
     for (const e of this.entries().values()) {
@@ -54,14 +67,14 @@ export class PresenceService {
     const out: UserPresence[] = [];
     for (const [userId, entries] of byUser) {
       const sorted = [...entries].sort((a, b) =>
-        (PRESENCE_RANK[b.state ?? 'away'] - PRESENCE_RANK[a.state ?? 'away']) ||
+        (PRESENCE_RANK[effectiveState(b, now)] - PRESENCE_RANK[effectiveState(a, now)]) ||
         ((parseApiDate(b.lastInputAt) ?? 0) - (parseApiDate(a.lastInputAt) ?? 0)));
       const primary = sorted[0];
       const lastInputAt = Math.max(...entries.map((e) => parseApiDate(e.lastInputAt) ?? 0)) || null;
       out.push({
         userId,
         name: primary.fullName || primary.userName || 'Usuário',
-        state: primary.state ?? 'active',
+        state: effectiveState(primary, now),
         primary,
         entries: sorted,
         lastInputAt,
@@ -70,7 +83,10 @@ export class PresenceService {
     return out.sort((a, b) => (PRESENCE_RANK[b.state] - PRESENCE_RANK[a.state]) || a.name.localeCompare(b.name));
   });
 
-  readonly byUserId = computed(() => new Map(this.users().map((u) => [u.userId, u])));
+  /** 0135: online agora = interagiu de fato na tela nos últimos 5 min (aba aberta e parada não conta). */
+  readonly users = computed<UserPresence[]>(() => this.connectedUsers().filter((u) => u.state !== 'away'));
+
+  readonly byUserId = computed(() => new Map(this.connectedUsers().map((u) => [u.userId, u])));
 
   private watchers = 0;
   private reconnectSub?: Subscription;
@@ -89,6 +105,18 @@ export class PresenceService {
     };
   }
 
+  /** Online de verdade (interação real recente). */
+  isOnline(externalId: string | null | undefined): boolean {
+    const p = this.for(externalId);
+    return !!p && p.state !== 'away';
+  }
+
+  /** Estado efetivo de uma aba (para a lista de abas da pessoa). */
+  stateOf(e: PresenceEntry): PresenceState {
+    return effectiveState(e, this.now());
+  }
+
+  /** Presença de quem tem aba aberta (online ou parado); null = sem aba. */
   for(externalId: string | null | undefined): UserPresence | null {
     if (!externalId) return null;
     return this.byUserId().get(`${externalId}`.toLowerCase()) ?? null;
@@ -106,7 +134,8 @@ export class PresenceService {
         return `Executando: ${e.busy ?? 'processando'}${awayNote}`;
       }
       case 'away':
-        return `Ausente ${p.lastInputAt ? formatAgo(new Date(p.lastInputAt).toISOString(), this.now()) : ''}${where ? ` · ${where}` : ''}`.trim();
+        // 0135: aba aberta e parada não é online — diz há quanto tempo não interage.
+        return `Sem interação ${p.lastInputAt ? formatAgo(new Date(p.lastInputAt).toISOString(), this.now()) : 'há algum tempo'} · aba aberta${where ? ` em ${where}` : ''}`;
       case 'background':
         return `Em segundo plano${where ? ` · ${where}` : ''}`;
       default:

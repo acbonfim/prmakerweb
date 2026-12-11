@@ -9,17 +9,22 @@ import { PresenceBadgeComponent } from '../../../../components/presence-badge/pr
 import { PresenceService } from '../../../../services/usage/presence.service';
 import { UsageApiService } from '../../../../services/usage/usage-api.service';
 import {
-  EVENT_KIND_LABEL, LOGIN_REASON_LABEL, PRESENCE_LABEL, PresenceEntry, UsageUserDetail,
-  formatAgo, formatDateTime, formatDuration, parseApiDate,
+  EVENT_KIND_LABEL, EXTERNAL_CHANNEL_HINT, KEY_KIND_LABEL, LOGIN_REASON_LABEL, PRESENCE_LABEL, PresenceEntry, UsageUserDetail,
+  channelLabel, formatAgo, formatDateTime, formatDuration, parseApiDate,
 } from '../../../../services/usage/usage.model';
 
 export interface UserSessionDialogData {
   user: { externalId: string; fullName?: string; userName?: string; imagemUrlUser?: string | null; email?: string };
   lastSeen?: string | null;
   lastSeenWhat?: string | null;
+  /** 0135: "Executor há 5 min" — último uso por fora da tela. */
+  lastExternal?: string | null;
 }
 
-/** Sessão do usuário (0079): abas abertas ao vivo + últimos logins, sessões e o caminho recente. */
+/**
+ * Sessão do usuário (0079): abas abertas ao vivo + últimos logins, sessões e o caminho recente. 0135: duas abas — "Em
+ * tela" (uso real na aplicação) e "Por fora" (executor, Claude pelo MCP, skills e scripts, que não contam como acesso).
+ */
 @Component({
   selector: 'app-user-session-dialog',
   standalone: true,
@@ -30,10 +35,63 @@ export interface UserSessionDialogData {
       <span class="sd-title__text">
         <span>{{ data.user.fullName || data.user.userName }}</span>
         <app-presence-badge [presence]="presence()" [lastSeen]="data.lastSeen ?? null" [lastSeenWhat]="data.lastSeenWhat ?? null"></app-presence-badge>
+        @if (externalLast(); as ext) { <span class="ext-note"><mat-icon>smart_toy</mat-icon>Por fora: {{ ext }}</span> }
       </span>
     </h2>
 
     <mat-dialog-content class="sd">
+      <div class="seg" role="tablist" aria-label="Onde a pessoa usou">
+        <button type="button" role="tab" class="seg__item" [class.on]="view() === 'screen'" [attr.aria-selected]="view() === 'screen'"
+                (click)="view.set('screen')">Em tela</button>
+        <button type="button" role="tab" class="seg__item" [class.on]="view() === 'external'" [attr.aria-selected]="view() === 'external'"
+                (click)="view.set('external')">Por fora @if (externalTotal(); as n) { <span class="seg__count">{{ n }}</span> }</button>
+      </div>
+
+      @if (view() === 'external') {
+        <p class="muted hint">Uso pelo executor, pelo Claude (MCP), pelas skills ou por scripts com chave pessoal. Não conta como
+          online nem como último acesso.</p>
+        @if (loading()) {
+          <div class="center"><mat-spinner diameter="28"></mat-spinner></div>
+        } @else if (error()) {
+          <p class="muted">{{ error() }}</p>
+        } @else if (detail()?.external; as x) {
+          <section>
+            <h3>Últimos 30 dias</h3>
+            <div class="totals">
+              <div><b>{{ x.totals.requests }}</b><span>chamadas</span></div>
+              <div><b>{{ x.totals.errors }}</b><span>com erro</span></div>
+              <div><b>{{ x.lastAt ? ago(x.lastAt) : '—' }}</b><span>último uso</span></div>
+              @for (c of x.channels; track c.channel) {
+                <div [matTooltip]="channelHint(c.channel)"><b>{{ c.requests }}</b><span>{{ channel(c.channel) }} · {{ ago(c.lastAt) }}</span></div>
+              }
+            </div>
+          </section>
+          <section>
+            <h3>Recentes <span class="muted">· por hora e área</span></h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Último uso</th><th>Canal</th><th>Área</th><th>Chamadas</th><th>Erros</th><th>Chave</th><th>Cliente</th><th>IP</th></tr></thead>
+                <tbody>
+                  @for (r of x.recent; track r.id) {
+                    <tr>
+                      <td [matTooltip]="'Desde ' + dt(r.firstAt)">{{ dt(r.lastAt) }}</td>
+                      <td>{{ channel(r.channel) }}</td>
+                      <td class="mono" [matTooltip]="r.lastPath || ''">{{ r.area }}</td>
+                      <td class="num">{{ r.requests }}</td>
+                      <td class="num" [class.bad]="r.errors > 0">{{ r.errors }}</td>
+                      <td>{{ keyKind(r.keyKind) }}</td>
+                      <td class="ua-cell" [matTooltip]="r.lastUserAgent || ''">{{ r.lastUserAgent || '—' }}</td>
+                      <td class="mono">{{ r.lastIp || '—' }}</td>
+                    </tr>
+                  } @empty { <tr><td colspan="8" class="muted">Nenhum uso por fora nos últimos 30 dias.</td></tr> }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        } @else {
+          <p class="muted">Nenhum uso por fora nos últimos 30 dias.</p>
+        }
+      } @else {
       <section>
         <h3>Agora <span class="muted">· ao vivo</span></h3>
         @if (!presence()) {
@@ -43,7 +101,7 @@ export interface UserSessionDialogData {
             @for (e of presence()!.entries; track e.connectionId; let i = $index) {
               <div class="tab">
                 <div class="tab__head">
-                  <span class="state state--{{ e.state ?? 'active' }}">{{ stateLabel(e) }}</span>
+                  <span class="state state--{{ stateOf(e) }}">{{ stateLabel(e) }}</span>
                   <strong>{{ e.screen || 'Tela desconhecida' }}</strong>
                   @if (e.card) { <span class="chip">card {{ e.card }}</span> }
                   <span class="muted ms-auto">aba {{ i + 1 }}</span>
@@ -117,7 +175,7 @@ export interface UserSessionDialogData {
                 @for (s of d.sessions ?? []; track s.id) {
                   <tr [class.sel]="selectedSession() === s.id" (click)="toggleSession(s.id)" class="clickable">
                     <td>{{ dt(s.startedAt) }}</td>
-                    <td>{{ ago(s.lastSeenAt) }}</td>
+                    <td [matTooltip]="s.lastInputAt ? 'Última interação real na tela' : ''">{{ ago(s.lastInputAt || s.lastSeenAt) }}</td>
                     <td>{{ dur(s.foregroundMs) }}</td>
                     <td>{{ dur(s.backgroundMs) }}</td>
                     <td>{{ dur(s.awayMs) }}</td>
@@ -149,6 +207,7 @@ export interface UserSessionDialogData {
           </ol>
         </section>
       }
+      }
     </mat-dialog-content>
 
     <mat-dialog-actions align="end">
@@ -158,6 +217,16 @@ export interface UserSessionDialogData {
   styles: [`
     .sd-title { display: flex; align-items: center; gap: 12px; }
     .sd-title__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 18px; }
+    .ext-note { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--cc-text-3); }
+    .ext-note mat-icon { font-size: 14px; width: 14px; height: 14px; }
+    .seg { display: inline-flex; align-self: flex-start; gap: 2px; padding: 2px; border-radius: 9px; background: var(--surface-2); }
+    .seg__item { border: 0; background: transparent; color: var(--cc-text-2); font: inherit; font-size: 13px; padding: 5px 14px;
+      border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .seg__item.on { background: var(--surface-1, var(--mat-sys-surface)); color: var(--cc-text-1); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+    .seg__count { font-size: 11px; padding: 0 6px; border-radius: 8px; background: color-mix(in srgb, var(--mat-sys-primary) 18%, transparent); }
+    .hint { margin: -8px 0 0; }
+    td.bad { color: var(--lt-f85149, #f85149); }
     .sd { display: flex; flex-direction: column; gap: 18px; color: var(--cc-text-1); }
     h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
     .muted { color: var(--cc-text-3); font-size: 12px; }
@@ -210,6 +279,15 @@ export class UserSessionDialogComponent implements OnDestroy {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly selectedSession = signal<string | null>(null);
+  readonly view = signal<'screen' | 'external'>('screen');
+  readonly externalTotal = computed(() => this.detail()?.external?.totals?.requests ?? 0);
+  /** Do cartão (last-seen) ou, sem ele, do histórico carregado. */
+  readonly externalLast = computed(() => {
+    if (this.data.lastExternal) return this.data.lastExternal;
+    const x = this.detail()?.external;
+    const last = x?.channels?.[0];
+    return x?.lastAt && last ? `${channelLabel(last.channel)} ${this.ago(x.lastAt)}` : null;
+  });
 
   readonly errorCount = computed(() => (this.detail()?.events ?? []).filter((e) => e.kind === 'error').length);
 
@@ -240,8 +318,25 @@ export class UserSessionDialogComponent implements OnDestroy {
     this.selectedSession.update((s) => (s === id ? null : id));
   }
 
+  /** 0135: estado efetivo — aba parada há mais de 5 min é ausente, mesmo "executando". */
+  stateOf(e: PresenceEntry): string {
+    return this.presenceService.stateOf(e);
+  }
+
   stateLabel(e: PresenceEntry): string {
-    return PRESENCE_LABEL[e.state ?? 'active'];
+    return PRESENCE_LABEL[this.presenceService.stateOf(e)];
+  }
+
+  channel(c: string): string {
+    return channelLabel(c);
+  }
+
+  channelHint(c: string): string {
+    return EXTERNAL_CHANNEL_HINT[c] ?? '';
+  }
+
+  keyKind(k: string): string {
+    return KEY_KIND_LABEL[k] ?? k;
   }
 
   reason(r: string | null, ok: boolean): string {
