@@ -102,6 +102,9 @@ const MOVES: MoveOption[] = [
           <span class="wtc__opt"><span>Cancelar só esta…</span><small>{{ task().controls?.cancel || 'O item segue com as outras' }}</small></span>
         </button>
       </mat-menu>
+    } @else if (!readOnly()) {
+      <!-- sem o menu (sub-tarefa concluída…): guarda o lugar dele para o status e o executor ficarem alinhados com as outras linhas -->
+      <span class="wtc__slot" aria-hidden="true"></span>
     }
   `,
   styles: [`
@@ -114,6 +117,7 @@ const MOVES: MoveOption[] = [
     .wtc__sched { color: ${SCHEDULE_COLOR}; }
     .wtc__btn.mat-mdc-icon-button { width: 28px; height: 28px; padding: 2px; }
     .wtc__btn mat-icon { font-size: 18px; width: 18px; height: 18px; }
+    .wtc__slot { flex: none; width: 28px; height: 28px; }
     .wtc__menu .mat-mdc-menu-item { min-height: 44px; }
     .wtc__menu .mat-mdc-menu-item-text { white-space: normal; }
     .wtc__opt { display: flex; flex-direction: column; line-height: 1.25; max-width: 300px; }
