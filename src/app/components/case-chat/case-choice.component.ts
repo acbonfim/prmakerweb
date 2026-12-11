@@ -1,13 +1,18 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDialog } from '@angular/material/dialog';
+import { openPrActionDialog } from '../pr-inbox/pr-action-dialog.component';
+import { PrAction, PrInboxService, PrTarget } from '../../services/pr-inbox.service';
 import { CaseChoice, CaseChoiceOption, CaseChoicePick } from './case-chat.model';
 import { canSendChoice, choicePick } from './case-choice.logic';
 
 /**
  * 0107: escolha clicável do especialista dentro da bolha — botões (cada um responde na hora), escolha única, checklist
  * ou lista suspensa, com "outra resposta" quando ele permite. Respondida, fica travada mostrando o que foi escolhido.
+ * Revisão de PR (`choice.pr`): o botão abre a caixa de comentário com a análise (o texto da mensagem) e a ação vai ao GitHub com a
+ * conta de quem clica; só depois de feita a resposta segue para o especialista.
  */
 @Component({
   selector: 'app-case-choice',
@@ -17,6 +22,11 @@ import { canSendChoice, choicePick } from './case-choice.logic';
     @let c = choice();
     <div class="chx" [class.chx--done]="!open()" [class.chx--compact]="compact()" role="group" [attr.aria-label]="c.question || 'Escolha do especialista'">
       @if (c.question) { <div class="chx__q">{{ c.question }}</div> }
+      @if (c.pr; as pr) {
+        <div class="chx__pr"><mat-icon>merge</mat-icon>
+          @if (pr.url) { <a [href]="pr.url" target="_blank" rel="noopener">{{ pr.repository }} #{{ pr.number }}</a> } @else { {{ pr.repository }} #{{ pr.number }} }
+          <span>· a análise abre para você revisar antes de publicar com a sua conta</span></div>
+      }
 
       @if (open()) {
         @switch (c.mode) {
@@ -118,6 +128,9 @@ import { canSendChoice, choicePick } from './case-choice.logic';
     .chx { border-radius: 14px; border-color: color-mix(in srgb, var(--ds-accent) 30%, var(--ds-border)); background: color-mix(in srgb, var(--ds-accent) 7%, transparent); }
     .chx__q { font-size: 13.5px; color: var(--ds-text-1); }
     .chx__btns { gap: 8px; }
+    .chx__pr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-bottom: 6px; font-size: 12px; color: var(--ds-text-3); }
+    .chx__pr mat-icon { font-size: 15px; width: 15px; height: 15px; }
+    .chx__pr a { color: var(--ds-accent); font-weight: 600; text-decoration: none; }
     .chx__btn { min-height: 36px; padding: 6px 14px; border-radius: 10px; font-size: 13.5px; border-color: var(--ds-border-2); background: rgb(var(--ink-rgb) / .04); color: var(--ds-text-1);
       transition: background-color .15s ease, border-color .15s ease, transform .1s ease, box-shadow .2s ease; }
     .chx__btn:hover:not(:disabled) { background: rgb(var(--ink-rgb) / .09); border-color: var(--ds-border-3); }
@@ -137,6 +150,12 @@ export class CaseChoiceComponent {
   readonly busy = input(false);
   readonly compact = input(false);
   readonly answer = output<CaseChoicePick>();
+  /** Texto da mensagem (na revisão de PR, a análise que vai para o GitHub). */
+  readonly text = input<string | null | undefined>(null);
+
+  private dialog = inject(MatDialog);
+  private inbox = inject(PrInboxService);
+  readonly acting = signal(false);
 
   readonly picked = signal<string[]>([]);
   readonly other = signal('');
@@ -187,12 +206,42 @@ export class CaseChoiceComponent {
   }
 
   send(selected: string[]): void {
-    if (this.busy()) return;
+    if (this.busy() || this.acting()) return;
+    const pr = this.choice().pr;
+    const action = pr ? PR_CHOICE_ACTION[selected[0]] : undefined;
+    if (pr && action) { void this.actOnPr(pr, action, selected); return; }
     this.answer.emit({ selected, other: null });
+  }
+
+  /** Revisão de PR: a caixa de comentário com a análise; feita a ação no GitHub, a resposta vai ao especialista. */
+  private async actOnPr(pr: NonNullable<CaseChoice['pr']>, action: PrAction, selected: string[]): Promise<void> {
+    // O PR na caixa de PRs traz as regras do GitHub (aprovar o próprio PR, branch que exige aprovação…).
+    const known = [...(this.inbox.box()?.toReview ?? []), ...(this.inbox.box()?.mine ?? [])]
+      .find((p) => p.number === pr.number && sameRepo(p.repository, pr.repository));
+    const target: PrTarget = known ?? { repository: pr.repository, number: pr.number, url: pr.url ?? null };
+    this.acting.set(true);
+    try {
+      if (await openPrActionDialog(this.dialog, { action, pr: target, text: this.text() ?? '' })) {
+        this.answer.emit({ selected, other: null });
+        this.inbox.refresh();
+      }
+    } finally {
+      this.acting.set(false);
+    }
   }
 
   submit(): void {
     if (this.busy() || !this.canSend()) return;
     this.answer.emit(choicePick(this.choice(), this.picked(), this.other()));
   }
+}
+
+/** Botão da revisão de PR → ação no GitHub ("none" responde direto). */
+const PR_CHOICE_ACTION: Record<string, PrAction | undefined> = {
+  approve: 'approve', 'request-changes': 'request-changes', comment: 'comment', close: 'close'
+};
+
+function sameRepo(a: string, b: string): boolean {
+  const s = (r: string) => (r.includes('/') ? r.slice(r.lastIndexOf('/') + 1) : r).toLowerCase();
+  return s(a) === s(b);
 }
