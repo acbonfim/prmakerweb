@@ -148,8 +148,8 @@
                     }
                   </div>
                   @if (t.key === 'prs-para-revisar' && t.taskId) {
-                    <button mat-button class="mk-tpl__cfg" (click)="editAuthors(t.taskId, templateTask(t.key)?.options?.prAuthors)">
-                      <mat-icon>group</mat-icon>{{ (templateTask(t.key)?.options?.prAuthors?.length) ? 'De ' + templateTask(t.key)!.options!.prAuthors!.length + ' pessoa(s)' : 'De todo mundo' }}
+                    <button mat-button class="mk-tpl__cfg" (click)="editAuthors(t.taskId, templateTask(t.key)?.options)">
+                      <mat-icon>group</mat-icon>{{ authorsCount(templateTask(t.key)?.options) ? 'De ' + authorsCount(templateTask(t.key)?.options) + ' pessoa(s)' : 'De todo mundo' }}
                     </button>
                   }
                   @if (t.taskId) {
@@ -230,7 +230,7 @@
                     <button mat-icon-button (click)="runTask(t)" matTooltip="Rodar agora" [disabled]="t.running"><mat-icon>play_arrow</mat-icon></button>
                     @if (t.kind !== 'once') { <button mat-icon-button (click)="skipTask(t)" matTooltip="Pular a próxima"><mat-icon>skip_next</mat-icon></button> }
                     @if (!t.templateKey || t.templateKey === 'lembrete') { <button mat-icon-button (click)="editTask(t)" matTooltip="Editar"><mat-icon>edit</mat-icon></button> }
-                    @if (t.templateKey === 'prs-para-revisar') { <button mat-icon-button (click)="editAuthors(t.id, t.options?.prAuthors)" matTooltip="De quem receber os PRs"><mat-icon>group</mat-icon></button> }
+                    @if (t.templateKey === 'prs-para-revisar') { <button mat-icon-button (click)="editAuthors(t.id, t.options)" matTooltip="De quem receber os PRs"><mat-icon>group</mat-icon></button> }
                     <button mat-icon-button (click)="deleteTask(t)" matTooltip="Apagar"><mat-icon>delete_outline</mat-icon></button>
                     <mat-slide-toggle [checked]="t.enabled" (change)="toggleTask(t, $event.checked)" [attr.aria-label]="'Ligar ' + t.title"></mat-slide-toggle>
                   </div>
@@ -403,13 +403,17 @@
     <span class="mk-hint">Sem ninguém marcado, vêm os PRs de todo mundo nos repositórios do time — inclusive os abertos direto no GitHub.
       Vale também para o ícone de PRs da barra do topo.</span>
     @if (prAuthors(); as list) {
+      @if (list.length > 8) {
+        <input class="mk-authors__search" type="search" placeholder="Buscar pelo nome ou login do GitHub" [ngModel]="authorsSearch()" (ngModelChange)="authorsSearch.set($event)">
+      }
       <div class="mk-authors__list">
-        @for (a of list; track a.userId) {
-          <label class="mk-authors__item" [class.on]="authorsPicked().includes(a.userId)">
-            <input type="checkbox" [checked]="authorsPicked().includes(a.userId)" (change)="toggleAuthor(a.userId)">
-            <span>{{ a.name }}</span><small>{{ a.prs }} PR(s)</small>
+        @for (a of authorsShown(); track authorKey(a)) {
+          <label class="mk-authors__item" [class.on]="authorsPicked().includes(authorKey(a))" [title]="a.login ? 'GitHub: ' + a.login : ''">
+            <input type="checkbox" [checked]="authorsPicked().includes(authorKey(a))" (change)="toggleAuthor(authorKey(a))">
+            <span>{{ a.name }}</span>
+            @if (a.open) { <small>{{ a.open }} aberto(s)</small> } @else if (a.prs) { <small>{{ a.prs }} PR(s)</small> }
           </label>
-        } @empty { <span class="mk-hint">Ninguém abriu PR pelo PRMake nos últimos 90 dias.</span> }
+        } @empty { <span class="mk-hint">{{ list.length ? 'Ninguém com esse nome.' : 'Ninguém abriu PR nos repositórios do time nos últimos 90 dias.' }}</span> }
       </div>
     } @else { <span class="mk-hint">Carregando as pessoas…</span> }
     <!-- 0133: de quais repositórios (vazio = os do time: os que tiveram PR pelo PRMake nos últimos 90 dias). -->
