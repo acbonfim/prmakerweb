@@ -1,4 +1,4 @@
-import { MakoFeedItem, MakoState, ageText, arrivalTip, fullDate, liveTitle, splitRead, browserState, countdown, dateBadge, daysUntil, deviceLabel, hasNews, iconOf, stateLabel, toneOf, whyText } from './mako.logic';
+import { MakoFeedItem, MakoPrAuthor, MakoState, filterPrAuthors, prAuthorKey, prAuthorKeysOf, prAuthorOptions, ageText, arrivalTip, fullDate, liveTitle, splitRead, browserState, countdown, dateBadge, daysUntil, deviceLabel, hasNews, iconOf, stateLabel, toneOf, whyText } from './mako.logic';
 
 const now = new Date(2026, 11, 10, 10, 0, 0); // quinta, 10/12/2026 10:00 (fuso de quem vê)
 
@@ -106,5 +106,28 @@ describe('mako.logic (0123)', () => {
       expect(r.fresh.map((x) => x.id)).toEqual(['a', 'b']);
       expect(r.read.map((x) => x.id)).toEqual(['c']);
     });
+  });
+});
+
+describe('mako.logic — autores dos PRs para revisar', () => {
+  const ana: MakoPrAuthor = { userId: 'a1', login: 'ana-gh', name: 'Ana Lúcia', prs: 3, open: 1, lastAt: null };
+  const caio: MakoPrAuthor = { userId: null, login: 'Caio-GH', name: 'Caio-GH', prs: 0, open: 2, lastAt: null };
+
+  it('pessoa do PRMake pelo id; quem só tem login do GitHub por gh:<login>', () => {
+    expect(prAuthorKey(ana)).toBe('a1');
+    expect(prAuthorKey(caio)).toBe('gh:caio-gh');
+  });
+
+  it('opções salvas viram chaves e voltam para a API separadas', () => {
+    const keys = prAuthorKeysOf({ prAuthors: ['a1'], prAuthorLogins: ['Caio-GH'] });
+    expect(keys).toEqual(['a1', 'gh:caio-gh']);
+    expect(prAuthorOptions(keys)).toEqual({ prAuthors: ['a1'], prAuthorLogins: ['caio-gh'] });
+    expect(prAuthorKeysOf(null)).toEqual([]);
+  });
+
+  it('busca por nome sem acento ou pelo login', () => {
+    expect(filterPrAuthors([ana, caio], 'lucia')).toEqual([ana]);
+    expect(filterPrAuthors([ana, caio], 'caio-g')).toEqual([caio]);
+    expect(filterPrAuthors([ana, caio], '  ')).toEqual([ana, caio]);
   });
 });

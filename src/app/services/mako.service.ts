@@ -312,7 +312,7 @@ export class MakoService {
   usage(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage`, { params: new HttpParams().set('days', days) }); }
   usageAll(days = 30): Observable<MakoUsage> { return this.http.get<MakoUsage>(`${this.baseUrl}/usage/all`, { params: new HttpParams().set('days', days) }); }
   prAuthors(): Observable<MakoPrAuthor[]> { return this.http.get<MakoPrAuthor[]>(`${this.baseUrl}/prs/authors`); }
-  setTaskOptions(id: string, options: { prAuthors?: string[] | null; repos?: string[] | null }): Observable<MakoTask> {
+  setTaskOptions(id: string, options: { prAuthors?: string[] | null; prAuthorLogins?: string[] | null; repos?: string[] | null }): Observable<MakoTask> {
     return this.http.put<MakoTask>(`${this.baseUrl}/tasks/${id}/options`, options);
   }
 
