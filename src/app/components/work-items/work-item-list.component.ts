@@ -565,6 +565,15 @@ const EXPANDED_KEY = (card: string) => `wi-expanded:${card}`;
     .wil__bar { gap: 8px; }
     .wil__bar .mat-mdc-button-base { height: 36px; border-radius: 10px; }
 
+
+    /* Lista estreita (sessão aberta ao lado): o "Aguardando/Executando" do item fica só no ícone — o status já diz em texto —
+       e a barra encolhe, para a linha do item não quebrar à toa. */
+    @container (max-width: 560px) {
+      .wil__meta { gap: 4px 8px; }
+      .wil__running { padding: 3px 6px; }
+      .wil__running-text { display: none; }
+      .wil__bar-track { width: 48px; }
+    }
   `]
 })
 export class WorkItemListComponent {

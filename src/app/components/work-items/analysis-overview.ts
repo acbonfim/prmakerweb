@@ -101,3 +101,17 @@ export function pickAnalysisFile(files: readonly WorkItemFile[]): WorkItemFile |
   const newest = (list: WorkItemFile[]) => list.slice().sort((a, b) => time(b) - time(a))[0] ?? null;
   return newest(md.filter((f) => /^an[aá]lise/i.test(f.name))) ?? newest(md.filter((f) => !SIDE_FILES.test(f.name)));
 }
+
+/** O que a Sessão de execução mostra: as sub-tarefas com o registro (`run`) ou a análise escrita (`analysis`). */
+export type SessionView = 'analysis' | 'run';
+
+/**
+ * Item de análise com a análise já escrita: quando o Claude para (esperando a decisão da pessoa, ou concluído), a sessão
+ * abre na análise — a pessoa decide já tendo lido. Trabalhando (ou na fila), mostra a execução. A escolha da pessoa vale
+ * por cima.
+ */
+export function sessionView(chosen: SessionView | null, hasAnalysis: boolean, status: string | null | undefined): SessionView {
+  if (!hasAnalysis) return 'run';
+  if (chosen) return chosen;
+  return status === 'waiting' || status === 'completed' ? 'analysis' : 'run';
+}
