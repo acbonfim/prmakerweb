@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AuthGuard } from './auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -14,6 +15,13 @@ export const routes: Routes = [
     // Tela cheia, sem menus/topbar. A URL termina com o número do card.
     path: 'handover/:cardNumber',
     loadComponent: () => import('./pages/public/handover-view/handover-view.component').then(m => m.HandoverViewComponent)
+  },
+  {
+    // 0131: o Claude Code desta máquina pede acesso ao PRMake (OAuth do MCP) — "Permitir". Exige login (volta para cá
+    // com o pedido depois de entrar); tela cheia, fora do layout (sem guia, tour nem menus).
+    path: 'oauth/consent',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./pages/public/oauth-consent/oauth-consent.component').then(m => m.OAuthConsentComponent)
   },
   {
     // Primeiro acesso / redefinição de senha (link enviado por e-mail). Sem login.

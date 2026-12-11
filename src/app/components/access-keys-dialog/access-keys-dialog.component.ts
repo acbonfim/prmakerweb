@@ -2,7 +2,9 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
+import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
+import { registerClaudeIcon } from '../../helpers/claude-icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { firstValueFrom } from 'rxjs';
@@ -150,7 +152,7 @@ type Tab = 'mine' | 'all' | 'legacy' | 'security';
                 <div class="ak__list">
                   @for (k of visible(); track k.id) {
                     <article class="ds-card ak__key" [class.off]="statusOf(k) !== 'active'">
-                      <span class="ds-tile ds-tile--sm" [attr.data-tone]="kind(k).tone"><mat-icon>{{ kind(k).icon }}</mat-icon></span>
+                      <span class="ds-tile ds-tile--sm" [attr.data-tone]="kind(k).tone">@if (kind(k).svgIcon; as svg) { <mat-icon [svgIcon]="svg"></mat-icon> } @else { <mat-icon>{{ kind(k).icon }}</mat-icon> }</span>
                       <div class="ak__key-main">
                         <div class="ak__key-title">
                           <strong>{{ k.name || kind(k).label }}</strong>
@@ -201,7 +203,7 @@ type Tab = 'mine' | 'all' | 'legacy' | 'security';
               <div class="ak__list">
                 @for (k of allItems(); track k.id) {
                   <article class="ds-card ak__key" [class.off]="statusOf(k) !== 'active'">
-                    <span class="ds-tile ds-tile--sm" [attr.data-tone]="kind(k).tone"><mat-icon>{{ kind(k).icon }}</mat-icon></span>
+                    <span class="ds-tile ds-tile--sm" [attr.data-tone]="kind(k).tone">@if (kind(k).svgIcon; as svg) { <mat-icon [svgIcon]="svg"></mat-icon> } @else { <mat-icon>{{ kind(k).icon }}</mat-icon> }</span>
                     <div class="ak__key-main">
                       <div class="ak__key-title">
                         <strong>{{ k.fullName || k.userName }}</strong>
@@ -358,6 +360,8 @@ type Tab = 'mine' | 'all' | 'legacy' | 'security';
   `],
 })
 export class AccessKeysDialogComponent implements OnInit {
+  /** 0131: a marca do Claude nas chaves do Claude Code. */
+  private readonly _claudeIcon = registerClaudeIcon(inject(MatIconRegistry), inject(DomSanitizer));
   private readonly api = inject(AccessKeysService);
   private readonly global = inject(GlobalService);
   private readonly dialog = inject(MatDialog);

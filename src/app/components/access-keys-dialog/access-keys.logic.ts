@@ -86,13 +86,14 @@ export function filterKeys(keys: AccessKeyDto[], filter: StatusFilter, now: numb
   });
 }
 
-export interface KindInfo { label: string; icon: string; tone: string; }
+/** `svgIcon`: ícone SVG registrado (ex.: a marca do Claude) no lugar do ícone do Material. */
+export interface KindInfo { label: string; icon: string; tone: string; svgIcon?: string; }
 
 export function kindInfo(kind: AccessKeyKind): KindInfo {
   switch (kind) {
     case 'session': return { label: 'Navegador', icon: 'language', tone: 'blue' };
     case 'executor': return { label: 'Máquina (executor)', icon: 'dns', tone: 'teal' };
-    case 'claude': return { label: 'Claude Code', icon: 'smart_toy', tone: 'accent' };
+    case 'claude': return { label: 'Claude Code', icon: 'smart_toy', tone: 'accent', svgIcon: 'claude' };
     case 'personal': return { label: 'Criada por você', icon: 'vpn_key', tone: 'amber' };
     case 'job': return { label: 'Execução', icon: 'bolt', tone: 'gray' };
     default: return { label: 'Outra', icon: 'key', tone: 'gray' };

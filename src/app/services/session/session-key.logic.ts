@@ -111,3 +111,13 @@ export function sanitizeRememberedLogin(stored: unknown): { value: RememberedLog
   const rewrite = Object.keys(obj).some((k) => k !== 'username');
   return { value: { username }, rewrite };
 }
+
+/**
+ * 0131: para onde o login volta — só telas internas (`/auth/...`) e o "Permitir" do Claude Code (`/oauth/consent?...`).
+ * Qualquer outra coisa (inclusive URL de outro site) = null (vai para o painel).
+ */
+export function loginReturnUrl(url: string | null | undefined): string | null {
+  if (!url || !url.startsWith('/') || url.startsWith('//')) return null;
+  if (url.startsWith('/auth/') || url.startsWith('/oauth/consent')) return url;
+  return null;
+}

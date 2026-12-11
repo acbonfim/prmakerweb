@@ -1,6 +1,7 @@
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
+import { loginReturnUrl } from '../services/session/session-key.logic';
 import { AuthService } from '../services/auth.service';
 import {StorageService} from '../services/storage.service';
 import {GlobalService} from '../services/global.service';
@@ -25,8 +26,12 @@ export class AuthGuard  {
 
   async canActivate(
 
-    activated: ActivatedRouteSnapshot
+    activated: ActivatedRouteSnapshot,
+    state?: RouterStateSnapshot
   ): Promise<boolean> {
+    // 0131: volta para a mesma tela depois do login (ex.: o "Permitir" do Claude Code com o pedido na URL).
+    const returnUrl = loginReturnUrl(state?.url);
+    const toLogin = () => this.router.navigate(['/login'], returnUrl ? { queryParams: { returnUrl } } : undefined);
     let page = activated.url[0]?.path;
 
     let accessToken = this._storageService.getAccess().accessToken;
@@ -34,7 +39,7 @@ export class AuthGuard  {
     let isRefreshSuccess = false;
 
     if (refreshToken && this.jwtHelper.isTokenExpired(refreshToken)) {
-      this.router.navigate(['/login']);
+      toLogin();
       this._storageService.cleanAccess();
       this._globalService.sendAlert("Sessão encerrada. Faça login novamente", "OK")
       return false;
@@ -51,9 +56,11 @@ export class AuthGuard  {
     }
 
     if (!accessToken || this.jwtHelper.isTokenExpired(accessToken)) {
+      const hadSession = !!accessToken;
       this._storageService.cleanAccess();
-      this.router.navigate(['/login']);
-      this._globalService.sendAlert("Sessão encerrada. Faça login novamente", "OK")
+      toLogin();
+      // Quem nunca entrou (link do "Permitir" num navegador sem login) não recebe "sessão encerrada".
+      if (hadSession) this._globalService.sendAlert("Sessão encerrada. Faça login novamente", "OK")
       return false;
     }
 

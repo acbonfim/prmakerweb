@@ -1,10 +1,11 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject, signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AccessKeysService } from '../../services/access-keys.service';
 import { ExecutionQueueService } from '../../services/execution-queue.service';
+import { KeyBannersState } from '../../services/session/key-banners.state';
 import { SkillsDialogComponent } from '../skills-dialog/skills-dialog.component';
 import { AccessKeysDialogComponent } from '../access-keys-dialog/access-keys-dialog.component';
 import {
@@ -62,6 +63,12 @@ export class LegacyKeyBannerComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   readonly state = signal<LegacyBannerState>('hidden');
+  private readonly banners = inject(KeyBannersState);
+
+  constructor() {
+    // 0131: com este aviso na tela, o "Autorizar o Claude Code" espera.
+    effect(() => this.banners.legacyVisible.set(this.state() !== 'hidden'));
+  }
 
   ngOnInit(): void {
     this.check();
