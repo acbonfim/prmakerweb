@@ -19,7 +19,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { DomSanitizer } from '@angular/platform-browser';
 import { WorkItemsService } from '../../services/work-items.service';
 import { WsService } from '../../services/ws.service';
@@ -93,7 +93,9 @@ import { taskPendency } from './task-pendency';
 import { ExecutionPlanService } from '../../services/execution-plan.service';
 import { WorkItemFilesStore } from './work-item-files.store';
 import { WorkItemFlowComponent } from './work-item-flow.component';
-import { SessionView, isAnalysisItem, pickAnalysisFile, sessionView } from './analysis-overview';
+import { isAnalysisItem, pickAnalysisFile } from './analysis-overview';
+import { AnalysisDialogComponent, AnalysisDialogData } from './analysis-dialog.component';
+import { CodeRefHostDirective } from '../code-ref/code-ref-host.directive';
 
 /** Debounce dos eventos do tempo real (rajadas de atividade viram um GET só). */
 const LIVE_DEBOUNCE_MS = 300;
@@ -130,10 +132,10 @@ const FLASH_MS = 1_600;
   selector: 'app-work-item-execution',
   standalone: true,
   imports: [WorkItemFlowComponent, DatePipe, NgTemplateOutlet, MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PlanMarkdownPipe, TaskPendencyComponent, WiTypeIconComponent, WorkItemQuestionsComponent,
-    WorkTaskControlsComponent],
+    WorkTaskControlsComponent, CodeRefHostDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="wie" [class.wie--live]="live()" [class.wie--celebrate]="celebrate()" [attr.aria-busy]="live()"
+    <section class="wie" [appCodeRefHost]="cardKey()" [class.wie--live]="live()" [class.wie--celebrate]="celebrate()" [attr.aria-busy]="live()"
              [attr.aria-label]="'Sessão de execução do item ' + num(number())">
       <header class="wie__head">
         <div class="wie__bot" [class.wie__bot--on]="running()" [class.wie__bot--wait]="waitingSomeone()" [style.--wie-c]="look().color"
@@ -154,6 +156,12 @@ const FLASH_MS = 1_600;
             }
             @if (elapsed()) { <span class="wie__fact" [matTooltip]="live() ? 'Tempo desde o início' : 'Duração'"><mat-icon>timer</mat-icon>{{ elapsed() }}</span> }
             @if (progress().total) { <span class="wie__fact">{{ progress().done }}/{{ progress().total }} sub-tarefas</span> }
+            @if (analysisFile()) {
+              <!-- A análise escrita (o que vai para a Timeline): abre numa janela grande para ler antes de decidir. -->
+              <button class="wie__files wie__files--analysis" (click)="openAnalysis()" matTooltip="Ler a análise completa">
+                <mat-icon>description</mat-icon>Análise
+              </button>
+            }
             @if (!files.unavailable()) {
               <button class="wie__files" [class.wie__files--new]="filesFlash()" (click)="openFiles()" matTooltip="Arquivos do item (chamados, scripts, análises, anexos)"
                       [attr.aria-label]="'Arquivos do item: ' + files.count()">
@@ -176,22 +184,10 @@ const FLASH_MS = 1_600;
 
       <div class="wie__main" [class.wie__main--side]="sideShown()">
       <div class="wie__body">
-        <!-- Item de análise com a análise já escrita: ela abre aqui (no lugar das sub-tarefas e do registro) quando o Claude
-             para — a pessoa decide já tendo lido. "Execução" volta para as sub-tarefas. -->
-        @if (analysisFile()) {
-          <div class="wie__views" role="tablist" aria-label="O que ver na sessão">
-            <button class="wie__view" role="tab" [class.on]="showAnalysis()" [attr.aria-selected]="showAnalysis()" (click)="setView('analysis')">
-              <mat-icon>description</mat-icon>Análise
-            </button>
-            <button class="wie__view" role="tab" [class.on]="!showAnalysis()" [attr.aria-selected]="!showAnalysis()" (click)="setView('run')">
-              <mat-icon>checklist</mat-icon>Execução<small>{{ progress().done }}/{{ progress().total }}</small>
-            </button>
-          </div>
-        }
         <!-- Avisos, "Agora" e sub-tarefas numa coluna; "O que está sendo feito" na outra, sempre à vista (lado a lado quando
              cabe; em largura curta, um embaixo do outro). Cada coluna rola sozinha. -->
         <div class="wie__cols">
-        <div class="wie__scroll" [class.wie__scroll--fill]="showAnalysis()">
+        <div class="wie__scroll">
         @if (error()) { <div class="wie__note wie__note--err"><mat-icon>error_outline</mat-icon><span>{{ error() }}</span><button mat-button (click)="reload()">Tentar de novo</button></div> }
 
         @if (waitText(); as w) {
@@ -239,20 +235,6 @@ const FLASH_MS = 1_600;
           </div>
         }
 
-        @if (showAnalysis()) {
-        <section class="wie__sec wie__analysis" aria-label="Análise">
-          <h4 class="wie__sec-title">Análise
-            @if (sideShown()) { <span class="wie__analysis-hint">leia e escolha ao lado como seguir</span> }
-          </h4>
-          @if (analysisText(); as text) {
-            <div class="wie__analysis-body" [innerHTML]="text | planMarkdown:'card'"></div>
-          } @else if (analysisError()) {
-            <p class="wie__muted"><mat-icon class="wie__inline-ico">error_outline</mat-icon>{{ analysisError() }}</p>
-          } @else {
-            <p class="wie__muted"><mat-icon class="wie__inline-ico wie__spin">autorenew</mat-icon>Carregando a análise…</p>
-          }
-        </section>
-        } @else {
         <section class="wie__sec">
           <h4 class="wie__sec-title">Sub-tarefas</h4>
           @if (item(); as it) {
@@ -328,11 +310,9 @@ const FLASH_MS = 1_600;
             <p class="wie__muted">Carregando…</p>
           }
         </section>
-        }
 
         </div>
 
-        @if (!showAnalysis()) {
         <section class="wie__sec wie__sec--feed">
           <h4 class="wie__sec-title">O que está sendo feito @if (feed().length) { <small>{{ feed().length }}</small> }
             @if (browser()) {
@@ -363,7 +343,6 @@ const FLASH_MS = 1_600;
             }
           </div>
         </section>
-        }
         </div>
       </div>
 
@@ -499,6 +478,7 @@ const FLASH_MS = 1_600;
     .wie__files mat-icon { font-size: 14px; width: 14px; height: 14px; }
     .wie__files-ticket { color: var(--lt-d29922, #d29922); }
     .wie__files--new { border-color: var(--mat-sys-primary); color: var(--mat-sys-primary); }
+    .wie__files--analysis { border-color: color-mix(in srgb, var(--mat-sys-primary) 55%, transparent); color: var(--mat-sys-primary); font-weight: 600; }
     :host { display: flex; flex-direction: column; min-height: 0; font-size: 13px; color: var(--mat-sys-on-surface); }
     .wie { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; border-radius: 12px; background: var(--surface-1, var(--lt-262b33, #262b33));
       border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); overflow: hidden; }
@@ -527,32 +507,12 @@ const FLASH_MS = 1_600;
     .wie__body { container: wieb / inline-size; }
     .wie__cols { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
     .wie__scroll { flex: 0 1 auto; min-height: 96px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
-    .wie__scroll--fill { flex: 1 1 auto; }
     @container wieb (min-width: 640px) {
       .wie__cols { flex-direction: row; align-items: stretch; }
       .wie__cols > .wie__scroll { flex: 1 1 0; min-width: 0; min-height: 0; padding-right: 2px; }
       .wie__cols > .wie__sec--feed { flex: 1 1 0; min-width: 0; min-height: 0; }
       .wie__cols > .wie__sec--feed .wie__feed { max-height: none; min-height: 0; }
     }
-    .wie__views { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 10px; width: fit-content; background: rgb(var(--ink-rgb) / .05);
-      border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
-    .wie__view { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
-      font: inherit; font-size: 12.5px; font-weight: 600; color: var(--cc-text-2); }
-    .wie__view mat-icon { font-size: 16px; width: 16px; height: 16px; }
-    .wie__view small { font-weight: 500; color: var(--cc-text-3); font-variant-numeric: tabular-nums; }
-    .wie__view:hover { color: var(--mat-sys-on-surface); }
-    .wie__view.on { background: var(--surface-1, var(--lt-262b33, #262b33)); color: var(--mat-sys-primary); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
-    .wie__analysis-hint { font-size: 11px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--lt-d29922, #d29922); }
-    .wie__analysis-body { padding: 12px 14px; border-radius: 10px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; overflow-x: auto;
-      background: var(--surface-input, var(--lt-1a1f28, #1a1f28)); border: 1px solid var(--cc-surface-border, rgb(var(--ink-rgb) / .08)); }
-    .wie__analysis-body ::ng-deep :is(p, ul, ol, table, pre, blockquote) { margin: 0 0 10px; }
-    .wie__analysis-body ::ng-deep :is(h1, h2, h3, h4) { margin: 14px 0 6px; font-size: 14px; line-height: 1.35; }
-    .wie__analysis-body ::ng-deep > :first-child { margin-top: 0; }
-    .wie__analysis-body ::ng-deep > :last-child { margin-bottom: 0; }
-    .wie__analysis-body ::ng-deep a { color: var(--mat-sys-primary); }
-    .wie__analysis-body ::ng-deep img { max-width: 100%; }
-    .wie__analysis-body ::ng-deep pre { overflow: auto; padding: 8px 10px; border-radius: 8px; background: rgb(var(--ink-rgb) / .05); }
-    .wie__inline-ico { font-size: 16px; width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
     /* O que precisa da pessoa: coluna própria à direita, rola sozinha e fica sempre à vista. */
     .wie__side { flex: 0 0 clamp(280px, 42%, 460px); min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px;
       padding: 12px; border-left: 1px solid rgba(210,153,34,.35); background: rgba(210,153,34,.035); }
@@ -801,9 +761,9 @@ export class WorkItemExecutionComponent {
   readonly analysisText = signal<string | null>(null);
   readonly analysisError = signal<string | null>(null);
   private analysisKey: string | null = null;
-  /** O que a pessoa escolheu ver (null = automático: a análise quando o Claude não está trabalhando). */
-  private readonly chosenView = signal<SessionView | null>(null);
-  readonly showAnalysis = computed(() => sessionView(this.chosenView(), !!this.analysisFile(), this.status()) === 'analysis');
+  private analysisRef: MatDialogRef<unknown> | null = null;
+  /** Card do item (o `[card]` ou o que veio no item) — links de código e da Base Solvace do registro. */
+  readonly cardKey = computed(() => ((this.card() ?? '') || (this.item()?.cardNumber ?? '')).trim());
   /** Respondidas nesta tela: continuam à vista (com a resposta) até o item sair da espera. */
   private readonly answeredHere = signal<ReadonlySet<string>>(new Set());
   private questionsSeq = 0;
@@ -964,7 +924,14 @@ export class WorkItemExecutionComponent {
 
     effect(() => {
       const n = this.number();
-      untracked(() => { this.chosenView.set(null); this.start(n); });
+      untracked(() => this.start(n));
+    });
+
+    // Análise pronta e o Claude parado esperando a decisão: abre a análise sozinha (uma vez por versão).
+    effect(() => {
+      const text = this.analysisText();
+      const waiting = this.item()?.status === 'waiting' && this.sideShown();
+      untracked(() => { if (text && waiting && this.analysisKey) this.autoOpenAnalysis(this.analysisKey); });
     });
 
     // O texto da análise: busca de novo só quando o arquivo muda (outro arquivo ou regravado).
@@ -978,7 +945,10 @@ export class WorkItemExecutionComponent {
         this.analysisError.set(null);
         if (!f) { this.analysisText.set(null); return; }
         this.api.fileContent(n, f).subscribe({
-          next: (blob) => blob.text().then((t) => { if (this.analysisKey === key) this.analysisText.set(t.trim() || null); }),
+          next: (blob) => blob.text().then((t) => {
+            if (this.analysisKey !== key) return;
+            this.analysisText.set(t.trim() || null);
+          }),
           error: () => { if (this.analysisKey === key) this.analysisError.set('Não foi possível carregar a análise — abra pelo botão Arquivos.'); }
         });
       });
@@ -1218,10 +1188,32 @@ export class WorkItemExecutionComponent {
     if (this.stick) this.unseen.set(false);
   }
 
-  /** Análise × Execução (a escolha vale até trocar de item). Voltando à execução, o registro abre no fim. */
-  setView(view: SessionView): void {
-    this.chosenView.set(view);
-    if (view === 'run') afterNextRender(() => this.scrollToEnd(), { injector: this.injector });
+  /** A análise numa janela grande (com os links de código e da Base Solvace funcionando). */
+  openAnalysis(): void {
+    const f = this.analysisFile();
+    if (!f || this.analysisRef) return;
+    const it = this.item();
+    const card = ((this.card() ?? '') || (it?.cardNumber ?? '')).trim();
+    const data: AnalysisDialogData = {
+      title: it ? `${this.num(it.number)} ${it.title}` : 'Análise', card, fileName: f.name,
+      text: this.analysisText.asReadonly(), error: this.analysisError.asReadonly(),
+      deciding: computed(() => this.sideShown() && this.item()?.status === 'waiting')
+    };
+    this.analysisRef = this.dialog.open(AnalysisDialogComponent, {
+      data, width: 'min(980px, 96vw)', maxWidth: '96vw', height: 'min(88vh, 1100px)', autoFocus: false, panelClass: 'wi-dialog-panel'
+    });
+    this.analysisRef.afterClosed().subscribe(() => (this.analysisRef = null));
+  }
+
+  /**
+   * Quando o Claude para esperando a decisão sobre a análise, ela abre sozinha uma vez (por versão do arquivo): a pessoa lê
+   * antes de escolher a solução. Só para quem pode agir (não no relatado).
+   */
+  private autoOpenAnalysis(key: string): void {
+    if (this.readOnly() || this.analysisRef) return;
+    const seen = `prmake.analysis-seen:${key}`;
+    try { if (localStorage.getItem(seen)) return; localStorage.setItem(seen, '1'); } catch { /* sem storage: abre mesmo assim */ }
+    afterNextRender(() => this.openAnalysis(), { injector: this.injector });
   }
 
   scrollToEnd(): void {

@@ -237,3 +237,8 @@
   .hv__header-title { padding-left: 10px; }
   .hv__body { padding: 20px 12px; }
 }
+
+/* Tema claro: logo azul Solvace (o branco some no fundo claro). */
+.hv__logo--on-light { display: none; }
+:host-context(:root[data-theme="light"]) .hv__logo--on-dark { display: none; }
+:host-context(:root[data-theme="light"]) .hv__logo--on-light { display: block; }

@@ -42,7 +42,7 @@
 .login-card h1 {
   margin: 0 0 6px;
   font-size: 24px;
-  color: #fff;
+  color: var(--lt-ffffff, #fff);
   text-align: center;
 }
 
@@ -140,4 +140,14 @@
   height: 44px;
   margin-top: 12px;
   color: var(--lt-cfd6df, #cfd6df);
+}
+
+// Tema claro: logo azul Solvace (o branco some no cartão claro), título escuro e os botões de entrar no azul da marca.
+.login-logo--on-light { display: none; }
+:host-context(:root[data-theme="light"]) {
+  .login-logo--on-dark { display: none; }
+  .login-logo--on-light { display: block; }
+  .login-card h1 { color: hsl(216 21% 14%); }
+  .login-submit.mat-mdc-raised-button:not(:disabled) { background: #1747f5; color: #fff; }
+  .login-passkey__secondary.mat-mdc-outlined-button:not(:disabled) { border-color: #1747f5; color: #1747f5; }
 }
